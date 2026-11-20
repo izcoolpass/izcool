@@ -12,7 +12,7 @@ sistema no ar pela primeira vez, siga o [PILOTO.md](PILOTO.md).
 | O quê | Onde fica |
 | --- | --- |
 | Código do sistema | GitHub, conta `izcoolpass`: `izcoolpass/izcool-teste` (testes, branch `main`) e `izcoolpass/izcool` (produção, branch `main`). A pasta de trabalho é `C:\dev\izcool-system`, fora do OneDrive |
-| Senhas, chaves e arquivos `.env*` | Bitwarden (gerenciador de senhas) e a pasta `C:\Users\Caio Pereira\izcool-secrets\`, **fora** do OneDrive |
+| Senhas, chaves e arquivos `.env*` | Bitwarden (gerenciador de senhas) e a pasta `C:\dev\izcool-secrets\`, **fora** do OneDrive |
 | Marca, protótipo e peças de design | OneDrive, pasta `design` (só design, sem código nem segredo) |
 | Cópias de segurança (backups) | Cloudflare R2, bucket `izcool-backups`, sempre criptografadas |
 | Documentação | Neste repositório, pasta `docs/` |

@@ -70,11 +70,11 @@ prefira os códigos de ativação impressos (§11).
 ## 4. O arquivo `.env.producao` (você, com ajuda)
 
 É um arquivo de texto com as chaves de produção, só no seu computador e **fora do OneDrive**: crie a
-pasta `C:\Users\Caio Pereira\izcool-secrets\` e guarde nela. Ele é usado em dois momentos: criar o
+pasta `C:\dev\izcool-secrets\` e guarde nela. Ele é usado em dois momentos: criar o
 banco (§7) e criar o super admin (§9). **Não o coloque em nuvem, OneDrive, e-mail ou conversa**; a cópia
 de segurança fica no gerenciador de senhas.
 
-1. Copie `.env.example` para `C:\Users\Caio Pereira\izcool-secrets\.env.producao`.
+1. Copie `.env.example` para `C:\dev\izcool-secrets\.env.producao`.
 2. No terminal, rode `node scripts/gen-keys.mjs` e cole a saída no arquivo (são as chaves de cookie,
    de dado pessoal e o segredo do agendador). **Gere chaves novas: nunca reutilize as de testes.**
 3. Preencha, com os valores do projeto `izcool-live` (Supabase → **Project Settings → API** e botão
@@ -179,8 +179,8 @@ ordem, uma transação por arquivo, e registra cada um. Em produção ele exige 
 digitando a frase-chave; um assistente de IA não consegue rodar.
 
 ```bash
-node --env-file="C:\Users\Caio Pereira\izcool-secrets\.env.producao" scripts/migrate.mjs --status --production      # só lista
-node --env-file="C:\Users\Caio Pereira\izcool-secrets\.env.producao" scripts/migrate.mjs --production               # aplica
+node --env-file="C:\dev\izcool-secrets\.env.producao" scripts/migrate.mjs --status --production      # só lista
+node --env-file="C:\dev\izcool-secrets\.env.producao" scripts/migrate.mjs --production               # aplica
 ```
 
 Confira que a primeira linha mostra o ref do `izcool-live`. No fim, o `--status` deve mostrar
@@ -208,7 +208,7 @@ marca.
 ## 9. Primeiro super admin (você, no terminal)
 
 ```bash
-node --env-file="C:\Users\Caio Pereira\izcool-secrets\.env.producao" scripts/create-super-admin.mjs --email=contato@izcool.com.br --name="Seu Nome" --production
+node --env-file="C:\dev\izcool-secrets\.env.producao" scripts/create-super-admin.mjs --email=contato@izcool.com.br --name="Seu Nome" --production
 ```
 
 O script pede a frase-chave, cria o acesso e mostra **uma única vez** uma senha aleatória. Entre em

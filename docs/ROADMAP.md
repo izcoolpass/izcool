@@ -31,7 +31,7 @@ Domínio `izcool.com.br`; o sistema fica em `https://app.izcool.com.br`. O passo
 
 0. **Feito (D112):** contas e repositórios novos na `izcoolpass` (GitHub `izcool-teste` e `izcool`, Vercel, Supabase de produção e demo); código já fora do OneDrive, em `C:\dev\izcool-system`. Falta o dono criar o projeto Vercel `izcool-teste` (PILOTO §10).
 1. **Dono:** DNS na Cloudflare, encaminhamento de `contato@`, domínio no Resend (PILOTO §3).
-2. **Dono:** `.env.producao` em `C:\Users\Caio Pereira\izcool-secrets\` (fora do OneDrive) e no
+2. **Dono:** `.env.producao` em `C:\dev\izcool-secrets\` (fora do OneDrive) e no
    Bitwarden (PILOTO §4).
 3. **Dono:** Supabase `izcool-live` (conta `izcoolpass`, São Paulo) configurado (PILOTO §5) e migrations rodadas (PILOTO §7).
 4. **Assistente prepara, dono digita o push:** primeiro envio do `main` para o `izcool` com `git push producao main` (PILOTO §8). O `main` foi
