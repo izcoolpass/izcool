@@ -1,0 +1,37 @@
+import { sql } from "drizzle-orm";
+import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
+import type { CreateSchoolInput } from "../domain/school";
+
+/**
+ * US1.1 inside the caller's transaction: school (member_limit copied from the plan) + settings,
+ * the coordinator's account when new, the school_admin assignment, the invite in the outbox and the
+ * `school.create` audit row. All or nothing.
+ */
+export async function insertSchoolWithCoordinator(
+  tx: SqlExecutor,
+  input: CreateSchoolInput,
+  coordinator: { accountId: string; isNew: boolean; needsInvite: boolean },
+  actorAccountId: string,
+): Promise<{ schoolId: string }> {
+  const [school] = await tx.execute<{ id: string }>(sql`
+    insert into app.schools (network_id, plan_id, name, slug, city, state, member_code_prefix, member_limit, status)
+    select ${input.networkId}::uuid, p.id, ${input.name}, ${input.slug}, ${input.city}, ${input.state}, ${input.memberCodePrefix}, p.max_members, 'trial'
+      from app.plans p where p.id = ${input.planId}
+    returning id`);
+  if (!school) throw new Error("plan disappeared during school creation");
+  await tx.execute(sql`insert into app.school_settings (school_id, whatsapp_number) values (${school.id}, ${input.whatsapp})`);
+  if (coordinator.isNew) {
+    await tx.execute(sql`insert into app.accounts (id, full_name, email, status)
+      values (${coordinator.accountId}, ${input.coordinatorName}, ${input.coordinatorEmail}, 'invited') on conflict (id) do nothing`);
+  }
+  await tx.execute(sql`insert into app.role_assignments (account_id, role, school_id, granted_by)
+    values (${coordinator.accountId}, 'school_admin', ${school.id}, ${actorAccountId})`);
+  if (coordinator.needsInvite) {
+    await tx.execute(sql`insert into app.outbox (topic, payload, dedupe_key) values ('auth.invite',
+      ${JSON.stringify({ account_id: coordinator.accountId, email: input.coordinatorEmail, full_name: input.coordinatorName })}::text::jsonb,
+      ${`invite:${coordinator.accountId}:${school.id}`})`);
+  }
+  await tx.execute(sql`select app.write_audit('school.create', 'school', ${school.id}::uuid, ${school.id}::uuid, null, null,
+    ${JSON.stringify({ name: input.name, slug: input.slug, plan: input.planId, prefix: input.memberCodePrefix, coordinator: coordinator.accountId })}::text::jsonb, null)`);
+  return { schoolId: school.id };
+}

@@ -1,0 +1,31 @@
+// Domain
+export { PASSWORD_MIN } from "./domain/credentials";
+export { areaOf, homeOf, profileKey, profileLabel, type CardProfile, type Profile, type RoleProfile, type StaffRole } from "./domain/profiles";
+
+// Use cases (called by thin Server Action adapters in src/app with `identityDeps()`)
+export { suspendAccount } from "./application/accounts";
+export { completeActivation, startActivation } from "./application/activation";
+export type { IdentityDeps, RequestInfo } from "./application/deps";
+export { confirmEmailLink } from "./application/email-link";
+export { acceptInvite } from "./application/invite";
+export { login } from "./application/login";
+export { changePassword, requestRecovery, resetPassword } from "./application/passwords";
+export { PHONE_HELP, readAccountProfile, updateAccountProfile, type AccountProfile, type AccountProfileDeps } from "./application/account-profile";
+
+// Request-bound infrastructure
+export { requireActor, requireSession, sessionState, type Actor, type SessionState } from "./infrastructure/guard";
+export { endSession, homeFor, selectProfile } from "./infrastructure/profile-session";
+export { identityDeps } from "./infrastructure/wiring";
+export { accountProfileDeps } from "./infrastructure/account-profile-repo";
+export { deliverOutbox } from "./infrastructure/privileged-outbox-worker";
+
+// UI (server-safe barrels re-export client leaves)
+export { AccountProfileForm } from "./ui/account-profile-form";
+export { ActivationForm } from "./ui/activation-form";
+export { AuthFrame, AuthHeading } from "./ui/auth-frame";
+export type { FormState } from "@/shared/ui/form-status";
+export { LoginForm } from "./ui/login-form";
+export { NewPasswordForm } from "./ui/new-password-form";
+export { ProfilePicker } from "./ui/profile-picker";
+export { RecoveryForm } from "./ui/recovery-form";
+export { SubmitForm } from "./ui/submit-form";

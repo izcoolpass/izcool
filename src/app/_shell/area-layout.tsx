@@ -1,0 +1,102 @@
+import { cache, Suspense, type ReactNode } from "react";
+import { requireActor, type Actor } from "@/modules/identity";
+import { memberPendingWork, schoolPendingWork } from "@/modules/membership";
+import { platformPendingWork, storePendingWork } from "@/modules/partners";
+import { NAV_BY_AREA, pendingByHref, pendingTotal, withBadges, type PendingByHref, type PendingWork } from "@/shared/config/navigation";
+import type { Area } from "@/shared/domain/access";
+import { log } from "@/shared/infrastructure/logger";
+import { CountBubble } from "@/shared/ui/badge";
+import { Skeleton } from "@/shared/ui/feedback";
+import { MemberShell } from "@/shared/ui/shell/member-shell";
+import { MobileMenu } from "@/shared/ui/shell/mobile-nav";
+import { PanelShell } from "@/shared/ui/shell/panel-shell";
+import { RefreshOnFocus } from "@/shared/ui/refresh-on-focus";
+import { AccountMenu } from "./account-menu";
+
+/** The active profile's school or network; `requireActor` is cached, so this shares the page's check. */
+async function ScopeName({ area }: { area: Area }) {
+  return (await requireActor(area)).profile.scopeName;
+}
+
+async function AccountFooter({ area }: { area: Area }) {
+  return <AccountMenu actor={await requireActor(area)} />;
+}
+
+/** What waits on the active profile, per area. The network area has no work of its own to mark. */
+const PENDING_WORK: Partial<Record<Area, (actor: Actor) => Promise<PendingWork>>> = {
+  admin: platformPendingWork,
+  escola: schoolPendingWork,
+  parceiro: storePendingWork,
+  membro: memberPendingWork,
+};
+
+/**
+ * One load per request, shared by every mark of the shell. The gate stays outside the `try` (its
+ * redirects must go through); a failed count only means no marks, never a broken page.
+ */
+const pendingFor = cache(async (area: Area): Promise<PendingByHref> => {
+  const actor = await requireActor(area);
+  const load = PENDING_WORK[area];
+  if (!load) return {};
+  try {
+    return pendingByHref(await load(actor));
+  } catch (error) {
+    log.warn("navigation marks unavailable", { area }, error);
+    return {};
+  }
+});
+
+/** The mark of one entry, or (without `href`) of the whole menu. Renders nothing when nothing waits. */
+async function PendingMark({ area, href }: { area: Area; href: string | null }) {
+  const byHref = await pendingFor(area);
+  return <CountBubble count={href === null ? pendingTotal(byHref, NAV_BY_AREA[area]) : (byHref[href] ?? 0)} />;
+}
+
+const nameFallback = <Skeleton className="mt-1 h-3 w-28" />;
+const footerFallback = (
+  <span className="flex flex-col gap-2 px-3 py-1">
+    <Skeleton className="h-4 w-32" />
+    <Skeleton className="h-9 w-full" />
+  </span>
+);
+
+/**
+ * Shell for one area. The frame (navigation from config) is drawn at once; what depends on the
+ * actor (name, account, marks of waiting work) streams in. The frame shows no data, so it needs no
+ * gate of its own: every page calls `requireActor` (layouts are not re-run on client navigation, so
+ * they can never be the gate; actions that change a count revalidate the area's layout, and coming
+ * back to the tab refreshes the page and the marks, for work that someone else created meanwhile).
+ */
+export function AreaLayout({ area, children }: { area: Area; children: ReactNode }) {
+  const name = (
+    <Suspense fallback={nameFallback}>
+      <ScopeName area={area} />
+    </Suspense>
+  );
+  const footer = (
+    <Suspense fallback={footerFallback}>
+      <AccountFooter area={area} />
+    </Suspense>
+  );
+  const mark = (href: string | null) => (
+    <Suspense fallback={null}>
+      <PendingMark area={area} href={href} />
+    </Suspense>
+  );
+  const groups = withBadges(NAV_BY_AREA[area], mark);
+  const menuMark = groups === NAV_BY_AREA[area] ? null : mark(null);
+  if (area === "membro") {
+    return (
+      <MemberShell schoolName={name} topRight={<MobileMenu title={name} groups={groups} footer={footer} mark={menuMark} />} tabs={groups.flatMap((g) => g.items)}>
+        <RefreshOnFocus />
+        {children}
+      </MemberShell>
+    );
+  }
+  return (
+    <PanelShell tenantName={name} groups={groups} footer={footer} menuMark={menuMark}>
+      <RefreshOnFocus />
+      {children}
+    </PanelShell>
+  );
+}

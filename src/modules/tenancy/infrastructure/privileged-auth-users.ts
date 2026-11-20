@@ -1,0 +1,25 @@
+import "server-only";
+import { sql } from "drizzle-orm";
+import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
+import { log } from "@/shared/infrastructure/logger";
+import { authAdmin } from "@/shared/infrastructure/supabase/privileged-admin";
+import type { AuthUsers } from "../application/ports";
+
+/**
+ * Idempotent: an Auth user left behind by an earlier failed attempt is reused. New users are
+ * created UNCONFIRMED and without any email — the invite goes out from the outbox after commit.
+ */
+export const privilegedAuthUsers: AuthUsers = {
+  async ensureUser(email, fullName) {
+    const [existing] = await withSystemTransaction({ actorAccountId: null, purpose: "auth: find user by email" }, (tx) =>
+      tx.execute<{ id: string }>(sql`select id from auth.users where lower(email) = ${email.toLowerCase()} limit 1`),
+    );
+    if (existing) return existing.id;
+    const { data, error } = await authAdmin().createUser({ email, email_confirm: false, user_metadata: { full_name: fullName } });
+    if (error || !data.user) {
+      log.error("auth user not created", { code: error?.code ?? "unknown", status: error?.status });
+      return null;
+    }
+    return data.user.id;
+  },
+};

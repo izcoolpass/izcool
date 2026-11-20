@@ -1,0 +1,73 @@
+import { Inbox } from "lucide-react";
+import type { Metadata } from "next";
+import { requireActor } from "@/modules/identity";
+import { CHANGE_FIELD_LABEL, ChangeRequestReview, CpfReveal, membershipActor, pendingChangeRequests, type PendingChangeRequest } from "@/modules/membership";
+import { Badge } from "@/shared/ui/badge";
+import { Card } from "@/shared/ui/card";
+import { EmptyState } from "@/shared/ui/feedback";
+import { formatDateTimeShort } from "@/shared/ui/format";
+import { PageHeader } from "@/shared/ui/navigation";
+import { revealRequestedCpfAction, reviewChangeRequestAction } from "../actions";
+
+export const metadata: Metadata = { title: "Solicitações" };
+
+const KIND_LABEL = { student: "Aluno", employee: "Funcionário", dependent: "Dependente" } as const;
+
+/** Stitch 17 — corrections of name or CPF asked by members (US3.4), oldest first. */
+export default async function RequestsPage() {
+  const actor = await requireActor("escola");
+  const { schoolId } = membershipActor(actor);
+  const requests = schoolId ? await pendingChangeRequests({ accountId: actor.accountId }, schoolId) : [];
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Solicitações"
+        actions={requests.length > 0 ? <Badge tone="warning">{requests.length === 1 ? "1 pedido aguardando" : `${requests.length} pedidos aguardando`}</Badge> : undefined}
+        description="Correções de nome ou CPF pedidas pelos membros. Confira com um documento (use Mostrar completo no CPF): ao aprovar, a carteirinha muda na hora."
+      />
+      {requests.length === 0 ? (
+        <EmptyState icon={<Inbox />} title="Nenhum pedido aguardando" reason="Quando um membro pedir para corrigir o nome ou o CPF, o pedido aparece aqui." />
+      ) : (
+        <ul aria-label="Pedidos de correção aguardando decisão" className="flex flex-col gap-4">
+          {requests.map((r) => (
+            <li key={r.id}>
+              <RequestCard request={r} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** One correction: who asked, what changes (old muted, new emphasised) and the decision buttons. */
+function RequestCard({ request: r }: { request: PendingChangeRequest }) {
+  return (
+    <Card as="article" aria-label={`${r.fullName}: ${CHANGE_FIELD_LABEL[r.field]}`} className="@container">
+      <div className="grid gap-5 @[760px]:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_16rem] @[760px]:items-center @[760px]:gap-8">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p className="font-semibold">{r.fullName}</p>
+          <p className="tabular text-label-sm text-muted-foreground">{KIND_LABEL[r.memberKind]} · {r.memberCode}</p>
+          <p className="tabular text-label-sm text-muted-foreground">Pedido em {formatDateTimeShort(r.createdAt)}</p>
+        </div>
+        <div className="flex min-w-0 flex-col gap-2">
+          <p className="text-label-md text-subtle-foreground">Corrigir {CHANGE_FIELD_LABEL[r.field].toLowerCase()}</p>
+          <dl className="grid gap-2 @[420px]:grid-cols-2">
+            <div className="flex min-w-0 flex-col gap-0.5 rounded-control bg-subtle px-3 py-2">
+              <dt className="text-label-sm text-muted-foreground">Hoje</dt>
+              <dd className="break-words text-muted-foreground line-through">{r.current}</dd>
+            </div>
+            <div className="flex min-w-0 flex-col gap-0.5 rounded-control bg-brand-soft px-3 py-2 ring-1 ring-brand">
+              <dt className="text-label-sm text-brand-soft-foreground">Pedido</dt>
+              <dd className="break-words font-semibold text-foreground">
+                {r.field === "cpf" ? <CpfReveal id={r.id} idField="requestId" masked={r.requested} action={revealRequestedCpfAction} /> : r.requested}
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <ChangeRequestReview requestId={r.id} summary={`${r.fullName}: ${CHANGE_FIELD_LABEL[r.field]} → ${r.requested}`} action={reviewChangeRequestAction} />
+      </div>
+    </Card>
+  );
+}

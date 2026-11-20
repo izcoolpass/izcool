@@ -1,0 +1,94 @@
+"use client";
+
+import { useActionState, useState, type ReactNode } from "react";
+import { Form } from "react-aria-components";
+import { formatBrPhone } from "@/shared/domain/phone";
+import { Alert } from "@/shared/ui/alert";
+import { Button } from "@/shared/ui/button";
+import { Card, CardHeader } from "@/shared/ui/card";
+import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { MaskedField } from "@/shared/ui/masked-field";
+import { MemberCard } from "@/shared/ui/member-card";
+import { Radio, RadioGroup } from "@/shared/ui/radio";
+import { brandContrast, type ValueCaptureMode } from "../domain/settings";
+import { BrandColorField } from "./brand-color-field";
+
+type Action = (state: FormState, data: FormData) => Promise<FormState>;
+
+export interface SettingsFormProps {
+  school: { name: string; prefix: string; logoUrl: string | null };
+  initial: { brandColor: string; valueCaptureMode: ValueCaptureMode; whatsapp: string | null };
+  action: Action;
+  /** The office sees the page; only the coordination edits it. */
+  readOnly: boolean;
+  /** The logo card (its own form: forms cannot nest). */
+  logo: ReactNode;
+}
+
+/** Stitch 18 (layout only, D69) — the card settings with a live preview of the real card. */
+export function SettingsForm({ school, initial, action, readOnly, logo }: SettingsFormProps) {
+  const [state, submit, pending] = useActionState(action, null);
+  const [color, setColor] = useState(initial.brandColor);
+  const previewColor = (brandContrast(color) ?? 0) >= 3 ? color : initial.brandColor;
+
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="flex flex-col gap-6">
+        <Card aria-labelledby="carteirinha">
+          <CardHeader id="carteirinha" title="Carteirinha" description="Como a escola aparece para alunos, famílias e lojas parceiras." />
+          <div className="mt-5">{logo}</div>
+        </Card>
+        <Form action={submit} className="flex flex-col gap-6">
+          <FormError state={state} title="Não foi possível salvar" />
+          <Card aria-labelledby="cor">
+            <CardHeader id="cor" title="Cor" />
+            <div className="mt-4">
+              <BrandColorField value={color} onChange={setColor} errors={fieldErrors(state, "brandColor")} disabled={readOnly} />
+            </div>
+          </Card>
+          <Card aria-labelledby="economia">
+            <CardHeader id="economia" title="Economia do aluno" description="Como cada validação no balcão registra quanto o aluno economizou." />
+            <RadioGroup name="valueCaptureMode" label="Registro do valor" defaultValue={initial.valueCaptureMode} isDisabled={readOnly} errors={fieldErrors(state, "valueCaptureMode")} className="mt-4">
+              <Radio value="estimated">
+                <strong className="font-semibold">Estimado (recomendado).</strong> O atendente não digita nada: a economia é calculada pelo ticket médio da loja.
+              </Radio>
+              <Radio value="real">
+                <strong className="font-semibold">Valor real.</strong> O atendente digita o valor da compra em cada validação. Mais exato, com um passo a mais no caixa.
+              </Radio>
+            </RadioGroup>
+          </Card>
+          <Card aria-labelledby="contato">
+            <CardHeader id="contato" title="Contato" />
+            <MaskedField
+              mask="phone"
+              name="whatsapp"
+              label="WhatsApp da coordenação"
+              optional
+              defaultValue={initial.whatsapp ? formatBrPhone(initial.whatsapp) : ""}
+              description="Aparece na carteirinha como “Falar com a escola”. Nunca mostramos o celular de alunos."
+              isDisabled={readOnly}
+              errors={fieldErrors(state, "whatsapp")}
+              className="mt-4 max-w-xs"
+            />
+          </Card>
+          {state?.success ? <Alert tone="success" title="Configurações salvas">A carteirinha de todos os alunos já usa as novas configurações.</Alert> : null}
+          {readOnly ? null : (
+            <div className="flex justify-end">
+              <Button type="submit" size="lg" loading={pending}>
+                Salvar configurações
+              </Button>
+            </div>
+          )}
+        </Form>
+      </div>
+      <aside aria-label="Prévia da carteirinha" className="flex flex-col gap-3 lg:sticky lg:top-10">
+        <p className="text-label-sm font-semibold text-muted-foreground">Prévia da carteirinha</p>
+        <MemberCard
+          school={{ name: school.name, accentColor: previewColor, logoUrl: school.logoUrl }}
+          member={{ fullName: "Nome do Aluno", roleLabel: "Aluno", memberCode: `${school.prefix}-7K3QX`, maskedCpf: "***.456.789-**", validUntil: "31/12/2027" }}
+          status="active"
+        />
+      </aside>
+    </div>
+  );
+}

@@ -1,0 +1,79 @@
+import { Building2, Camera, CircleCheck, Plus, ShieldAlert, Store, Ticket, Users } from "lucide-react";
+import type { Metadata, Route } from "next";
+import Link from "next/link";
+import { requireActor } from "@/modules/identity";
+import { platformOverview, type PlatformOverview } from "@/modules/tenancy";
+import { decimalStringToCents, formatBrl } from "@/shared/domain/money";
+import { Alert } from "@/shared/ui/alert";
+import { ButtonLink } from "@/shared/ui/button-link";
+import { Card, CardHeader } from "@/shared/ui/card";
+import { formatInteger, formatPercent } from "@/shared/ui/format";
+import { PageHeader } from "@/shared/ui/navigation";
+import { StatCard, StatGrid } from "@/shared/ui/stats";
+
+export const metadata: Metadata = { title: "Visão geral" };
+
+function Attention({ data }: { data: PlatformOverview }) {
+  if (data.attention.length === 0 && data.criticalEvents24h === 0) {
+    return (
+      <Alert tone="success" title="Nada pede atenção agora">
+        Nenhuma escola com fotos paradas há mais de 48 h ou perto do limite de membros.
+      </Alert>
+    );
+  }
+  return (
+    <Card aria-labelledby="atencao">
+      <CardHeader id="atencao" title="Pede atenção" description="Fotos esperando há mais de 48 h e escolas perto do limite do plano." />
+      <ul className="mt-3 flex flex-col divide-y divide-border">
+        {data.criticalEvents24h > 0 ? (
+          <li className="flex items-center gap-2 py-3 text-body-md text-denied">
+            <ShieldAlert aria-hidden className="size-4" />
+            {formatInteger(data.criticalEvents24h)} alerta(s) crítico(s) de segurança nas últimas 24 h
+          </li>
+        ) : null}
+        {data.attention.map((a) => (
+          <li key={a.schoolId} className="flex flex-wrap items-center justify-between gap-2 py-3 text-body-md">
+            <Link href={`/admin/escolas/${a.schoolId}` as Route} className="font-semibold text-brand-text">
+              {a.name}
+            </Link>
+            <span className="text-muted-foreground">
+              {a.stalePhotos > 0 ? `${formatInteger(a.stalePhotos)} foto(s) paradas há +48 h` : null}
+              {a.stalePhotos > 0 && a.members >= a.memberLimit * 0.9 ? " · " : null}
+              {a.members >= a.memberLimit * 0.9 ? `${formatInteger(a.members)} de ${formatInteger(a.memberLimit)} membros` : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+/** Stitch 1 — the whole platform at a glance, one aggregate query. */
+export default async function AdminOverviewPage() {
+  const actor = await requireActor("admin");
+  const data = await platformOverview({ accountId: actor.accountId });
+  const activation = data.members.active > 0 ? data.members.activated / data.members.active : 0;
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Visão geral"
+        description="A plataforma inteira, nos últimos 30 dias."
+        actions={
+          <ButtonLink href="/admin/escolas/nova">
+            <Plus aria-hidden />
+            Cadastrar escola
+          </ButtonLink>
+        }
+      />
+      <Attention data={data} />
+      <StatGrid columns={3}>
+        <StatCard label="Escolas" value={formatInteger(data.schools.total)} icon={<Building2 />} hint={`${formatInteger(data.schools.active)} ativas · ${formatInteger(data.schools.trial)} em teste`} />
+        <StatCard label="Membros ativos" value={formatInteger(data.members.active)} icon={<Users />} hint={`${formatPercent(activation)} já ativaram a conta`} />
+        <StatCard label="Lojas ativas" value={formatInteger(data.partnersActive)} icon={<Store />} />
+        <StatCard label="Validações (30 dias)" value={formatInteger(data.redemptions30d)} icon={<Ticket />} hint="Descontos aplicados no balcão" />
+        <StatCard label="Economia gerada (30 dias)" value={formatBrl(decimalStringToCents(data.savings30d))} icon={<CircleCheck />} />
+        <StatCard label="Fotos na fila" value={formatInteger(data.photosPending)} icon={<Camera />} hint="Aguardando a moderação das escolas" />
+      </StatGrid>
+    </div>
+  );
+}

@@ -1,0 +1,184 @@
+name: Backup
+
+# Encrypted off-site backups of the PRODUCTION project to Cloudflare R2 (docs/OPERACAO.md §2).
+# The production repository receives this same file on promotion; every job is guarded so the test
+# repository never runs it (it has no backup secrets and no production database).
+
+on:
+  schedule:
+    # Database, every day at 06:41 UTC.
+    - cron: "41 6 * * *"
+    # Storage buckets (photos and logos are personal data), Sundays at 06:51 UTC.
+    - cron: "51 6 * * 0"
+  workflow_dispatch:
+    inputs:
+      include_storage:
+        description: "Também copiar os arquivos do Storage (fotos e logos)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+env:
+  # Keep in sync with the buckets created by supabase/migrations (member_photos_flow,
+  # school_logos_bucket, partner_logos_bucket).
+  STORAGE_BUCKETS: "member-photos school-logos partner-logos"
+
+jobs:
+  database:
+    name: Database dump to R2
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Daily cron or manual run. The Sunday cron entry only runs the storage job.
+    if: >-
+      github.repository == 'izcoolpass/izcool' &&
+      (github.event_name != 'schedule' || github.event.schedule == '41 6 * * *')
+    steps:
+      - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
+        with:
+          version: 2.118.0
+      - name: Install age
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age
+      - name: Dump, encrypt and upload
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          # Newer AWS CLI versions add checksums that R2 does not accept on every call.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          set -euo pipefail
+          for v in BACKUP_DATABASE_URL BACKUP_AGE_RECIPIENT R2_ACCOUNT_ID R2_BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!v}" ]; then echo "Missing secret: $v"; exit 1; fi
+          done
+
+          stamp="$(date -u +%Y%m%d-%H%M)"
+          year="$(date -u +%Y)"
+          month="$(date -u +%m)"
+          name="izcool-db-${stamp}"
+          work="$RUNNER_TEMP/backup"
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$work/$name" "$out"
+          # Plaintext never outlives this step, even when a command fails.
+          trap 'rm -rf "$work"' EXIT
+
+          # Supabase's documented CLI backup: roles, schema, data (COPY format).
+          supabase db dump --db-url "$BACKUP_DATABASE_URL" -f "$work/$name/roles.sql" --role-only
+          supabase db dump --db-url "$BACKUP_DATABASE_URL" -f "$work/$name/schema.sql"
+          supabase db dump --db-url "$BACKUP_DATABASE_URL" -f "$work/$name/data.sql" --data-only --use-copy
+          # The default dump skips Supabase-managed schemas; logins live in auth, so dump them too.
+          supabase db dump --db-url "$BACKUP_DATABASE_URL" -f "$work/$name/data-auth.sql" --data-only --use-copy --schema auth,storage
+
+          for f in roles schema data data-auth; do
+            test -s "$work/$name/$f.sql" || { echo "Empty dump: $f.sql"; exit 1; }
+          done
+
+          tar -czf - -C "$work" "$name" | age -r "$BACKUP_AGE_RECIPIENT" -o "$out/$name.tar.gz.age"
+          test -s "$out/$name.tar.gz.age"
+          rm -rf "$work"
+
+          aws s3 cp "$out/$name.tar.gz.age" "s3://$R2_BUCKET/db/$year/$month/$name.tar.gz.age" \
+            --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" \
+            --region auto --only-show-errors
+          echo "Uploaded db/$year/$month/$name.tar.gz.age ($(stat -c %s "$out/$name.tar.gz.age") bytes)"
+
+  storage:
+    name: Storage buckets to R2
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Sunday cron entry, or a manual run with include_storage ticked.
+    if: >-
+      github.repository == 'izcoolpass/izcool' &&
+      ((github.event_name == 'schedule' && github.event.schedule == '51 6 * * 0') ||
+       (github.event_name == 'workflow_dispatch' && inputs.include_storage))
+    steps:
+      - name: Install age
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age
+      - name: Copy buckets and encrypt
+        env:
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          SUPABASE_S3_ENDPOINT: ${{ secrets.SUPABASE_S3_ENDPOINT }}
+          SUPABASE_S3_REGION: ${{ secrets.SUPABASE_S3_REGION }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.SUPABASE_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_S3_SECRET_ACCESS_KEY }}
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          set -euo pipefail
+          for v in BACKUP_AGE_RECIPIENT SUPABASE_S3_ENDPOINT SUPABASE_S3_REGION AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!v}" ]; then echo "Missing secret: $v"; exit 1; fi
+          done
+
+          stamp="$(date -u +%Y%m%d-%H%M)"
+          name="izcool-storage-${stamp}"
+          work="$RUNNER_TEMP/backup"
+          out="$RUNNER_TEMP/out"
+          mkdir -p "$work/$name" "$out"
+          trap 'rm -rf "$work"' EXIT
+
+          for bucket in $STORAGE_BUCKETS; do
+            mkdir -p "$work/$name/$bucket"
+            aws s3 sync "s3://$bucket" "$work/$name/$bucket" \
+              --endpoint-url "$SUPABASE_S3_ENDPOINT" --region "$SUPABASE_S3_REGION" --only-show-errors
+            echo "$bucket: $(find "$work/$name/$bucket" -type f | wc -l) files"
+          done
+
+          tar -czf - -C "$work" "$name" | age -r "$BACKUP_AGE_RECIPIENT" -o "$out/$name.tar.gz.age"
+          test -s "$out/$name.tar.gz.age"
+          rm -rf "$work"
+      - name: Upload to R2
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          set -euo pipefail
+          for v in R2_ACCOUNT_ID R2_BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!v}" ]; then echo "Missing secret: $v"; exit 1; fi
+          done
+          year="$(date -u +%Y)"
+          month="$(date -u +%m)"
+          file="$(ls "$RUNNER_TEMP"/out/izcool-storage-*.tar.gz.age)"
+          aws s3 cp "$file" "s3://$R2_BUCKET/storage/$year/$month/$(basename "$file")" \
+            --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" \
+            --region auto --only-show-errors
+          echo "Uploaded storage/$year/$month/$(basename "$file") ($(stat -c %s "$file") bytes)"
+
+  notify:
+    name: Open an issue when a backup fails
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [database, storage]
+    if: ${{ always() && contains(needs.*.result, 'failure') }}
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          today="$(date -u +%Y-%m-%d)"
+          printf 'O backup automático falhou.\n\nExecução: %s\n\nAbra o link, veja qual etapa ficou vermelha e consulte docs/OPERACAO.md, seção 2.\nEnquanto não for corrigido, não há cópia nova dos dados fora da Supabase.\n' "$RUN_URL" > "$RUNNER_TEMP/issue.md"
+          gh issue create --repo "$REPO" --title "Backup falhou em $today" --body-file "$RUNNER_TEMP/issue.md"

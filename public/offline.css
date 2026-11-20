@@ -1,0 +1,113 @@
+/*
+ * Styles of the static offline page (D92). It cannot load the app's CSS while offline, so it
+ * repeats the few design tokens it needs, with the same values as src/app/globals.css.
+ */
+:root {
+  --background: #f0f0f2;
+  --foreground: #1d1d1f;
+  --subtle: #f5f5f7;
+  --subtle-fg: #5f5f61;
+  --muted-fg: #5f5f61;
+  --focus: #007aff;
+  --warning-bg: #fff3e9;
+  --warning-fg: #8b4f00;
+  --warning-border: #ff9500;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #000000;
+    --foreground: #f5f5f7;
+    --subtle: #1d1d1f;
+    --subtle-fg: #aaaaaa;
+    --muted-fg: #aaaaaa;
+    --warning-bg: #371b00;
+    --warning-fg: #ff9500;
+    --warning-border: #8b4f00;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  max-width: 448px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 48px 20px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--subtle);
+  color: var(--subtle-fg);
+}
+h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.01em; }
+p { margin: 0; font-size: 17px; line-height: 24px; color: var(--muted-fg); }
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--subtle);
+  color: var(--foreground);
+  font-weight: 600;
+  text-decoration: none;
+}
+.button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Carteirinha salva (D93): the card is a document — always the light island, like the real one. */
+.saved { display: flex; flex-direction: column; gap: 12px; }
+.saved[hidden] { display: none; }
+.warning {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+  font-size: 15px;
+  line-height: 21px;
+}
+.card {
+  --school: #c8102e;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #1d1d1f;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+}
+.card header { display: flex; flex-direction: column; padding: 14px 16px; background: var(--school); color: #ffffff; }
+.card .school { font-size: 17px; font-weight: 800; }
+.card .kind { font-size: 11px; font-weight: 500; opacity: 0.9; }
+.card .body { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 16px; text-align: center; }
+.card .name { margin: 0; font-size: 18px; font-weight: 700; color: #1d1d1f; }
+.card .code {
+  margin: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--school);
+}
+.card .meta { margin: 0; font-size: 13px; color: #5f5f61; }
+.card .status { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 0; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.card .status svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.status.success { background: #e1ffe3; color: #007429; }
+.status.warning { background: #fff3e9; color: #8b4f00; }
+.status.danger { background: #fff2f0; color: #b60005; }
+.status.neutral, .status.info { background: #f0f0f2; color: #5f5f61; }
+

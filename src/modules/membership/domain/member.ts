@@ -1,0 +1,125 @@
+import { z } from "zod";
+import { parseCpf } from "@/shared/domain/cpf";
+import { addYears, parseBirthDate, parseCalendarDate } from "@/shared/domain/date";
+import { parseBrPhone } from "@/shared/domain/phone";
+import { singleLineText } from "@/shared/domain/text";
+
+/** Card holders a school registers itself (dependents are requested by students, E5). */
+export const REGISTRABLE_KINDS = ["student", "employee"] as const;
+export type RegistrableKind = (typeof REGISTRABLE_KINDS)[number];
+
+export const MEMBER_STATUSES = ["active", "suspended", "cancelled", "graduated", "dismissed"] as const;
+export type MemberStatus = (typeof MEMBER_STATUSES)[number];
+
+/**
+ * Lifecycle per kind. Closed links (cancelled, graduated, dismissed) never reopen (US3.3); an
+ * employee's link ends with `dismissed`, never `graduated` (D48) — the DB checks mirror this.
+ */
+export const MEMBER_TRANSITIONS: Record<RegistrableKind, Record<MemberStatus, readonly MemberStatus[]>> = {
+  student: {
+    active: ["suspended", "cancelled", "graduated"],
+    suspended: ["active", "cancelled", "graduated"],
+    cancelled: [],
+    graduated: [],
+    dismissed: [],
+  },
+  employee: {
+    active: ["suspended", "dismissed"],
+    suspended: ["active", "dismissed"],
+    cancelled: [],
+    graduated: [],
+    dismissed: [],
+  },
+};
+
+export function canTransition(kind: RegistrableKind, from: MemberStatus, to: MemberStatus): boolean {
+  return MEMBER_TRANSITIONS[kind][from].includes(to);
+}
+
+/** Statuses a list of this kind can be filtered by. */
+export const STATUSES_BY_KIND: Record<RegistrableKind, readonly MemberStatus[]> = {
+  student: ["active", "suspended", "cancelled", "graduated"],
+  employee: ["active", "suspended", "dismissed"],
+};
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .transform(singleLineText)
+    .pipe(z.string().max(max, `Use no máximo ${max} caracteres.`))
+    .transform((v) => (v === "" ? null : v));
+
+const common = (today: string) => ({
+  fullName: z
+    .string()
+    .transform(singleLineText)
+    .pipe(z.string().min(3, "Informe o nome completo.").max(120, "Use no máximo 120 caracteres.")),
+  cpf: z.string().transform((v, ctx) => {
+    const cpf = parseCpf(v);
+    if (!cpf) ctx.addIssue({ code: "custom", message: "Informe um CPF válido." });
+    return cpf ?? "";
+  }),
+  birthDate: z.string().transform((v, ctx) => {
+    const date = parseBirthDate(v, today);
+    if (!date) ctx.addIssue({ code: "custom", message: "Informe uma data de nascimento válida (dd/mm/aaaa)." });
+    return date ?? "";
+  }),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(254)
+    .transform((v, ctx) => {
+      if (v === "") return null;
+      if (!z.email().safeParse(v).success) ctx.addIssue({ code: "custom", message: "Informe um e-mail válido." });
+      return v;
+    }),
+  phone: z
+    .string()
+    .trim()
+    .transform((v, ctx) => {
+      if (v === "") return null;
+      const phone = parseBrPhone(v);
+      if (!phone) ctx.addIssue({ code: "custom", message: "Informe um telefone com DDD." });
+      return phone;
+    }),
+});
+
+/**
+ * US3.1 / US3.2 — one card holder typed by school staff. `today` is the school's calendar day, so a
+ * birth date cannot be in the future and a card cannot be born expired.
+ */
+export function memberInput(today: string) {
+  const student = z.object({
+    kind: z.literal("student"),
+    ...common(today),
+    enrollmentCode: optionalText(60),
+    course: optionalText(120),
+    classGroup: optionalText(60),
+    validUntil: z.string().transform((v, ctx) => {
+      if (v.trim() === "") return null;
+      const date = parseCalendarDate(v);
+      if (!date || date <= today || date > addYears(today, 10)) {
+        ctx.addIssue({ code: "custom", message: "Use uma data futura, em até 10 anos (dd/mm/aaaa)." });
+      }
+      return date;
+    }),
+  });
+  const employee = z.object({
+    kind: z.literal("employee"),
+    ...common(today),
+    jobTitle: optionalText(80),
+    department: optionalText(80),
+  });
+  return z.discriminatedUnion("kind", [student, employee], { error: "Escolha aluno ou funcionário." });
+}
+export type MemberInput = z.output<ReturnType<typeof memberInput>>;
+
+export const PAGE_SIZE = 20;
+
+export const listMembersQuery = z.object({
+  q: z.string().trim().max(80).default(""),
+  status: z.union([z.enum(MEMBER_STATUSES), z.literal("")]).default(""),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+});
+export type ListMembersQuery = z.output<typeof listMembersQuery>;

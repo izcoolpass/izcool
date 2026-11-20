@@ -1,0 +1,481 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-error":"#ffffff","on-primary":"#ffffff","on-secondary":"#ffffff","on-surface-variant":"#414755","primary-fixed-dim":"#adc6ff","primary-fixed":"#d8e2ff","inverse-primary":"#adc6ff","primary":"#0058bc","tertiary-fixed":"#ffdbcc","surface-tint":"#005bc1","on-tertiary-fixed-variant":"#7c2e00","on-tertiary-fixed":"#351000","surface-variant":"#e4e2e4","on-secondary-fixed-variant":"#92001c","error-container":"#ffdad6","on-surface":"#1b1b1d","surface-container-high":"#eae7ea","surface-container-lowest":"#ffffff","on-primary-fixed-variant":"#004493","on-secondary-fixed":"#410007","tertiary-fixed-dim":"#ffb595","background":"#fcf8fb","surface":"#fcf8fb","surface-bright":"#fcf8fb","secondary-fixed":"#ffdad8","secondary":"#bb0027","secondary-container":"#e0283c","inverse-on-surface":"#f3f0f2","primary-container":"#0070eb","surface-container-low":"#f6f3f5","on-error-container":"#93000a","on-tertiary":"#ffffff","tertiary":"#9e3d00","outline":"#717786","error":"#ba1a1a","inverse-surface":"#303032","on-secondary-container":"#fffbff","on-tertiary-container":"#fffbff","tertiary-container":"#c64f00","on-primary-container":"#fefcff","secondary-fixed-dim":"#ffb3b1","surface-dim":"#dcd9dc","on-background":"#1b1b1d","on-primary-fixed":"#001a41","surface-container":"#f0edef","surface-container-highest":"#e4e2e4","outline-variant":"#c1c6d7"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-xs":"0.25rem","space-lg":"1.5rem","space-md":"1rem","space-sm":"0.5rem","space-xl":"2rem","margin":"1rem","gutter":"1rem"},fontFamily:{"headline-sm":["Inter"],"label-md":["Inter"],"body-md":["Inter"],"title-md":["Inter"],"headline-md":["Inter"],"headline-lg":["Inter"],"label-sm":["Inter"],"body-lg":["Inter"],"code-lg":["Inter"]},fontSize:{"headline-sm":["20px",{lineHeight:"26px",letterSpacing:"-0.015em",fontWeight:"600"}],"label-md":["14px",{lineHeight:"18px",letterSpacing:"-0.005em",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",letterSpacing:"0em",fontWeight:"400"}],"title-md":["17px",{lineHeight:"22px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-md":["24px",{lineHeight:"30px",letterSpacing:"-0.02em",fontWeight:"600"}],"headline-lg":["30px",{lineHeight:"36px",letterSpacing:"-0.03em",fontWeight:"600"}],"label-sm":["12px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"500"}],"body-lg":["16px",{lineHeight:"22px",letterSpacing:"-0.005em",fontWeight:"400"}],"code-lg":["22px",{lineHeight:"28px",letterSpacing:"0.06em",fontWeight:"700"}]}}}};</script></head><body class="bg-surface-container font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-64 bg-surface-container-lowest z-50 flex flex-col justify-between py-6 px-4 shadow-[1px_0_0_0_rgba(215,215,217,0.5)]"><div class="flex flex-col gap-6"><div class="flex items-center gap-3 px-2"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center shadow-[0_2px_6px_rgba(0,112,235,0.25)] shrink-0"><span class="text-on-primary-container font-headline-sm text-headline-sm font-bold">U</span></div><div class="flex flex-col min-w-0"><span class="font-headline-sm text-headline-sm font-extrabold tracking-tight text-on-surface truncate">izcool pass Escola</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate">Coordenação</span></div></div><nav class="flex flex-col gap-1" data-active-classes="bg-surface-container text-primary font-label-md font-semibold"><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="visao-geral" href="#"><span class="font-label-md text-label-md">Visão Geral (Painel)</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="alunos" href="#"><span class="font-label-md text-label-md">Alunos</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="novo-aluno" href="#"><span class="font-label-md text-label-md">Novo Aluno</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="importar-alunos" href="#"><span class="font-label-md text-label-md">Importar Alunos</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="codigos-de-ativacao" href="#"><span class="font-label-md text-label-md">Códigos de Ativação</span></a><a aria-current="page" class="flex items-center px-3 py-2.5 rounded-lg transition-colors bg-surface-container text-primary font-label-md font-semibold" data-path="funcionarios" href="#"><span class="font-label-md text-label-md">Funcionários</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="fila-de-fotos" href="#"><span class="font-label-md text-label-md">Fila de Fotos</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="parceiros-conveniados" href="#"><span class="font-label-md text-label-md">Parceiros Conveniados</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="solicitacoes" href="#"><span class="font-label-md text-label-md">Solicitações</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="configuracoes" href="#"><span class="font-label-md text-label-md">Configurações</span></a></nav></div><div class="p-3 rounded-xl bg-surface-container-low flex items-center justify-between shadow-[0_1px_3px_rgba(29,29,31,0.06)]"><div class="flex items-center gap-3 min-w-0"><div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="font-label-md text-label-md text-on-primary font-bold">CE</span></div><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md text-on-surface truncate font-medium">Coordenação Escolar</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate">Admin</span></div></div><a class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container transition-colors shrink-0" data-path="login" href="#" title="Sair"><span class="material-symbols-outlined text-[18px]">logout</span></a></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_1px_0_0_rgba(215,215,217,0.5)] z-40 flex items-center justify-end px-8 gap-4"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface-container min-h-screen"><div class="flex flex-col w-full">
+<div class="p-6 md:p-8 flex flex-col gap-8 max-w-7xl mx-auto w-full">
+<!-- Top Action Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center gap-2.5">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Funcionários</h1>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+            Gestão Interna
+          </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+          Mesma carteirinha do aluno nos parceiros — sem dependentes.
+        </p>
+</div>
+<div class="flex items-center gap-3 self-start md:self-auto shrink-0">
+<button class="h-10 px-4 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container-high transition-colors flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">upload_file</span>
+          Importar CSV
+        </button>
+<button class="h-10 px-4 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md shadow-sm hover:brightness-105 transition-all flex items-center gap-1.5" onclick="document.getElementById('modal-novo-funcionario').classList.remove('hidden')" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+          Novo funcionário
+        </button>
+</div>
+</div>
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Total de Funcionários</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">badge</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface tabular-nums">142</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold bg-primary-fixed/40 px-1.5 py-0.5 rounded">+4 este mês</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Credenciais Ativas</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">verified_user</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface tabular-nums">136</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">95.7% da equipe</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Fotos Pendentes</span>
+<span class="material-symbols-outlined text-tertiary text-[20px]">pending_actions</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg font-bold text-tertiary tabular-nums">4</span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold bg-tertiary-fixed/50 px-1.5 py-0.5 rounded">moderação imediata</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Setores Cadastrados</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">domain</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface tabular-nums">8</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">setores ativos</span>
+</div>
+</div>
+</div>
+<!-- Filter & Search Toolbar -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-4">
+<div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+<!-- Search bar -->
+<div class="relative flex-1 min-w-[280px]">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[20px] text-on-surface-variant">search</span>
+<input class="w-full h-11 pl-10 pr-4 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest transition-colors" placeholder="Buscar por nome, CPF ou matrícula..." type="text">
+</div>
+<!-- Sector selector -->
+<div class="shrink-0">
+<div class="relative">
+<select class="appearance-none h-11 pl-3.5 pr-9 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md focus:outline-none cursor-pointer">
+<option value="">Todos os setores</option>
+<option value="administrativo">Administrativo</option>
+<option value="pedagogico">Pedagógico</option>
+<option value="docentes">Docentes</option>
+<option value="apoio">Apoio Operacional</option>
+<option value="ti">Tecnologia (TI)</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[18px] text-on-surface-variant">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Segmented Chips -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1">
+<button class="h-8 px-3 rounded-full bg-on-surface text-surface font-label-sm text-label-sm font-medium shrink-0 flex items-center gap-1.5" type="button">
+<span>Todos</span>
+<span class="tabular-nums font-semibold opacity-80">142</span>
+</button>
+<button class="h-8 px-3 rounded-full bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm shrink-0 flex items-center gap-1.5 transition-colors" type="button">
+<span>Ativos</span>
+<span class="tabular-nums font-semibold text-on-surface-variant">136</span>
+</button>
+<button class="h-8 px-3 rounded-full bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm shrink-0 flex items-center gap-1.5 transition-colors" type="button">
+<span>Aguardando foto</span>
+<span class="tabular-nums font-semibold text-tertiary">4</span>
+</button>
+<button class="h-8 px-3 rounded-full bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm shrink-0 flex items-center gap-1.5 transition-colors" type="button">
+<span>Sem acesso</span>
+<span class="tabular-nums font-semibold text-on-surface-variant">2</span>
+</button>
+</div>
+</div>
+<!-- Data Table Container -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-4 font-semibold">Funcionário</th>
+<th class="py-3 px-4 font-semibold">Cargo &amp; Setor</th>
+<th class="py-3 px-4 font-semibold">Código</th>
+<th class="py-3 px-4 font-semibold">CPF</th>
+<th class="py-3 px-4 font-semibold">Credencial</th>
+<th class="py-3 px-4 font-semibold">Acesso ao App</th>
+<th class="py-3 px-4 font-semibold text-right">Ações</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container text-body-md font-body-md text-on-surface">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-[52px]">
+<td class="py-2 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-11 rounded bg-surface-container overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="Close-up professional portrait of a Brazilian high school mathematics teacher with gentle smile, clean natural daylight, corporate educational credential format" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBgp8YIBFZdXX2fP2p3IQNEaV-Jz_uTzp2FpVnxHgtByA6JvOYCNBK5m247aTn6JoGx2usFjAKecid2QQkMG84h0ZiMGx6EINTwtTnxxJ3aK_wK2xWDvhYb5ls8uBeRH0XhLO0JpB1OQWA-jpSWbduT-5ZyY0Im8uzfSvZHeSQPhFt9PiWJ-rOl6BT76QhB_ij5RZ3zG6NZUz1QlaUjP3vGDt-_4sSiRAOzBb0PuXmMgbe_k3g-7tg">
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate">Marcelo Albuquerque Castro</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">m.castro@izcool.edu.br</span>
+</div>
+</div>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Professor de Matemática</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Docentes · Ensino Médio</span>
+</div>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<span class="font-mono text-[13px] font-semibold tracking-wider text-on-surface-variant bg-surface-container px-2 py-0.5 rounded">KNN-F102</span>
+</td>
+<td class="py-2 px-4 whitespace-nowrap font-mono text-[13px] tabular-nums text-on-surface-variant">
+                ***.492.118-**
+              </td>
+<td class="py-2 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-fixed/30 text-primary font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                  Ativa
+                </span>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 text-primary font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-[18px]">smartphone</span>
+                  Tem acesso
+                </span>
+</td>
+<td class="py-2 px-4 whitespace-nowrap text-right">
+<div class="inline-flex items-center gap-1 justify-end">
+<button class="h-8 px-2.5 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors" type="button">
+                    Ver carteirinha
+                  </button>
+<button class="w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-[52px]">
+<td class="py-2 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-11 rounded bg-surface-container overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="Headshot photo of an educational coordinator woman with glasses, confident expression, soft neutral office background, digital ID credential style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4Lo1UX8JFPYRa908YpkI8a3t0iWgu3pidusZ6v739rt6bY8AqMhJ92JLOntJ9Qivk_-E6zaW2b6ecWZwE8aTbBgOTNvNTOJnPizOvsDmO-O5MKVth5dqQbYpQwdi9DoPc53o_LCRmTSMcpMXz5PeGwnFpig10PwXyy1EODEcL5aOSDpbxsSs_qyj-MUzxnka7kBr_SIoTY9dKVOceMKqaLGqC7Yvn2mI9mqw7b0c5tgxfvCzo0A8">
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate">Luciana Prado Fernandes</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">l.prado@izcool.edu.br</span>
+</div>
+</div>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Coordenadora Pedagógica</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Pedagógico · Gestão Escolar</span>
+</div>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<span class="font-mono text-[13px] font-semibold tracking-wider text-on-surface-variant bg-surface-container px-2 py-0.5 rounded">KNN-F045</span>
+</td>
+<td class="py-2 px-4 whitespace-nowrap font-mono text-[13px] tabular-nums text-on-surface-variant">
+                ***.831.908-**
+              </td>
+<td class="py-2 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-fixed/30 text-primary font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                  Ativa
+                </span>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 text-primary font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-[18px]">smartphone</span>
+                  Tem acesso
+                </span>
+</td>
+<td class="py-2 px-4 whitespace-nowrap text-right">
+<div class="inline-flex items-center gap-1 justify-end">
+<button class="h-8 px-2.5 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors" type="button">
+                    Ver carteirinha
+                  </button>
+<button class="w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-[52px]">
+<td class="py-2 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-11 rounded bg-surface-container overflow-hidden shrink-0 flex items-center justify-center bg-tertiary-fixed/30 text-tertiary">
+<span class="material-symbols-outlined text-[20px]">person</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate">Carlos Eduardo Mendes</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">carlos.mendes@izcool.edu.br</span>
+</div>
+</div>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Secretário Geral</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Administrativo · Secretaria</span>
+</div>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<span class="font-mono text-[13px] font-semibold tracking-wider text-on-surface-variant bg-surface-container px-2 py-0.5 rounded">KNN-F210</span>
+</td>
+<td class="py-2 px-4 whitespace-nowrap font-mono text-[13px] tabular-nums text-on-surface-variant">
+                ***.109.548-**
+              </td>
+<td class="py-2 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-tertiary-fixed/60 text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                  Aguardando foto
+                </span>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<button class="h-7 px-2.5 rounded bg-primary-fixed/40 text-on-primary-fixed-variant hover:bg-primary-fixed/70 font-label-sm text-label-sm font-semibold flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[15px]">send</span>
+                  Convidar
+                </button>
+</td>
+<td class="py-2 px-4 whitespace-nowrap text-right">
+<div class="inline-flex items-center gap-1 justify-end">
+<button class="h-8 px-2.5 rounded-md bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm cursor-not-allowed opacity-60" type="button">
+                    Ver carteirinha
+                  </button>
+<button class="w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-[52px]">
+<td class="py-2 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-11 rounded bg-surface-container overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="Courteous campus grounds inspector man smiling, wearing professional collared shirt, clean indoor lighting, authentic student card style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_xiOTrX-KfUVAtTMu1uxF6JOYbb-8uLNFUJEXAvVN63UE6I7gKNWTbfV7MchwyB0Q77B3h8lH3Pjy0Xg3MVmSE9qc9gXzr5A3OAQxKhcYIddl5sB0puTFZWObfYlmTJAu-iGy_8jjX9Z3aEaVuWAANQ9I2Pjb058dpKCVOtUYuMpXDWw3TFlLbTfAwqLedDddaFJNyF0xdcFI0Ob4o0yHwRchSl3mfVtz9eVF0V2srz_VaCjwWmM">
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate">Rogério Valente Souza</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">rogerio.apoio@izcool.edu.br</span>
+</div>
+</div>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Inspetor de Pátio</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Apoio · Operacional</span>
+</div>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<span class="font-mono text-[13px] font-semibold tracking-wider text-on-surface-variant bg-surface-container px-2 py-0.5 rounded">KNN-F088</span>
+</td>
+<td class="py-2 px-4 whitespace-nowrap font-mono text-[13px] tabular-nums text-on-surface-variant">
+                ***.325.778-**
+              </td>
+<td class="py-2 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-fixed/30 text-primary font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                  Ativa
+                </span>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 text-primary font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-[18px]">smartphone</span>
+                  Tem acesso
+                </span>
+</td>
+<td class="py-2 px-4 whitespace-nowrap text-right">
+<div class="inline-flex items-center gap-1 justify-end">
+<button class="h-8 px-2.5 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors" type="button">
+                    Ver carteirinha
+                  </button>
+<button class="w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors h-[52px]">
+<td class="py-2 px-4">
+<div class="flex items-center gap-3">
+<div class="w-9 h-11 rounded bg-surface-container overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="Portrait of an educational IT system administrator with friendly look, modern high resolution employee photo, sharp focus" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDue4w1fy1D5HfY6-b5U9T3ZZ-ELFdOJ_Hcoj7K12eJXsUfCY1QmLNarPgvAThUX8nKEzoJcsot8aUqdsSOlaNmNtgdK5Ste0ZCh5u0hYKAFvt2HYoetabCmpr4s0lE-lLrVrwD34buF2gwkl-9K5EPpUU9u5pgs0uYzgPPnClKcBDDy04wsFokI3Rhcgd9GFpn4awYvc52-C_rfKy-Y64E_h-W-ol1ogIouWnP1Ary-1EpOu-nNMU">
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate">Thiago Moreira Nunes</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">t.moreira@izcool.edu.br</span>
+</div>
+</div>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Analista de Sistemas</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">TI · Infraestrutura</span>
+</div>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<span class="font-mono text-[13px] font-semibold tracking-wider text-on-surface-variant bg-surface-container px-2 py-0.5 rounded">KNN-F019</span>
+</td>
+<td class="py-2 px-4 whitespace-nowrap font-mono text-[13px] tabular-nums text-on-surface-variant">
+                ***.764.218-**
+              </td>
+<td class="py-2 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                  Suspensa
+                </span>
+</td>
+<td class="py-2 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[18px]">phonelink_erase</span>
+                  Inativo
+                </span>
+</td>
+<td class="py-2 px-4 whitespace-nowrap text-right">
+<div class="inline-flex items-center gap-1 justify-end">
+<button class="h-8 px-2.5 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high transition-colors" type="button">
+                    Ver carteirinha
+                  </button>
+<button class="w-8 h-8 rounded-md flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Pagination -->
+<div class="px-4 py-3 bg-surface-container-lowest flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Exibindo <strong>1-5</strong> de <strong>142</strong> colaboradores</span>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-surface-container text-on-surface-variant disabled:opacity-40" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container text-on-surface font-semibold flex items-center justify-center" type="button">1</button>
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center" type="button">2</button>
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center" type="button">3</button>
+<span class="px-1 text-on-surface-variant">...</span>
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container text-on-surface-variant flex items-center justify-center" type="button">29</button>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-surface-container text-on-surface" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Modal: Novo Funcionário -->
+<div class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/40 backdrop-blur-sm" id="modal-novo-funcionario">
+<div class="bg-surface-container-lowest rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[921px]">
+<!-- Modal Header -->
+<div class="px-6 py-5 flex items-center justify-between bg-surface-container-low shrink-0">
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Novo Funcionário</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Cadastre o colaborador para emissão de credencial institucional</p>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="document.getElementById('modal-novo-funcionario').classList.add('hidden')" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Modal Body (Form) -->
+<div class="p-6 overflow-y-auto flex flex-col gap-6">
+<!-- Clarification Banner -->
+<div class="p-3.5 rounded-xl bg-primary-fixed/25 flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">info</span>
+<p class="font-body-md text-body-md text-on-primary-fixed-variant leading-relaxed">
+            Funcionários têm direito a todos os descontos nos parceiros comerciais conveniados, mas não possuem cota para inclusão de dependentes familiares.
+          </p>
+</div>
+<form class="grid grid-cols-1 md:grid-cols-2 gap-4" id="form-funcionario">
+<!-- Nome Completo -->
+<div class="flex flex-col gap-1.5 md:col-span-2">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Nome completo</label>
+<input class="h-11 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none" placeholder="Ex: Beatriz Lima Ribeiro" required="" type="text">
+</div>
+<!-- CPF -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">CPF</label>
+<input class="h-11 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none" placeholder="000.000.000-00" required="" type="text">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Serve para validar descontos nos parceiros</span>
+</div>
+<!-- Data de Nascimento -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Data de nascimento</label>
+<input class="h-11 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none" required="" type="date">
+</div>
+<!-- E-mail Institucional -->
+<div class="flex flex-col gap-1.5 md:col-span-2">
+<label class="font-label-md text-label-md text-on-surface font-semibold">E-mail institucional</label>
+<input class="h-11 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none" placeholder="nome.sobrenome@izcool.edu.br" required="" type="email">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Obrigatório para envio do convite de acesso</span>
+</div>
+<!-- Matrícula Funcional -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Matrícula funcional</label>
+<input class="h-11 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none uppercase font-mono" placeholder="Ex: KNN-F145" required="" type="text">
+</div>
+<!-- Setor -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Setor</label>
+<div class="relative">
+<select class="appearance-none w-full h-11 pl-3.5 pr-9 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none cursor-pointer" required="">
+<option disabled="" selected="" value="">Selecione o setor</option>
+<option value="Administrativo">Administrativo</option>
+<option value="Docentes">Docentes</option>
+<option value="Apoio">Apoio Operacional</option>
+<option value="Gestão">Gestão Pedagógica</option>
+<option value="TI">Tecnologia da Informação</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[18px] text-on-surface-variant">expand_more</span>
+</div>
+</div>
+<!-- Cargo -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Cargo</label>
+<input class="h-11 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none" placeholder="Ex: Professor de Biologia" required="" type="text">
+</div>
+<!-- Validade da Credencial -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Validade da credencial</label>
+<input class="h-11 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none" type="date" value="2025-12-31">
+</div>
+</form>
+</div>
+<!-- Modal Footer -->
+<div class="px-6 py-4 bg-surface-container-low flex items-center justify-end gap-3 shrink-0">
+<button class="h-10 px-4 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors" onclick="document.getElementById('modal-novo-funcionario').classList.add('hidden')" type="button">
+          Cancelar
+        </button>
+<button class="h-10 px-5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md hover:brightness-105 shadow-sm transition-all" form="form-funcionario" onclick="event.preventDefault(); document.getElementById('modal-novo-funcionario').classList.add('hidden')" type="submit">
+          Salvar funcionário
+        </button>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

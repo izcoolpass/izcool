@@ -1,0 +1,92 @@
+name: Post-deploy check
+
+# Runs after Vercel finishes a Production deployment (Vercel's GitHub integration sends
+# deployment_status events). Works in both repositories: the test project's production
+# deployment is the test site.
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+env:
+  # One check per line: <path> <expected status> [text the body must contain].
+  # Expected: a number (200, 307) or "2xx3xx" (any 2xx or 3xx). RUNID becomes the run id.
+  # Signed out, an unknown path redirects to /login (the route map fails closed), hence 307.
+  SMOKE_PATHS: |
+    /login 200 <html
+    / 2xx3xx
+    /nao-existe-RUNID 307
+    /api/health 200 "status":"ok"
+
+jobs:
+  smoke:
+    name: Smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production'
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check the published site
+        env:
+          # The per-deployment URL Vercel sends is behind Deployment Protection (401), so prefer the
+          # public production address set as the repository variable SMOKE_BASE_URL
+          # (https://app.izcool.com.br in izcool, https://izcool-teste.vercel.app in izcool-teste).
+          BASE_URL: ${{ vars.SMOKE_BASE_URL || github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+        run: |
+          set -uo pipefail
+          base="${BASE_URL%/}"
+          if [ -z "$base" ]; then echo "No deployment URL in the event"; echo "no deployment URL in the event" > "$RUNNER_TEMP/failures.txt"; exit 1; fi
+          : > "$RUNNER_TEMP/failures.txt"
+
+          while read -r path expect needle; do
+            [ -z "$path" ] && continue
+            path="${path//RUNID/$GITHUB_RUN_ID}"
+            body="$RUNNER_TEMP/body.html"
+            # --fail is only for checks that expect success; a 404 check must see the 404.
+            fail_flag="--fail"
+            [ "$expect" = "404" ] && fail_flag=""
+            code="$(curl -sS $fail_flag --retry 5 --retry-delay 10 --retry-connrefused --retry-all-errors \
+              --connect-timeout 10 --max-time 30 -o "$body" -w '%{http_code}' "$base$path" || true)"
+            ok=0
+            case "$expect" in
+              2xx3xx) case "$code" in 2??|3??) ok=1 ;; esac ;;
+              *) [ "$code" = "$expect" ] && ok=1 ;;
+            esac
+            if [ "$ok" = 1 ] && [ -n "${needle:-}" ] && ! grep -qiF -- "$needle" "$body"; then
+              ok=0
+              echo "FAIL $path: status $code but the page does not contain '$needle'"
+              echo "$path: status $code, mas a página não contém '$needle'" >> "$RUNNER_TEMP/failures.txt"
+            elif [ "$ok" = 1 ]; then
+              echo "ok   $path ($code)"
+            else
+              echo "FAIL $path: status ${code:-none}, expected $expect"
+              echo "$path: status ${code:-nenhum}, esperado $expect" >> "$RUNNER_TEMP/failures.txt"
+            fi
+          done <<< "$SMOKE_PATHS"
+
+          [ ! -s "$RUNNER_TEMP/failures.txt" ]
+      - name: Open an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.deployment.sha }}
+          BASE_URL: ${{ vars.SMOKE_BASE_URL || github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          failed="$(cat "$RUNNER_TEMP/failures.txt" 2>/dev/null || true)"
+          [ -n "$failed" ] || failed="o teste não terminou (veja a execução)"
+          {
+            printf 'A verificação automática depois da publicação encontrou problema.\n\n'
+            printf 'Commit: %s\nSite: %s\nExecução: %s\n\nO que falhou:\n\n' "$SHA" "$BASE_URL" "$RUN_URL"
+            printf '%s\n' "$failed" | sed 's/^/- /'
+            printf '\nPara voltar à versão anterior: Vercel > Deployments > escolha a publicação anterior de Production > menu "..." > Instant Rollback. Veja docs/OPERACAO.md, seção 5.\n'
+          } > "$RUNNER_TEMP/issue.md"
+          gh issue create --repo "$REPO" --title "Publicação com problema: ${SHA:0:7}" --body-file "$RUNNER_TEMP/issue.md"

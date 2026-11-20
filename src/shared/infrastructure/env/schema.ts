@@ -1,0 +1,118 @@
+import { z } from "zod";
+
+/**
+ * Boot-time environment contract. Pure (no process access) so it can be unit-tested.
+ * Production is fail-closed: every security-relevant secret is mandatory and has no fallback
+ * (SPECKS V18, V19, V25). Backlog integrations are optional until their adapter ships.
+ */
+
+const base64Key32 = z
+  .string()
+  .refine((v) => Buffer.from(v, "base64").length === 32, "must be base64 of exactly 32 bytes");
+
+/** JSON keyring `{ "<kid>": "<base64 32B>" }` — the kid is embedded in every sealed value for rotation. */
+const keyring = z
+  .string()
+  .transform((raw, ctx) => {
+    try {
+      return JSON.parse(raw) as unknown;
+    } catch {
+      ctx.addIssue({ code: "custom", message: "must be a JSON object" });
+      return z.NEVER;
+    }
+  })
+  .pipe(z.record(z.string().regex(/^[a-z0-9]{1,16}$/), base64Key32))
+  .refine((ring) => Object.keys(ring).length > 0, "must contain at least one key");
+
+const optionalString = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => (v ? v : undefined));
+
+const rawSchema = z.object({
+  APP_ENV: z.enum(["local", "test", "production"]),
+  NEXT_PUBLIC_SITE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
+  SUPABASE_SECRET_KEY: z.string().min(20),
+  /** Runtime connection. On Vercel this must be the Shared Pooler (IPv4, port 6543). */
+  DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, "must be a postgres:// URL"),
+  /** Direct connection (port 5432) used only by drizzle-kit for migrations; optional at runtime. */
+  DIRECT_DATABASE_URL: z
+    .string()
+    .regex(/^postgres(ql)?:\/\//, "must be a postgres:// URL")
+    .optional(),
+
+  COOKIE_KEYS: keyring,
+  COOKIE_ACTIVE_KID: z.string().min(1),
+  PII_KEYS: keyring,
+  PII_ACTIVE_KID: z.string().min(1),
+  /** HMAC key for deterministic lookup digests (CPF, codes, PINs). Rotating it means re-digesting. */
+  PII_HMAC_KEY: base64Key32,
+
+  TRUSTED_IP_HEADER: optionalString,
+  CRON_SECRET: optionalString,
+  /** D60: the scheduled retention purge stays off until this is "on" (the screen is the default path). */
+  RETENTION_CRON_ENABLED: z.enum(["on", "off"]).default("off"),
+  DEFAULT_TIME_ZONE: z.string().default("America/Sao_Paulo"),
+
+  MAINTENANCE_MODE: z.enum(["on", "off"]).default("off"),
+  MAINTENANCE_RETRY_AFTER: z.coerce.number().int().positive().default(600),
+  MAINTENANCE_BYPASS_TOKEN: optionalString,
+
+  CSP_REPORT_URI: optionalString,
+
+  // Observability (R1). All optional: without a DSN / key the SDKs are inert. SENTRY_AUTH_TOKEN (and
+  // SENTRY_ORG / SENTRY_PROJECT) are read by next.config.ts at BUILD time only, so they are not here.
+  SENTRY_DSN: optionalString,
+  /** Browser DSN, inlined at build (client code cannot call serverEnv). Usually the same value as SENTRY_DSN. */
+  NEXT_PUBLIC_SENTRY_DSN: optionalString,
+  /** Browser copy of APP_ENV (client code cannot read APP_ENV): tags Sentry events. */
+  NEXT_PUBLIC_APP_ENV: optionalString.pipe(z.enum(["local", "test", "production"]).optional()),
+  /** Set by Vercel on every deployment; shown (7 chars) by /api/health. */
+  VERCEL_GIT_COMMIT_SHA: optionalString,
+  NEXT_PUBLIC_POSTHOG_KEY: optionalString,
+  POSTHOG_HOST: optionalString.transform((v) => v ?? "https://eu.i.posthog.com").pipe(z.url()),
+
+  // Backlog seams — optional until the adapter is switched on (plan §6).
+  UPSTASH_REDIS_REST_URL: optionalString,
+  UPSTASH_REDIS_REST_TOKEN: optionalString,
+  TURNSTILE_SITE_KEY: optionalString,
+  TURNSTILE_SECRET_KEY: optionalString,
+  RESEND_API_KEY: optionalString,
+  EMAIL_FROM: optionalString,
+  ASAAS_API_KEY: optionalString,
+  ASAAS_ENV: z.enum(["sandbox", "production"]).optional(),
+  ASAAS_WEBHOOK_TOKEN: optionalString,
+});
+
+export const serverEnvSchema = rawSchema.superRefine((env, ctx) => {
+  const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+
+  if (!(env.COOKIE_ACTIVE_KID in env.COOKIE_KEYS)) issue("COOKIE_ACTIVE_KID", "must be a key of COOKIE_KEYS");
+  if (!(env.PII_ACTIVE_KID in env.PII_KEYS)) issue("PII_ACTIVE_KID", "must be a key of PII_KEYS");
+  if (env.MAINTENANCE_BYPASS_TOKEN && env.MAINTENANCE_BYPASS_TOKEN.length < 24) {
+    issue("MAINTENANCE_BYPASS_TOKEN", "must be at least 24 characters");
+  }
+  if (env.CRON_SECRET && env.CRON_SECRET.length < 32) issue("CRON_SECRET", "must be at least 32 characters");
+
+  if (env.APP_ENV === "production") {
+    if (!env.NEXT_PUBLIC_SITE_URL.startsWith("https://")) issue("NEXT_PUBLIC_SITE_URL", "must be https in production");
+    if (/localhost|127\.0\.0\.1/.test(env.NEXT_PUBLIC_SITE_URL)) issue("NEXT_PUBLIC_SITE_URL", "cannot be localhost in production");
+    if (!env.TRUSTED_IP_HEADER) issue("TRUSTED_IP_HEADER", "is required in production");
+    if (!env.CRON_SECRET) issue("CRON_SECRET", "is required in production");
+  }
+});
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+/** Parses and returns a readable error listing only variable names (never values). */
+export function parseServerEnv(source: Record<string, string | undefined>): ServerEnv {
+  const result = serverEnvSchema.safeParse(source);
+  if (!result.success) {
+    const lines = result.error.issues.map((i) => `  - ${i.path.join(".") || "(root)"}: ${i.message}`);
+    throw new Error(`Invalid environment configuration:\n${lines.join("\n")}`);
+  }
+  return result.data;
+}

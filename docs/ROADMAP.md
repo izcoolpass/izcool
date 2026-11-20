@@ -1,0 +1,64 @@
+# Roadmap — o que está pronto, o que falta para o piloto e o que vem depois
+
+Atualizado em 2026-11-20. Este arquivo substitui o "plano de implementação" que o código e o
+`CLAUDE.md` citavam como "plan §N" / "plan Phase N" e que nunca esteve no repositório. As regras de
+cada entrega estão em [DECISIONS.md](DECISIONS.md); a arquitetura, em
+[SPECKS/REBUILD-BLUEPRINT.md](../SPECKS/REBUILD-BLUEPRINT.md) §3.
+
+**Meta atual:** piloto com uma escola de verdade, em produção, com o circuito principal:
+escola cadastra → aluno ativa e envia foto → loja cria benefício → balcão valida → histórico.
+
+## Fases
+
+| Fase | Entrega | Decisões | Situação |
+| --- | --- | --- | --- |
+| 1–2 | Base: schema `app`, RLS, grants, funções travadas, CI | D61–D63, D75–D78 | Pronta |
+| 3 | Contas, perfis, login, convite, ativação por código, mapa de rotas | D64, D71, D79–D82 | Pronta |
+| 4 | Super admin: escolas, convite do coordenador pelo outbox | D83 | Pronta |
+| 5 | Cadastro de alunos e funcionários, importação CSV, códigos de ativação, pedidos de correção | D87, D88 | Pronta |
+| 6 | Foto e moderação, carteirinha, configurações da escola, PWA, carteirinha salva | D89–D93 | Pronta |
+| — | Painel da rede, partições anuais, auditoria de segurança, retenção LGPD | D94–D101 | Pronta |
+| 7a | Rede de parceiros: a escola convida, a loja se completa | D102 | Pronta |
+| 7b | Ofertas (4 tipos), aprovação com motivo, catálogo do membro | D103 | Pronta |
+| 8 | Balcão: turno por PIN, veredito, confirmar, cortesia, cancelar | D104 | Pronta |
+| 9 | Históricos: "você já economizou" do membro; histórico da loja com CSV | D105 | Pronta |
+| 10 | Ajustes de layout vindos do protótipo | D110 | Pronta |
+
+## O que falta para o piloto (início em 22/11, 50 alunos)
+
+Domínio `izcool.com.br`; o sistema fica em `https://app.izcool.com.br`. O passo a passo está em
+[PILOTO.md](PILOTO.md); a operação do dia a dia, em [OPERACAO.md](OPERACAO.md).
+
+0. **Feito (D112):** contas e repositórios novos na `izcoolpass` (GitHub `izcool-teste` e `izcool`, Vercel, Supabase de produção e demo); código já fora do OneDrive, em `C:\dev\izcool-system`. Falta o dono criar o projeto Vercel `izcool-teste` (PILOTO §10).
+1. **Dono:** DNS na Cloudflare, encaminhamento de `contato@`, domínio no Resend (PILOTO §3).
+2. **Dono:** `.env.producao` em `C:\Users\Caio Pereira\izcool-secrets\` (fora do OneDrive) e no
+   Bitwarden (PILOTO §4).
+3. **Dono:** Supabase `izcool-live` (conta `izcoolpass`, São Paulo) configurado (PILOTO §5) e migrations rodadas (PILOTO §7).
+4. **Assistente prepara, dono digita o push:** primeiro envio do `main` para o `izcool` com `git push producao main` (PILOTO §8). O `main` foi
+   conferida em 2026-11-20: typecheck, lint, fronteiras, 635 testes de unidade e build.
+5. **Dono:** projeto Vercel `izcool` de produção com os domínios (PILOTO §6), primeiro super admin (§9),
+   monitor do UptimeRobot em `/login`.
+6. Cadastro do piloto e roteiro de aceite (PILOTO §11 e §12, [ACEITE.md](ACEITE.md)).
+
+Riscos aceitos no fim de semana do piloto: ainda sem backup automático (o cadastro pode ser
+reimportado do CSV), erros guardados só 1 hora pela Vercel, uma única pessoa com acesso às contas.
+Revisão jurídica dos textos legais (D43) depois do piloto.
+
+## Semana seguinte ao piloto (DevOps)
+
+1. **Backup diário no R2** e verificação depois de cada publicação: `.github/workflows/backup.yml` e
+   `post-deploy.yml`; configuração em [OPERACAO.md](OPERACAO.md) §2 e §4.
+2. **Saúde e observabilidade:** `/api/health`, Sentry e PostHog sem dado pessoal (D111).
+3. **Separação por endereço:** `admin.izcool.com.br` com sessão própria.
+4. **Demo** para o comercial em `demo.izcool.com.br`, com dados fictícios recriados toda noite.
+5. **Marca v1.1 e o Zeca:** primeiro no protótipo, depois no app e na página de apresentação.
+
+## Depois do piloto, nesta ordem
+
+1. Tela de eventos de segurança do super admin (os eventos já são gravados; falta a tela).
+2. Dependentes: o aluno pede, a escola aprova (as tabelas e as regras do banco já existem).
+3. Caixa de notificações do membro.
+4. Tela para criar rede e administrador de rede (hoje só o seed de testes cria; ver PILOTO.md §9).
+
+O restante está em [BACKLOG.md](BACKLOG.md), com as portas já prontas no código (D73): MFA, Upstash,
+Turnstile, API do Resend, cobrança (Asaas), push, modo offline do balcão, impersonação.

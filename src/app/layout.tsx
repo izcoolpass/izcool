@@ -1,0 +1,45 @@
+import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
+import type { ReactNode } from "react";
+import { brand } from "@/shared/config/brand";
+import { Toaster } from "@/shared/ui/toaster";
+import { Analytics } from "./_shell/analytics";
+import { ServiceWorker } from "./_shell/service-worker";
+import { inter, jetbrainsMono } from "./fonts";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: { default: brand.name, template: `%s · ${brand.name}` },
+  description: brand.tagline,
+  applicationName: brand.name,
+  icons: { icon: "/icons/favicon-32.png", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: brand.shortName, statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f0f0f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Reading headers makes every render dynamic, so the per-request CSP nonce from src/proxy.ts applies.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  return (
+    <html lang="pt-BR" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+      <head>
+        {/* React Aria reads this to nonce the <style> it injects (enforced CSP, V07). */}
+        <meta name="csp-nonce" nonce={nonce} />
+      </head>
+      <body className="min-h-dvh">
+        {children}
+        <Toaster />
+        <ServiceWorker />
+        <Analytics />
+      </body>
+    </html>
+  );
+}

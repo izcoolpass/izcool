@@ -1,0 +1,109 @@
+import { Briefcase, Building2, Camera, CreditCard, GraduationCap, History, Inbox, KeyRound, LayoutDashboard, MapPin, ScanLine, School, Settings, ShieldCheck, Store, Ticket, UserRound, UsersRound, Wallet } from "lucide-react";
+import type { ReactNode } from "react";
+import type { Area } from "@/shared/domain/access";
+import type { NavGroup, NavItem } from "@/shared/ui/shell/nav-link";
+
+/**
+ * The entry each kind of waiting work marks. A kind exists only where something really waits on the
+ * profile that sees the entry (the modules count them, scoped by the active profile).
+ */
+export const PENDING_ROUTE = {
+  photos: "/escola/moderacao",
+  changeRequests: "/escola/solicitacoes",
+  offersToReview: "/escola/ofertas",
+  partnershipInvites: "/parceiro/escolas",
+  offersReturned: "/parceiro/ofertas",
+  storesAwaiting: "/admin/parceiros",
+  ownPhoto: "/carteirinha/foto",
+} as const satisfies Record<string, NavItem["href"]>;
+
+export type PendingKind = keyof typeof PENDING_ROUTE;
+export type PendingWork = Partial<Record<PendingKind, number>>;
+/** Entry href → how many things wait there. Entries with nothing waiting are absent. */
+export type PendingByHref = Readonly<Record<string, number>>;
+
+const MARKABLE: ReadonlySet<string> = new Set(Object.values(PENDING_ROUTE));
+
+/** Counts by kind → counts by entry. Anything that is not a positive whole number means "no mark". */
+export function pendingByHref(work: PendingWork): PendingByHref {
+  const byHref: Record<string, number> = {};
+  for (const kind of Object.keys(PENDING_ROUTE) as PendingKind[]) {
+    const count = Math.trunc(Number(work[kind] ?? 0));
+    if (count > 0) byHref[PENDING_ROUTE[kind]] = count;
+  }
+  return byHref;
+}
+
+/** Everything waiting behind one area's menu (the mark on the ☰ button). */
+export function pendingTotal(byHref: PendingByHref, groups: readonly NavGroup[]): number {
+  return groups.flatMap((g) => g.items).reduce((sum, item) => sum + (byHref[item.href] ?? 0), 0);
+}
+
+/**
+ * Gives a badge to every entry that can have work waiting. Returns the SAME array when the area has
+ * no such entry, so the caller can tell there is nothing to load.
+ */
+export function withBadges(groups: readonly NavGroup[], badgeFor: (href: string) => ReactNode): readonly NavGroup[] {
+  const markable = (item: NavItem) => !item.soon && MARKABLE.has(item.href);
+  if (!groups.some((g) => g.items.some(markable))) return groups;
+  return groups.map((g) => ({ ...g, items: g.items.map((item) => (markable(item) ? { ...item, badge: badgeFor(item.href) } : item)) }));
+}
+
+/**
+ * One navigation map per area (plan Phase 1: NAV_BY_ROLE). Each phase adds its screens here, and the
+ * route-access test guarantees every href is a mapped route.
+ */
+export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
+  admin: [
+    {
+      items: [
+        { href: "/admin", label: "Visão geral", icon: <LayoutDashboard />, exact: true },
+        { href: "/admin/escolas", label: "Escolas", icon: <Building2 /> },
+        { href: "/admin/parceiros", label: "Parceiros", icon: <Store /> },
+        { href: "/admin/financeiro", label: "Financeiro", icon: <Wallet /> },
+        { href: "/admin/retencao", label: "Retenção de dados", icon: <ShieldCheck /> },
+      ],
+    },
+  ],
+  rede: [{ items: [{ href: "/rede", label: "Minhas unidades", icon: <LayoutDashboard />, exact: true }] }],
+  escola: [
+    {
+      items: [
+        { href: "/escola", label: "Painel", icon: <LayoutDashboard />, exact: true },
+        { href: "/escola/alunos", label: "Alunos", icon: <GraduationCap /> },
+        { href: "/escola/funcionarios", label: "Funcionários", icon: <Briefcase /> },
+        { href: "/escola/moderacao", label: "Fotos", icon: <Camera /> },
+        { href: "/escola/solicitacoes", label: "Solicitações", icon: <Inbox /> },
+        { href: "/escola/parceiros", label: "Lojas parceiras", icon: <Store /> },
+        { href: "/escola/ofertas", label: "Ofertas das lojas", icon: <Ticket /> },
+        { href: "/escola/codigos", label: "Códigos de ativação", icon: <KeyRound /> },
+        { href: "/escola/config", label: "Configurações", icon: <Settings /> },
+      ],
+    },
+  ],
+  parceiro: [
+    {
+      items: [
+        { href: "/parceiro", label: "Painel", icon: <LayoutDashboard />, exact: true },
+        { href: "/parceiro/balcao", label: "Balcão", icon: <ScanLine /> },
+        { href: "/parceiro/historico", label: "Histórico", icon: <History /> },
+        { href: "/parceiro/perfil", label: "Perfil da loja", icon: <Store /> },
+        { href: "/parceiro/ofertas", label: "Ofertas", icon: <Ticket /> },
+        { href: "/parceiro/enderecos", label: "Endereços", icon: <MapPin /> },
+        { href: "/parceiro/equipe", label: "Atendentes", icon: <UsersRound /> },
+        { href: "/parceiro/escolas", label: "Escolas parceiras", icon: <School /> },
+      ],
+    },
+  ],
+  membro: [
+    {
+      items: [
+        { href: "/carteirinha", label: "Carteirinha", icon: <CreditCard />, exact: true },
+        { href: "/carteirinha/beneficios", label: "Benefícios", icon: <Ticket /> },
+        { href: "/carteirinha/historico", label: "Histórico", icon: <History /> },
+        { href: "/carteirinha/foto", label: "Minha foto", icon: <Camera /> },
+        { href: "/carteirinha/dados", label: "Meus dados", icon: <UserRound /> },
+      ],
+    },
+  ],
+};

@@ -1,0 +1,22 @@
+import "server-only";
+import { executorOf } from "@/shared/infrastructure/db/executor";
+import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
+import type { CounterDevice, CounterStore } from "../application/ports";
+import { attendantByPinSql, attendantSql, cancelSql, confirmSql, lookupSql, recentSql } from "./counter-sql";
+
+/**
+ * The counter engine runs as the system with NO actor: a session cannot read members, and an owner
+ * id on the connection would make the benefits guard refuse the counter's own bookkeeping. The
+ * device, the attendant and the store are re-checked in SQL; the use case already checked the shift.
+ */
+const run = <T>(purpose: string, device: Pick<CounterDevice, "requestIp"> | null, work: Parameters<typeof withSystemTransaction<T>>[1]) =>
+  withSystemTransaction({ actorAccountId: null, requestIp: device?.requestIp ?? undefined, purpose: `counter: ${purpose}` }, work);
+
+export const counterStore: CounterStore = {
+  attendantByPin: (partnerId, pinDigest) => run("open shift", null, (tx) => attendantByPinSql(executorOf(tx), partnerId, pinDigest)),
+  attendant: (partnerId, staffId) => run("check attendant", null, (tx) => attendantSql(executorOf(tx), partnerId, staffId)),
+  lookup: (device, attendant, target, digest) => run("lookup", device, (tx) => lookupSql(executorOf(tx), device, attendant, target, digest)),
+  confirm: (device, attendant, request) => run("confirm use", device, (tx) => confirmSql(executorOf(tx), device, attendant, request)),
+  cancel: (device, attendant, id, reason) => run("cancel use", device, (tx) => cancelSql(executorOf(tx), device, attendant, id, reason)),
+  recent: (device, attendant) => run("recent uses", device, (tx) => recentSql(executorOf(tx), device, attendant)),
+};

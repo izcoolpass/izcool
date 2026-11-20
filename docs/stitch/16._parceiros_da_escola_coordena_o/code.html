@@ -1,0 +1,565 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-error":"#ffffff","on-primary":"#ffffff","on-secondary":"#ffffff","on-surface-variant":"#414755","primary-fixed-dim":"#adc6ff","primary-fixed":"#d8e2ff","inverse-primary":"#adc6ff","primary":"#0058bc","tertiary-fixed":"#ffdbcc","surface-tint":"#005bc1","on-tertiary-fixed-variant":"#7c2e00","on-tertiary-fixed":"#351000","surface-variant":"#e4e2e4","on-secondary-fixed-variant":"#92001c","error-container":"#ffdad6","on-surface":"#1b1b1d","surface-container-high":"#eae7ea","surface-container-lowest":"#ffffff","on-primary-fixed-variant":"#004493","on-secondary-fixed":"#410007","tertiary-fixed-dim":"#ffb595","background":"#fcf8fb","surface":"#fcf8fb","surface-bright":"#fcf8fb","secondary-fixed":"#ffdad8","secondary":"#bb0027","secondary-container":"#e0283c","inverse-on-surface":"#f3f0f2","primary-container":"#0070eb","surface-container-low":"#f6f3f5","on-error-container":"#93000a","on-tertiary":"#ffffff","tertiary":"#9e3d00","outline":"#717786","error":"#ba1a1a","inverse-surface":"#303032","on-secondary-container":"#fffbff","on-tertiary-container":"#fffbff","tertiary-container":"#c64f00","on-primary-container":"#fefcff","secondary-fixed-dim":"#ffb3b1","surface-dim":"#dcd9dc","on-background":"#1b1b1d","on-primary-fixed":"#001a41","surface-container":"#f0edef","surface-container-highest":"#e4e2e4","outline-variant":"#c1c6d7"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-xs":"0.25rem","space-lg":"1.5rem","space-md":"1rem","space-sm":"0.5rem","space-xl":"2rem","margin":"1rem","gutter":"1rem"},fontFamily:{"headline-sm":["Inter"],"label-md":["Inter"],"body-md":["Inter"],"title-md":["Inter"],"headline-md":["Inter"],"headline-lg":["Inter"],"label-sm":["Inter"],"body-lg":["Inter"],"code-lg":["Inter"]},fontSize:{"headline-sm":["20px",{lineHeight:"26px",letterSpacing:"-0.015em",fontWeight:"600"}],"label-md":["14px",{lineHeight:"18px",letterSpacing:"-0.005em",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",letterSpacing:"0em",fontWeight:"400"}],"title-md":["17px",{lineHeight:"22px",letterSpacing:"-0.01em",fontWeight:"600"}],"headline-md":["24px",{lineHeight:"30px",letterSpacing:"-0.02em",fontWeight:"600"}],"headline-lg":["30px",{lineHeight:"36px",letterSpacing:"-0.03em",fontWeight:"600"}],"label-sm":["12px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"500"}],"body-lg":["16px",{lineHeight:"22px",letterSpacing:"-0.005em",fontWeight:"400"}],"code-lg":["22px",{lineHeight:"28px",letterSpacing:"0.06em",fontWeight:"700"}]}}}};</script></head><body class="bg-surface-container font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-64 bg-surface-container-lowest z-50 flex flex-col justify-between py-6 px-4 shadow-[1px_0_0_0_rgba(215,215,217,0.5)]"><div class="flex flex-col gap-6"><div class="flex items-center gap-3 px-2"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center shadow-[0_2px_6px_rgba(0,112,235,0.25)] shrink-0"><span class="text-on-primary-container font-headline-sm text-headline-sm font-bold">U</span></div><div class="flex flex-col min-w-0"><span class="font-headline-sm text-headline-sm font-extrabold tracking-tight text-on-surface truncate">izcool pass Escola</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate">Coordenação</span></div></div><nav class="flex flex-col gap-1" data-active-classes="bg-surface-container text-primary font-label-md font-semibold"><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="visao-geral" href="#"><span class="font-label-md text-label-md">Visão Geral (Painel)</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="alunos" href="#"><span class="font-label-md text-label-md">Alunos</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="novo-aluno" href="#"><span class="font-label-md text-label-md">Novo Aluno</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="importar-alunos" href="#"><span class="font-label-md text-label-md">Importar Alunos</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="codigos-de-ativacao" href="#"><span class="font-label-md text-label-md">Códigos de Ativação</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="funcionarios" href="#"><span class="font-label-md text-label-md">Funcionários</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="fila-de-fotos" href="#"><span class="font-label-md text-label-md">Fila de Fotos</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="parceiros-conveniados" href="#"><span class="font-label-md text-label-md">Parceiros Conveniados</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="solicitacoes" href="#"><span class="font-label-md text-label-md">Solicitações</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="configuracoes" href="#"><span class="font-label-md text-label-md">Configurações</span></a></nav></div><div class="p-3 rounded-xl bg-surface-container-low flex items-center justify-between shadow-[0_1px_3px_rgba(29,29,31,0.06)]"><div class="flex items-center gap-3 min-w-0"><div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="font-label-md text-label-md text-on-primary font-bold">CE</span></div><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md text-on-surface truncate font-medium">Coordenação Escolar</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate">Admin</span></div></div><a class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container transition-colors shrink-0" data-path="login" href="#" title="Sair"><span class="material-symbols-outlined text-[18px]">logout</span></a></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_1px_0_0_rgba(215,215,217,0.5)] z-40 flex items-center justify-end px-8 gap-4"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface-container min-h-screen"><div class="flex flex-col w-full">
+<div class="w-full max-w-7xl mx-auto px-6 py-8 flex flex-col gap-8">
+<!-- Topo da Página -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-semibold tracking-wide">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+            REDE DE BENEFÍCIOS ATIVA
+          </span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight font-bold">Parceiros da Escola</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+          Lojas que dão desconto aos seus alunos, e quanto cada uma está sendo usada.
+        </p>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<button class="h-11 px-4 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md flex items-center gap-2 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">download</span>
+          Exportar Relatório
+        </button>
+<button class="h-11 px-5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md flex items-center gap-2 shadow-[0_2px_8px_rgba(0,112,235,0.24)] transition-all active:scale-[0.98]" onclick="document.getElementById('invite-section').scrollIntoView({behavior: 'smooth'})" type="button">
+<span class="material-symbols-outlined text-[18px]">add_business</span>
+          Convidar Loja
+        </button>
+</div>
+</div>
+<!-- Indicadores em Grade (Stats) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- Card 1 -->
+<div class="p-5 rounded-2xl bg-surface-container-lowest shadow-[0_1px_3px_rgba(29,29,31,0.06)] flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-sm text-label-sm font-medium text-on-surface-variant tracking-wider uppercase">Total de Parceiros</span>
+<div class="w-9 h-9 rounded-xl bg-primary-fixed/40 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">storefront</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">42 lojas</span>
+</div>
+<div class="flex items-center gap-1.5 text-primary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[16px]">trending_up</span>
+<span>+3 este mês</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>91% conveniados ativos</span>
+<span class="w-16 h-1 rounded-full bg-surface-container-high overflow-hidden">
+<span class="block h-full bg-primary rounded-full" style="width: 91%"></span>
+</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="p-5 rounded-2xl bg-surface-container-lowest shadow-[0_1px_3px_rgba(29,29,31,0.06)] flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-sm text-label-sm font-medium text-on-surface-variant tracking-wider uppercase">Validações (30d)</span>
+<div class="w-9 h-9 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">8.120</span>
+<span class="font-body-md text-body-md text-on-surface-variant">conferências</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-primary font-semibold">~270/dia</span>
+<span>média em horário escolar</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Pico: Sex &amp; Sábados</span>
+<span class="material-symbols-outlined text-[16px] text-primary">analytics</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="p-5 rounded-2xl bg-surface-container-lowest shadow-[0_1px_3px_rgba(29,29,31,0.06)] flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-sm text-label-sm font-medium text-on-surface-variant tracking-wider uppercase">Economia aos Alunos</span>
+<div class="w-9 h-9 rounded-xl bg-tertiary-fixed/60 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[20px]">savings</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">R$ 64.920,40</span>
+</div>
+<div class="flex items-center gap-1.5 text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[16px]">price_check</span>
+<span>Economia direta gerada</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Ticket médio: R$ 8,00 off</span>
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">30 dias</span>
+</div>
+</div>
+<!-- Card 4 (Alerta sutil âmbar) -->
+<div class="p-5 rounded-2xl bg-surface-container-lowest shadow-[0_1px_3px_rgba(29,29,31,0.06)] flex flex-col justify-between relative overflow-hidden group hover:shadow-md transition-shadow">
+<div class="flex items-center justify-between mb-3">
+<span class="font-label-sm text-label-sm font-medium text-on-surface-variant tracking-wider uppercase">Sem Uso Recente</span>
+<div class="w-9 h-9 rounded-xl bg-[#FFF3E9] flex items-center justify-center text-[#8B4F00]">
+<span class="material-symbols-outlined text-[20px]">timer_off</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">2 lojas</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-[#FFF3E9] text-[#8B4F00] font-semibold">Atenção</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span>Zero validações em 30 dias</span>
+</div>
+</div>
+<div class="mt-4 pt-3 flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Reengajamento sugerido</span>
+<button class="text-primary hover:underline font-semibold flex items-center gap-0.5" type="button">
+            Verificar
+            <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Seção Convidar Nova Loja Parceira -->
+<div class="p-6 rounded-2xl bg-surface-container-lowest shadow-[0_1px_3px_rgba(29,29,31,0.06)] flex flex-col gap-5" id="invite-section">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[22px]">domain_add</span>
+</div>
+<div class="flex flex-col">
+<h2 class="font-title-md text-title-md font-bold text-on-surface">Convidar nova loja para o convênio escolar</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">A loja receberá o link para criar ofertas e liberar o acesso do atendente no balcão.</p>
+</div>
+</div>
+<span class="text-on-surface-variant text-label-sm font-label-sm hidden lg:inline-flex items-center gap-1 bg-surface-container px-3 py-1.5 rounded-lg">
+<span class="material-symbols-outlined text-[16px] text-primary">verified</span>
+          Validação direta via QR Code do crachá izcool pass
+        </span>
+</div>
+<form class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end pt-2" id="invite-store-form" onsubmit="event.preventDefault(); alert('Convite enviado com sucesso para a loja parceira!'); this.reset();">
+<div class="md:col-span-4 flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Nome da loja</label>
+<div class="relative">
+<input class="w-full h-11 px-3.5 rounded-lg bg-surface-container-low text-on-surface placeholder:text-outline text-body-md font-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none transition-all" placeholder="Ex.: Livraria Nobel, Subway Centro" required="" type="text">
+</div>
+</div>
+<div class="md:col-span-4 flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">E-mail do responsável</label>
+<div class="relative">
+<input class="w-full h-11 px-3.5 rounded-lg bg-surface-container-low text-on-surface placeholder:text-outline text-body-md font-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none transition-all" placeholder="gerente@loja.com.br" required="" type="email">
+</div>
+</div>
+<div class="md:col-span-2 flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Categoria</label>
+<select class="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface text-body-md font-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none transition-all appearance-none cursor-pointer" required="">
+<option disabled="" selected="" value="">Selecionar...</option>
+<option value="alimentacao">Alimentação</option>
+<option value="lazer">Lazer &amp; Cinema</option>
+<option value="livros">Livros &amp; Educação</option>
+<option value="vestuario">Vestuário</option>
+<option value="saude">Saúde &amp; Esportes</option>
+</select>
+</div>
+<div class="md:col-span-2">
+<button class="w-full h-11 px-4 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-1.5 transition-colors shadow-sm" type="submit">
+<span class="material-symbols-outlined text-[18px]">send</span>
+            Enviar Convite
+          </button>
+</div>
+</form>
+</div>
+<!-- Tabela Lojas Parceiras e Controles -->
+<div class="rounded-2xl bg-surface-container-lowest shadow-[0_1px_3px_rgba(29,29,31,0.06)] overflow-hidden flex flex-col">
+<!-- Barra de Ferramentas / Busca & Filtros -->
+<div class="p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-surface-container-lowest">
+<div class="relative flex-1 max-w-md">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant pointer-events-none">search</span>
+<input class="w-full h-10 pl-10 pr-4 rounded-lg bg-surface-container-low text-on-surface placeholder:text-outline text-body-md font-body-md focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus:outline-none transition-all" id="partner-search-input" placeholder="Buscar loja por nome ou categoria..." type="text">
+</div>
+<div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
+<span class="text-on-surface-variant font-label-sm text-label-sm whitespace-nowrap mr-1">Status:</span>
+<button class="status-tab-btn px-3 py-1.5 rounded-lg text-label-sm font-label-md bg-surface-container text-primary font-semibold transition-colors shrink-0" data-filter="all" type="button">
+            Todas (42)
+          </button>
+<button class="status-tab-btn px-3 py-1.5 rounded-lg text-label-sm font-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors shrink-0" data-filter="ativa" type="button">
+            Ativa (38)
+          </button>
+<button class="status-tab-btn px-3 py-1.5 rounded-lg text-label-sm font-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors shrink-0" data-filter="pendente" type="button">
+            Convite pendente (1)
+          </button>
+<button class="status-tab-btn px-3 py-1.5 rounded-lg text-label-sm font-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors shrink-0" data-filter="sem-uso" type="button">
+            Sem uso (2)
+          </button>
+<button class="status-tab-btn px-3 py-1.5 rounded-lg text-label-sm font-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors shrink-0" data-filter="encerrada" type="button">
+            Encerrada (1)
+          </button>
+</div>
+</div>
+<!-- Tabela Responsiva com Scroll Horizontal Suave -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse min-w-[860px]">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3.5 px-6 font-semibold" scope="col">Loja &amp; Unidade</th>
+<th class="py-3.5 px-4 font-semibold" scope="col">Parceria</th>
+<th class="py-3.5 px-4 font-semibold" scope="col">Ofertas Cadastradas</th>
+<th class="py-3.5 px-4 font-semibold" scope="col">Últimos 30 Dias</th>
+<th class="py-3.5 px-6 text-right font-semibold" scope="col">Ações</th>
+</tr>
+</thead>
+<tbody class="divide-y-0" id="partners-table-body">
+<!-- Linha 1: Cinemark -->
+<tr class="h-16 hover:bg-surface-container-low/60 transition-colors partner-row" data-name="cinemark sorocaba shopping iguatemi lazer cinema" data-status="ativa">
+<td class="py-3 px-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed/50 flex items-center justify-center text-secondary font-bold shrink-0">
+<span class="material-symbols-outlined text-[20px]">theaters</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate">Cinemark Sorocaba</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Shopping Iguatemi · Lazer &amp; Cinema</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E1FFE3] text-[#007429] font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-[#007429]"></span>
+                  Ativa
+                </span>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">1 oferta ativa</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">50% OFF Meia-Entrada</span>
+</div>
+</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<div class="flex flex-col font-mono text-body-md text-body-md">
+<span class="font-bold text-on-surface tracking-tight">2.840 validações</span>
+<span class="text-on-surface-variant font-label-sm text-label-sm">R$ 28.400,00 gerados</span>
+</div>
+</td>
+<td class="py-3 px-6 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-2">
+<button class="h-9 px-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" onclick="navigator.clipboard.writeText('https://unipass.escola/parceiro/cinemark-749'); alert('Link de acesso copiado!');" title="Copiar link de acesso para atendentes" type="button">
+<span class="material-symbols-outlined text-[16px]">link</span>
+<span>Link de Acesso</span>
+</button>
+<button class="h-9 px-3 rounded-lg text-secondary hover:bg-error-container hover:text-on-error-container font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="confirm('Tem certeza que deseja encerrar a parceria com Cinemark?')" title="Encerrar parceria" type="button">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+<span class="hidden xl:inline">Encerrar</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Linha 2: Bistrô & Café Grão Nobre -->
+<tr class="h-16 hover:bg-surface-container-low/60 transition-colors partner-row bg-surface-container-lowest" data-name="bistro cafe grao nobre alimentacao" data-status="ativa">
+<td class="py-3 px-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-tertiary-fixed flex items-center justify-center text-tertiary font-bold shrink-0">
+<span class="material-symbols-outlined text-[20px]">local_cafe</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate">Bistrô &amp; Café Grão Nobre</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Rua das Flores, 214 · Alimentação</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E1FFE3] text-[#007429] font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-[#007429]"></span>
+                  Ativa
+                </span>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">2 ofertas ativas</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">20% almoço executivo, 15% bebidas</span>
+</div>
+</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<div class="flex flex-col font-mono text-body-md text-body-md">
+<span class="font-bold text-on-surface tracking-tight">1.950 validações</span>
+<span class="text-on-surface-variant font-label-sm text-label-sm">R$ 13.650,00 gerados</span>
+</div>
+</td>
+<td class="py-3 px-6 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-2">
+<button class="h-9 px-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" onclick="navigator.clipboard.writeText('https://unipass.escola/parceiro/grao-nobre-312'); alert('Link de acesso copiado!');" type="button">
+<span class="material-symbols-outlined text-[16px]">link</span>
+<span>Link de Acesso</span>
+</button>
+<button class="h-9 px-3 rounded-lg text-secondary hover:bg-error-container hover:text-on-error-container font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="confirm('Tem certeza que deseja encerrar a parceria?')" type="button">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+<span class="hidden xl:inline">Encerrar</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Linha 3: Livraria Dom Quixote -->
+<tr class="h-16 hover:bg-surface-container-low/60 transition-colors partner-row" data-name="livraria dom quixote livros educacao centro" data-status="ativa">
+<td class="py-3 px-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary font-bold shrink-0">
+<span class="material-symbols-outlined text-[20px]">menu_book</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate">Livraria Dom Quixote</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Av. Central, 800 · Livros &amp; Educação</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E1FFE3] text-[#007429] font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-[#007429]"></span>
+                  Ativa
+                </span>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">1 oferta ativa</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">15% em livros didáticos e papelaria</span>
+</div>
+</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<div class="flex flex-col font-mono text-body-md text-body-md">
+<span class="font-bold text-on-surface tracking-tight">1.420 validações</span>
+<span class="text-on-surface-variant font-label-sm text-label-sm">R$ 11.360,00 gerados</span>
+</div>
+</td>
+<td class="py-3 px-6 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-2">
+<button class="h-9 px-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors" onclick="navigator.clipboard.writeText('https://unipass.escola/parceiro/dom-quixote-881'); alert('Link de acesso copiado!');" type="button">
+<span class="material-symbols-outlined text-[16px]">link</span>
+<span>Link de Acesso</span>
+</button>
+<button class="h-9 px-3 rounded-lg text-secondary hover:bg-error-container hover:text-on-error-container font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="confirm('Tem certeza que deseja encerrar a parceria?')" type="button">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+<span class="hidden xl:inline">Encerrar</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Linha 4: Cantina do Alemão (Convite pendente) -->
+<tr class="h-16 hover:bg-surface-container-low/60 transition-colors partner-row bg-surface-container-lowest" data-name="cantina do alemao alimentacao" data-status="pendente">
+<td class="py-3 px-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant font-bold shrink-0">
+<span class="material-symbols-outlined text-[20px]">restaurant</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate">Cantina do Alemão</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Em frente ao Portão 2 · Alimentação</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF3E9] text-[#8B4F00] font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+                  Convite pendente
+                </span>
+</td>
+<td class="py-3 px-4">
+<span class="font-body-md text-body-md text-on-surface-variant italic">Aguardando aceite do gerente</span>
+</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="font-body-md text-body-md text-on-surface-variant">—</span>
+</td>
+<td class="py-3 px-6 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-2">
+<button class="h-9 px-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-label-sm flex items-center gap-1.5 transition-colors font-semibold" onclick="alert('Convite reenviado para gerente@cantinadoalemao.com.br')" type="button">
+<span class="material-symbols-outlined text-[16px]">forward_to_inbox</span>
+                    Reenviar convite
+                  </button>
+<button class="h-9 px-3 rounded-lg text-on-surface-variant hover:bg-surface-container font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="confirm('Deseja cancelar o convite enviado à Cantina do Alemão?')" type="button">
+<span class="material-symbols-outlined text-[16px]">close</span>
+                    Cancelar
+                  </button>
+</div>
+</td>
+</tr>
+<!-- Linha 5: Ótica Visão Real (Sem uso em 30 dias) -->
+<tr class="h-16 hover:bg-surface-container-low/60 transition-colors partner-row" data-name="otica visao real saude esportes rua 15" data-status="sem-uso">
+<td class="py-3 px-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-[#FFF3E9] flex items-center justify-center text-[#8B4F00] font-bold shrink-0">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate">Ótica Visão Real</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Rua 15 de Novembro, 45 · Saúde</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF3E9] text-[#8B4F00] font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-[#8B4F00]"></span>
+                  Sem uso em 30 dias
+                </span>
+</td>
+<td class="py-3 px-4">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">1 oferta cadastrada</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">20% em armações completas</span>
+</div>
+</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<div class="flex flex-col font-mono text-body-md text-body-md text-on-surface-variant">
+<span class="font-bold text-on-surface tracking-tight">0 validações</span>
+<span class="font-label-sm text-label-sm">R$ 0,00 gerados</span>
+</div>
+</td>
+<td class="py-3 px-6 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-2">
+<button class="h-9 px-3 rounded-lg bg-[#FFF3E9] text-[#8B4F00] hover:bg-[#FFE3CD] font-label-sm text-label-sm flex items-center gap-1.5 transition-colors font-semibold" onclick="alert('Notificação enviada ao contato da Ótica Visão Real com dicas para engajar os alunos!')" type="button">
+<span class="material-symbols-outlined text-[16px]">campaign</span>
+                    Notificar loja
+                  </button>
+<button class="h-9 px-3 rounded-lg text-secondary hover:bg-error-container hover:text-on-error-container font-label-sm text-label-sm flex items-center gap-1 transition-colors" onclick="confirm('Tem certeza que deseja encerrar a parceria?')" type="button">
+<span class="material-symbols-outlined text-[16px]">cancel</span>
+<span class="hidden xl:inline">Encerrar</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Linha 6: Pizzaria Donna Mia (Encerrada) -->
+<tr class="h-16 hover:bg-surface-container-low/60 transition-colors partner-row bg-surface-container-lowest opacity-75" data-name="pizzaria donna mia alimentacao centro" data-status="encerrada">
+<td class="py-3 px-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant font-bold shrink-0">
+<span class="material-symbols-outlined text-[20px]">local_pizza</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface truncate line-through">Pizzaria Donna Mia</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate">Rua Santa Cruz, 99 · Alimentação</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAEAEC] text-[#5F5F61] font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-[#5F5F61]"></span>
+                  Encerrada
+                </span>
+</td>
+<td class="py-3 px-4">
+<span class="font-body-md text-body-md text-on-surface-variant">0 ofertas ativas</span>
+</td>
+<td class="py-3 px-4 whitespace-nowrap">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Encerrada em 15/01/2026</span>
+</td>
+<td class="py-3 px-6 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-2">
+<button class="h-9 px-3.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 transition-colors font-semibold" onclick="alert('Parceria com Donna Mia reativada com sucesso! Um e-mail de boas-vindas foi enviado.');" type="button">
+<span class="material-symbols-outlined text-[16px]">replay</span>
+                    Reativar
+                  </button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Paginação no Rodapé -->
+<div class="p-4 px-6 bg-surface-container-low/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+<span class="font-body-md text-body-md text-on-surface-variant">
+          Exibindo <span class="font-semibold text-on-surface font-mono">1-6</span> de <span class="font-semibold text-on-surface font-mono">42</span> parceiros conveniados
+        </span>
+<div class="flex items-center gap-1.5">
+<button class="w-9 h-9 rounded-lg flex items-center justify-center text-outline cursor-not-allowed opacity-50 bg-surface-container-lowest" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-9 h-9 rounded-lg font-label-sm text-label-sm font-semibold bg-primary text-on-primary flex items-center justify-center shadow-sm" type="button">
+            1
+          </button>
+<button class="w-9 h-9 rounded-lg font-label-sm text-label-sm font-medium text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors" type="button">
+            2
+          </button>
+<button class="w-9 h-9 rounded-lg font-label-sm text-label-sm font-medium text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors" type="button">
+            3
+          </button>
+<span class="w-6 text-center text-on-surface-variant font-label-sm text-label-sm">...</span>
+<button class="w-9 h-9 rounded-lg font-label-sm text-label-sm font-medium text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors" type="button">
+            7
+          </button>
+<button class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface hover:bg-surface-container transition-colors bg-surface-container-lowest shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Banner Informativo de Apoio ao Coordenador -->
+<div class="p-6 rounded-2xl bg-gradient-to-r from-primary-fixed/30 to-surface-container-lowest flex flex-col md:flex-row items-center justify-between gap-6 shadow-[0_1px_3px_rgba(29,29,31,0.04)]">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-on-primary shadow-sm shrink-0">
+<span class="material-symbols-outlined text-[24px]">verified_user</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-bold text-on-surface">Validação de Identidade sem Fraudes</span>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xl">
+            As lojas utilizam a câmera de qualquer smartphone ou tablet para ler o QR dinâmico do crachá do aluno. Os dados da matrícula e a validade do desconto são conferidos em tempo real.
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<button class="h-10 px-4 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-primary font-label-md text-label-md flex items-center gap-1.5 transition-colors shadow-sm" onclick="window.open('#', '_blank')" type="button">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+          Manual do Lojista (PDF)
+        </button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Filtros interativos da tabela por Status e Busca
+  (function initPartnersFilters() {
+    const searchInput = document.getElementById('partner-search-input');
+    const filterButtons = document.querySelectorAll('.status-tab-btn');
+    const rows = document.querySelectorAll('.partner-row');
+
+    let currentFilter = 'all';
+    let currentSearchQuery = '';
+
+    function applyFilters() {
+      rows.forEach(row => {
+        const rowStatus = row.getAttribute('data-status');
+        const rowName = (row.getAttribute('data-name') || '').toLowerCase();
+
+        const matchesStatus = (currentFilter === 'all') || (rowStatus === currentFilter);
+        const matchesSearch = !currentSearchQuery || rowName.includes(currentSearchQuery);
+
+        if (matchesStatus && matchesSearch) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        currentSearchQuery = e.target.value.trim().toLowerCase();
+        applyFilters();
+      });
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => {
+          b.classList.remove('bg-surface-container', 'text-primary', 'font-semibold');
+          b.classList.add('text-on-surface-variant');
+        });
+        btn.classList.remove('text-on-surface-variant');
+        btn.classList.add('bg-surface-container', 'text-primary', 'font-semibold');
+
+        currentFilter = btn.getAttribute('data-filter');
+        applyFilters();
+      });
+    });
+  })();
+</script></main></div></body></html>

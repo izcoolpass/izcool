@@ -1,0 +1,109 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { requireActor, SubmitForm } from "@/modules/identity";
+import { inviteStatuses, schoolDetail, SchoolStatusBadge, SchoolStatusDialog, type InviteStatus, type SchoolDetail } from "@/modules/tenancy";
+import { formatBrPhone } from "@/shared/domain/phone";
+import { Alert } from "@/shared/ui/alert";
+import { Badge } from "@/shared/ui/badge";
+import { Card, CardHeader } from "@/shared/ui/card";
+import { formatDate, formatInteger } from "@/shared/ui/format";
+import { BackLink, PageHeader } from "@/shared/ui/navigation";
+import { Meter } from "@/shared/ui/stats";
+import { changeSchoolStatusAction, resendInviteAction } from "../../actions";
+
+export const metadata: Metadata = { title: "Escola" };
+
+const INVITE_LABEL: Record<InviteStatus["status"], { text: string; tone: "info" | "success" | "warning" | "danger" }> = {
+  pending: { text: "Convite na fila de envio", tone: "info" },
+  sent: { text: "Convite enviado", tone: "success" },
+  failed: { text: "Convite não entregue", tone: "danger" },
+  dead: { text: "Convite não entregue", tone: "danger" },
+};
+
+function Facts({ school }: { school: SchoolDetail }) {
+  const rows: Array<[string, string]> = [
+    ["Identificador", school.slug],
+    ["Prefixo da carteirinha", school.prefix],
+    ["Plano", school.planName],
+    ["Rede", school.networkName ?? "Independente"],
+    ["Cidade", school.city ? `${school.city}${school.state ? `, ${school.state}` : ""}` : "—"],
+    ["WhatsApp da secretaria", school.whatsapp ? formatBrPhone(school.whatsapp) : "—"],
+    ["Cadastrada em", formatDate(school.createdAt)],
+  ];
+  return (
+    <dl className="grid gap-3 text-body-md sm:grid-cols-2">
+      {rows.map(([k, v]) => (
+        <div key={k}>
+          <dt className="text-muted-foreground">{k}</dt>
+          <dd className="font-semibold">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export default async function SchoolDetailPage({ params, searchParams }: PageProps<"/admin/escolas/[id]">) {
+  const actor = await requireActor("admin");
+  const id = z.uuid().safeParse((await params).id);
+  if (!id.success) notFound();
+  const school = await schoolDetail({ accountId: actor.accountId }, id.data);
+  if (!school) notFound();
+  const invites = new Map((await inviteStatuses(school.staff.map((s) => s.accountId))).map((i) => [i.accountId, i]));
+  const justCreated = (await searchParams).criada === "1";
+
+  return (
+    <div className="flex flex-col gap-6">
+      <BackLink href="/admin/escolas">Escolas</BackLink>
+      <PageHeader
+        title={school.name}
+        description={<SchoolStatusBadge status={school.status} />}
+        actions={<SchoolStatusDialog schoolId={school.id} schoolName={school.name} status={school.status} action={changeSchoolStatusAction} />}
+      />
+      {justCreated ? (
+        <Alert tone="success" title="Escola cadastrada">
+          O convite do coordenador foi para a fila de envio. Acompanhe a entrega abaixo.
+        </Alert>
+      ) : null}
+      <Card aria-labelledby="membros">
+        <CardHeader id="membros" title="Membros" description={`${formatInteger(school.members)} de ${formatInteger(school.memberLimit)} · ${formatInteger(school.activated)} já ativaram a conta`} />
+        <div className="mt-3">
+          <Meter label="Membros da escola" value={school.members} max={school.memberLimit} tone={school.members >= school.memberLimit * 0.9 ? "warning" : "brand"} />
+        </div>
+      </Card>
+      <Card aria-labelledby="dados">
+        <CardHeader id="dados" title="Dados da escola" />
+        <div className="mt-4">
+          <Facts school={school} />
+        </div>
+      </Card>
+      <Card aria-labelledby="equipe">
+        <CardHeader id="equipe" title="Coordenação e secretaria" description="O convite vai sempre para o e-mail da pessoa; o link nunca aparece aqui." />
+        <ul className="mt-3 flex flex-col divide-y divide-border">
+          {school.staff.map((m) => {
+            const invite = m.accountStatus === "invited" ? invites.get(m.accountId) : undefined;
+            return (
+              <li key={m.accountId} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="font-semibold">{m.fullName}</p>
+                  <p className="truncate text-body-md text-muted-foreground">
+                    {m.email} · {m.role === "school_admin" ? "Coordenação" : "Secretaria"}
+                  </p>
+                  {invite?.lastError ? <p className="text-label-sm font-normal text-denied">{invite.lastError}</p> : null}
+                </div>
+                <div className="flex items-center gap-2">
+                  {m.accountStatus === "active" ? <Badge tone="success">Conta ativa</Badge> : null}
+                  {m.accountStatus === "suspended" ? <Badge tone="danger">Conta suspensa</Badge> : null}
+                  {m.accountStatus === "invited" ? <Badge tone={invite ? INVITE_LABEL[invite.status].tone : "warning"}>{invite ? INVITE_LABEL[invite.status].text : "Convite pendente"}</Badge> : null}
+                  {m.accountStatus === "invited" && m.role === "school_admin" ? (
+                    <SubmitForm action={resendInviteAction} fields={{ schoolId: school.id, accountId: m.accountId }} label="Reenviar convite" variant="secondary" size="sm" block={false} successMessage="Convite colocado na fila de envio." />
+                  ) : null}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </Card>
+    </div>
+  );
+}

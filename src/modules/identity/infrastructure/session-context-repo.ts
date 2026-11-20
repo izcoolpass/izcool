@@ -1,0 +1,75 @@
+import "server-only";
+import { sql } from "drizzle-orm";
+import { z } from "zod";
+import { brand } from "@/shared/config/brand";
+import { withUserTransaction } from "@/shared/infrastructure/db/session";
+import type { AuthClaims, SessionContext } from "../application/ports";
+import { STAFF_ROLES, type Profile } from "../domain/profiles";
+
+const uuid = z.uuid();
+const contextSchema = z.object({
+  account: z.object({
+    id: uuid,
+    full_name: z.string(),
+    email: z.string(),
+    status: z.enum(["invited", "active", "suspended"]),
+    mfa_required: z.boolean(),
+  }),
+  session_live: z.boolean(),
+  roles: z.array(
+    z.object({
+      id: uuid,
+      role: z.enum(STAFF_ROLES),
+      network_id: uuid.nullable(),
+      school_id: uuid.nullable(),
+      partner_id: uuid.nullable(),
+      scope_name: z.string().nullable(),
+    }),
+  ),
+  cards: z.array(
+    z.object({
+      id: uuid,
+      kind: z.enum(["student", "employee", "dependent"]),
+      status: z.enum(["active", "suspended", "cancelled", "graduated", "dismissed"]),
+      school_id: uuid,
+      scope_name: z.string(),
+    }),
+  ),
+});
+
+/** Pure: raw JSON from `app.my_session_context` → typed context. Malformed ⇒ throws (fail closed). */
+export function parseSessionContext(raw: unknown): SessionContext | null {
+  if (raw === null || raw === undefined) return null;
+  const data = contextSchema.parse(raw);
+  const profiles: Profile[] = [
+    ...data.roles.map((r) => ({
+      kind: "role" as const,
+      id: r.id,
+      role: r.role,
+      schoolId: r.school_id,
+      partnerId: r.partner_id,
+      networkId: r.network_id,
+      scopeName: r.scope_name ?? brand.name,
+    })),
+    ...data.cards.map((c) => ({ kind: "card" as const, id: c.id, memberKind: c.kind, status: c.status, schoolId: c.school_id, scopeName: c.scope_name })),
+  ];
+  return {
+    account: {
+      id: data.account.id,
+      fullName: data.account.full_name,
+      email: data.account.email,
+      status: data.account.status,
+      mfaRequired: data.account.mfa_required,
+    },
+    sessionLive: data.session_live,
+    profiles,
+  };
+}
+
+/** One round trip per request, as the user (RLS applies): account, session liveness, profiles. */
+export async function loadSessionContext(claims: AuthClaims): Promise<SessionContext | null> {
+  const rows = await withUserTransaction({ accountId: claims.accountId }, (tx) =>
+    tx.execute<{ context: unknown }>(sql`select app.my_session_context(${claims.sessionId}::uuid) as context`),
+  );
+  return parseSessionContext(rows[0]?.context ?? null);
+}

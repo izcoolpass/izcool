@@ -1,0 +1,78 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { requireActor, type Actor } from "@/modules/identity";
+import { schoolPendingWork } from "@/modules/membership";
+import { SchoolChecklist, SchoolNumbers, SchoolQueues, schoolHome, schoolOnboarding, settingsActor, type SchoolHomeFacts } from "@/modules/tenancy";
+import { log } from "@/shared/infrastructure/logger";
+import { Alert } from "@/shared/ui/alert";
+import { Skeleton } from "@/shared/ui/feedback";
+import { AreaHome } from "../../_shell/area-home";
+
+export const metadata: Metadata = { title: "Painel da escola" };
+
+const Unavailable = ({ what }: { what: string }) => (
+  <Alert tone="warning" title={`Não foi possível carregar ${what}`}>
+    O restante do painel continua funcionando. Atualize a página em instantes.
+  </Alert>
+);
+
+/** A failed read costs its own block only: the page and the other blocks still render. */
+function orNull<T>(read: Promise<T>, what: string): Promise<T | null> {
+  return read.catch((error: unknown) => {
+    log.warn("school home block unavailable", { what }, error);
+    return null;
+  });
+}
+
+async function Checklist({ facts, isCoordinator }: { facts: Promise<SchoolHomeFacts | null>; isCoordinator: boolean }) {
+  const f = await facts;
+  return f ? <SchoolChecklist onboarding={schoolOnboarding(f, { isCoordinator })} /> : null;
+}
+
+async function Queues({ actor, isCoordinator }: { actor: Actor; isCoordinator: boolean }) {
+  const work = await orNull(schoolPendingWork(actor), "queues");
+  if (!work) return <Unavailable what="as filas" />;
+  return <SchoolQueues photos={work.photos} changeRequests={work.changeRequests} offersToReview={isCoordinator ? work.offersToReview : null} />;
+}
+
+async function Numbers({ facts }: { facts: Promise<SchoolHomeFacts | null> }) {
+  const f = await facts;
+  return f ? <SchoolNumbers activeMembers={f.activeMembers} activated={f.activated} uses30d={f.uses30d} savings30d={f.savings30d} /> : <Unavailable what="os números da escola" />;
+}
+
+const tiles = (count: number) => (
+  <div aria-busy className="flex flex-col gap-3">
+    <span className="sr-only">Carregando…</span>
+    <Skeleton className="h-6 w-56" />
+    <div className={count === 4 ? "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
+      {Array.from({ length: count }, (_, i) => <Skeleton key={i} className="h-28 w-full rounded-card" />)}
+    </div>
+  </div>
+);
+
+/** The school's first screen: what is left to set up, what waits in the queues and how the card is being used. */
+export default async function SchoolHome() {
+  const actor = await requireActor("escola");
+  const { isCoordinator } = settingsActor(actor);
+  // One read feeds the checklist and the numbers; started here, awaited inside the boundaries.
+  const facts = orNull(schoolHome(actor), "numbers");
+  return (
+    <AreaHome
+      actor={actor}
+      description="Acompanhe os primeiros passos, as filas que esperam por você e o uso da carteirinha."
+      top={
+        <>
+          <Suspense fallback={<Skeleton className="h-64 w-full rounded-card" />}>
+            <Checklist facts={facts} isCoordinator={isCoordinator} />
+          </Suspense>
+          <Suspense fallback={tiles(isCoordinator ? 3 : 2)}>
+            <Queues actor={actor} isCoordinator={isCoordinator} />
+          </Suspense>
+          <Suspense fallback={tiles(4)}>
+            <Numbers facts={facts} />
+          </Suspense>
+        </>
+      }
+    />
+  );
+}

@@ -1,0 +1,232 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { listMembersQuery } from "@/modules/membership/domain/member";
+import { listMembers } from "@/modules/membership/infrastructure/member-queries";
+import { networkSchoolDetail, networkSchools } from "@/modules/tenancy/infrastructure/network-queries";
+import { inviteStatuses } from "@/modules/tenancy/infrastructure/privileged-school-store";
+import { closeDatabase } from "@/shared/infrastructure/db/connection";
+import { testUserIds } from "./support/auth-users";
+import { asUser, attempt, expectPgError, PERMISSION_DENIED, sql, withRollback, type Tx } from "./support/db";
+import { assignRole, createAccount, createBenefit, createMember, createNetwork, createPartner, createPartnership, createSchool, createStaff } from "./support/fixtures";
+
+/**
+ * The screen reads that were rewritten to scale with school size (performance plan, step 4), run
+ * through the REAL app code. They open their own transactions, so the fixtures are committed and
+ * removed in `afterAll`.
+ */
+let w: { networkAdmin: string; staff: string; member: string; network: string; schoolA: string; schoolB: string; outside: string; names: string[] };
+
+beforeAll(async () => {
+  const users = await testUserIds();
+  const [networkAdmin, staff, member] = [users[6]!, users[7]!, users[8]!];
+  w = await sql.begin(async (tx) => {
+    for (const id of [networkAdmin, staff, member]) await createAccount(tx, id);
+    const network = await createNetwork(tx);
+    const schoolA = await createSchool(tx, { networkId: network });
+    const schoolB = await createSchool(tx, { networkId: network });
+    const outside = await createSchool(tx);
+    await assignRole(tx, networkAdmin, "network_admin", { networkId: network });
+    await assignRole(tx, staff, "school_admin", { schoolId: schoolA });
+    const names: string[] = [];
+    for (let i = 0; i < 25; i++) {
+      const m = await createMember(tx, schoolA, { status: i < 3 ? "suspended" : "active" });
+      await tx`insert into app.student_details (member_id, school_id, course, class_group) values (${m.id}, ${schoolA}, 'Médio', ${`${i % 3 + 1}º A`})`;
+      names.push((await tx`select full_name from app.members where id = ${m.id}`)[0]!.full_name as string);
+    }
+    await createMember(tx, schoolA, { kind: "employee" });
+    for (let i = 0; i < 4; i++) await createMember(tx, schoolB);
+    await createMember(tx, outside);
+    await tx`insert into app.outbox (topic, payload, status) values
+      ('auth.invite', ${JSON.stringify({ account_id: staff, n: 1 })}::text::jsonb, 'failed'),
+      ('auth.invite', ${JSON.stringify({ account_id: staff, n: 2 })}::text::jsonb, 'sent')`;
+    return { networkAdmin, staff, member, network, schoolA, schoolB, outside, names };
+  });
+});
+
+afterAll(async () => {
+  if (w) {
+    const schools = [w.schoolA, w.schoolB, w.outside];
+    await sql`delete from app.outbox where topic = 'auth.invite' and payload->>'account_id' = ${w.staff}`;
+    await sql`delete from app.role_assignments where account_id in ${sql([w.networkAdmin, w.staff])}`;
+    await sql`delete from app.members where school_id in ${sql(schools)}`;
+    await sql`delete from app.school_settings where school_id in ${sql(schools)}`;
+    await sql`delete from app.schools where id in ${sql(schools)}`;
+    await sql`delete from app.networks where id = ${w.network}`;
+    await sql`delete from app.accounts where id in ${sql([w.networkAdmin, w.staff, w.member])}`;
+  }
+  await closeDatabase();
+  await sql.end({ timeout: 2 });
+});
+
+describe("listMembers picks the page first, then joins details for that page only", () => {
+  const list = (q: Record<string, string>) => listMembers({ accountId: w.staff }, w.schoolA, "student", listMembersQuery.parse(q), false);
+
+  it("pages in name order with the full total and the school's counters", async () => {
+    const sorted = [...w.names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    const [first, second] = await Promise.all([list({}), list({ page: "2" })]);
+    expect(first.total).toBe(25);
+    expect(first.rows).toHaveLength(20);
+    expect(second.rows).toHaveLength(5);
+    expect(new Set([...first.rows, ...second.rows].map((r) => r.id)).size).toBe(25);
+    expect(first.rows[0]?.detail).toMatch(/^Médio · \dº A$/);
+    expect(first.rows.every((r) => r.photo === "missing" && /\*/.test(r.cpfMasked))).toBe(true);
+    expect(first.counts).toMatchObject({ all: 25, active: 22, suspended: 3, schoolActive: 23 });
+    // Same order as the database's collation would give for these ASCII names.
+    expect([...first.rows, ...second.rows].map((r) => r.fullName)).toEqual(sorted);
+  });
+
+  it("filters before paging", async () => {
+    const suspended = await list({ status: "suspended" });
+    expect(suspended.total).toBe(3);
+    expect(suspended.rows.every((r) => r.status === "suspended")).toBe(true);
+    const one = await list({ q: w.names[5]! });
+    expect(one.rows.map((r) => r.fullName)).toEqual([w.names[5]]);
+    expect(one.total).toBe(1);
+    expect((await list({ page: "9" })).rows).toEqual([]);
+  });
+
+  it("staff of another school sees nothing of it, even asking for it by id", async () => {
+    const outsider = await listMembers({ accountId: w.staff }, w.schoolB, "student", listMembersQuery.parse({}), false);
+    expect(outsider).toMatchObject({ rows: [], total: 0 });
+  });
+});
+
+describe("networkSchools aggregates per school in one pass", () => {
+  it("lists only the network's schools with their totals", async () => {
+    const { schools } = await networkSchools({ accountId: w.networkAdmin });
+    const ours = schools.filter((s) => [w.schoolA, w.schoolB].includes(s.id));
+    expect(schools.some((s) => s.id === w.outside)).toBe(false);
+    expect(ours.find((s) => s.id === w.schoolA)).toMatchObject({ members: 23, activated: 0, redemptions: 0, savings: "0", photosPending: 0 });
+    expect(ours.find((s) => s.id === w.schoolB)).toMatchObject({ members: 4 });
+  });
+
+  it("counts pending photos waiting 48 h+ since submission as stale, and gives the unit's age", async () => {
+    // Through the real flow: the member's draft, submitted by the member, then aged by the owner.
+    const [m] = await sql<{ id: string }[]>`update app.members set account_id = ${w.member} where id = (
+      select id from app.members where school_id = ${w.schoolB} and kind = 'student' limit 1) returning id`;
+    const [p] = await sql<{ id: string }[]>`insert into app.member_photos (member_id, school_id, storage_path)
+              values (${m!.id}, ${w.schoolB}, ${`${m!.id}/${randomUUID()}.webp`}) returning id`;
+    try {
+      await sql.begin(async (tx) => {
+        await asUser(tx, w.member, (s) => s`update app.member_photos set status = 'pending' where id = ${p!.id}`);
+      });
+      await sql`update app.member_photos set submitted_at = now() - interval '49 hours' where id = ${p!.id}`;
+      const { schools } = await networkSchools({ accountId: w.networkAdmin });
+      expect(schools.find((s) => s.id === w.schoolB)).toMatchObject({ photosPending: 1, stalePhotos: 1, ageDays: 0 });
+      expect(schools.find((s) => s.id === w.schoolA)).toMatchObject({ photosPending: 0, stalePhotos: 0 });
+    } finally {
+      await sql`delete from app.member_photos where school_id = ${w.schoolB}`;
+      await sql`update app.members set account_id = null where id = ${m!.id}`;
+    }
+  });
+});
+
+describe("network period (D94)", () => {
+  it("counts validations and savings inside the period only", async () => {
+    const [m] = await sql<{ id: string }[]>`select id from app.members where school_id = ${w.schoolB} limit 1`;
+    const partner = await createPartner(sql as unknown as Tx);
+    const partnership = await createPartnership(sql as unknown as Tx, w.schoolB, partner);
+    const benefit = await createBenefit(sql as unknown as Tx, partnership, w.schoolB, partner);
+    const staffId = await createStaff(sql as unknown as Tx, partner);
+    try {
+      for (const daysAgo of [1, 12]) {
+        const [r] = await sql<{ id: string }[]>`
+          insert into app.redemptions (school_id, partner_id, benefit_id, member_id, staff_id, method, status, photo_confirmed, saved_amount)
+          values (${w.schoolB}, ${partner}, ${benefit}, ${m!.id}, ${staffId}, 'cpf', 'approved', true, 10) returning id`;
+        await sql`update app.redemptions set created_at = now() - make_interval(days => ${daysAgo}) where id = ${r!.id}`;
+      }
+      const week = await networkSchools({ accountId: w.networkAdmin }, "7d");
+      const month = await networkSchools({ accountId: w.networkAdmin }, "30d");
+      expect(week.schools.find((s) => s.id === w.schoolB)).toMatchObject({ redemptions: 1, savings: "10.00" });
+      expect(month.schools.find((s) => s.id === w.schoolB)).toMatchObject({ redemptions: 2, savings: "20.00" });
+    } finally {
+      await sql`delete from app.redemptions where school_id = ${w.schoolB}`;
+      await sql`delete from app.benefits where id = ${benefit}`;
+      await sql`delete from app.partner_staff where id = ${staffId}`;
+      await sql`delete from app.partnerships where id = ${partnership}`;
+      await sql`delete from app.partners where id = ${partner}`;
+    }
+  });
+
+  it("every period runs, and the detail follows the same period", async () => {
+    for (const period of ["7d", "30d", "90d", "mes"] as const) {
+      const { schools } = await networkSchools({ accountId: w.networkAdmin }, period);
+      expect(schools.find((s) => s.id === w.schoolA)).toMatchObject({ members: 23, redemptions: 0, savings: "0" });
+      expect(await networkSchoolDetail({ accountId: w.networkAdmin }, w.schoolA, period)).toMatchObject({ redemptions: 0 });
+    }
+  });
+});
+
+describe("lojas parceiras on the network panel (D96)", () => {
+  it("lists the unit's parcerias with state, active benefícios and use, the top benefícios and the network's stores", async () => {
+    const [m] = await sql<{ id: string }[]>`select id from app.members where school_id = ${w.schoolA} limit 1`;
+    const tx = sql as unknown as Tx;
+    const [used, waiting, elsewhere] = [await createPartner(tx), await createPartner(tx), await createPartner(tx)];
+    const usedA = await createPartnership(tx, w.schoolA, used);
+    const usedB = await createPartnership(tx, w.schoolB, used);
+    await createPartnership(tx, w.schoolA, waiting, "pending");
+    await createPartnership(tx, w.outside, elsewhere);
+    const benefit = await createBenefit(tx, usedA, w.schoolA, used);
+    await createBenefit(tx, usedB, w.schoolB, used);
+    const staffId = await createStaff(tx, used);
+    try {
+      await sql`insert into app.redemptions (school_id, partner_id, benefit_id, member_id, staff_id, method, status, photo_confirmed, saved_amount)
+                values (${w.schoolA}, ${used}, ${benefit}, ${m!.id}, ${staffId}, 'cpf', 'approved', true, 7.5)`;
+      const unit = await networkSchoolDetail({ accountId: w.networkAdmin }, w.schoolA, "30d");
+      expect(unit?.activePartners).toBe(1);
+      expect(unit?.partners).toEqual([
+        expect.objectContaining({ partnerId: used, state: "active", activeBenefits: 1, redemptions: 1, savings: "7.50" }),
+        expect.objectContaining({ partnerId: waiting, state: "waiting_store", activeBenefits: 0, redemptions: 0 }),
+      ]);
+      expect(unit?.topBenefits).toEqual([expect.objectContaining({ benefitId: benefit, redemptions: 1, savings: "7.50" })]);
+
+      const { partners } = await networkSchools({ accountId: w.networkAdmin }, "30d");
+      expect(partners.find((p) => p.partnerId === used)).toMatchObject({ units: 2, redemptions: 1 });
+      // Pending parcerias and stores of schools outside the network are not the network's.
+      expect(partners.some((p) => p.partnerId === waiting || p.partnerId === elsewhere)).toBe(false);
+    } finally {
+      await sql`delete from app.redemptions where partner_id = ${used}`;
+      await sql`delete from app.benefits where partner_id in ${sql([used, waiting, elsewhere])}`;
+      await sql`delete from app.partner_staff where partner_id = ${used}`;
+      await sql`delete from app.partnerships where partner_id in ${sql([used, waiting, elsewhere])}`;
+      await sql`delete from app.partners where id in ${sql([used, waiting, elsewhere])}`;
+    }
+  });
+});
+
+describe("networkSchoolDetail: one unit of the network, with its contacts (D94)", () => {
+  it("returns counters split by kind, plan, network and the active staff", async () => {
+    const unit = await networkSchoolDetail({ accountId: w.networkAdmin }, w.schoolA);
+    expect(unit).toMatchObject({ id: w.schoolA, members: 23, students: 22, employees: 1, planName: expect.any(String), networkName: expect.stringMatching(/^Rede /) });
+    expect(unit?.staff).toEqual([expect.objectContaining({ accountId: w.staff, role: "school_admin", accountStatus: "active", email: expect.stringContaining("@") })]);
+  });
+
+  it("is null for a school outside the viewer's networks, and for staff of the unit itself", async () => {
+    expect(await networkSchoolDetail({ accountId: w.networkAdmin }, w.outside)).toBeNull();
+    // The coordinator reads its own school, but is not the network: the network panel stays closed.
+    expect(await networkSchoolDetail({ accountId: w.staff }, w.schoolA)).toBeNull();
+  });
+
+  it("network_school_staff refuses anyone who does not administer the school's network", async () => {
+    await withRollback(async (tx) => {
+      await expectPgError(attempt(tx, (sp) => asUser(sp, w.staff, (s) => s`select * from app.network_school_staff(${w.schoolA}::uuid)`)), PERMISSION_DENIED);
+      await expectPgError(attempt(tx, (sp) => asUser(sp, w.networkAdmin, (s) => s`select * from app.network_school_staff(${w.outside}::uuid)`)), PERMISSION_DENIED);
+      const rows = await asUser(tx, w.networkAdmin, (s) => s`select * from app.network_school_staff(${w.schoolA}::uuid)`);
+      expect(Object.keys(rows[0]!).sort()).toEqual(["account_id", "account_status", "email", "full_name", "role"]);
+    });
+  });
+});
+
+describe("inviteStatuses uses the invite index (migration 0021)", () => {
+  it("returns the latest invite per account", async () => {
+    expect(await inviteStatuses([w.staff])).toEqual([expect.objectContaining({ accountId: w.staff, status: "sent" })]);
+  });
+
+  it("the partial index exists and serves the lookup", async () => {
+    const plan = await sql.begin(async (tx) => {
+      await tx`set local enable_seqscan = off`;
+      return tx.unsafe(`explain select status from app.outbox where topic = 'auth.invite' and payload->>'account_id' in ('${w.staff}') order by payload->>'account_id', id desc`);
+    });
+    expect(plan.map((r) => r["QUERY PLAN"]).join("\n")).toContain("outbox_invite_account_idx");
+  });
+});

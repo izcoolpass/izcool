@@ -1,0 +1,54 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run verify)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint)",
+      "Bash(npm run boundaries)",
+      "Bash(npm run test)",
+      "Bash(npm run test:integration)",
+      "Bash(npm run build)",
+      "Bash(npm run db:status)",
+      "Bash(npm run db:ping)",
+      "Bash(npm run db:seed)",
+      "Bash(npm run db:check)",
+      "Bash(npx vitest run:*)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr list:*)",
+      "Bash(git fetch:*)",
+      "Bash(git checkout -b:*)",
+      "Bash(curl http://localhost:3000/*)",
+      "Bash(curl -s http://localhost:3000/*)",
+      "Bash(curl -sI http://localhost:3000/*)",
+      "Bash(curl -I http://localhost:3000/*)"
+    ],
+    "deny": [
+      "Bash(npx supabase db push:*)",
+      "Bash(supabase db push:*)",
+      "Bash(npx supabase link:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push producao:*)",
+      "Bash(gh pr merge:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-hooks/guard-bash.mjs\"",
+            "timeout": 15,
+            "statusMessage": "Checking command against repo rules"
+          }
+        ]
+      }
+    ]
+  }
+}

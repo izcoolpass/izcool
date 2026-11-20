@@ -1,0 +1,105 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireActor, type FormState } from "@/modules/identity";
+import {
+  changePartnershipAsPartner, createStaff, LOCATION_FORM_FIELDS, partnerActor, partnersDeps, removeLocation, removePartnerLogo, resetStaffPin, saveLocation, setStaffStatus, updatePartnerProfile, updateStaff, uploadPartnerLogo,
+} from "@/modules/partners";
+import { createBenefit, offerOwner, offersDeps, setBenefitStatus, updateBenefit } from "@/modules/offers";
+import { formText } from "@/shared/kernel/form-data";
+import { fail } from "@/shared/kernel/result";
+
+/** Store owner actions. The store always comes from the active profile; hidden fields are only ids. */
+
+const PROFILE_FIELDS = ["tradeName", "legalName", "cnpj", "categoryId", "description", "phone", "whatsapp", "instagram", "website", "avgTicket"] as const;
+const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+
+const fields = (data: FormData, names: readonly string[]) => Object.fromEntries(names.map((n) => [n, formText(data, n)]));
+
+export async function updateProfileAction(_: FormState, data: FormData): Promise<FormState> {
+  const result = await updatePartnerProfile(partnersDeps(), partnerActor(await requireActor("parceiro")), fields(data, PROFILE_FIELDS));
+  if (result.success) revalidatePath("/parceiro", "layout");
+  return result;
+}
+
+export async function uploadLogoAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = partnerActor(await requireActor("parceiro"));
+  const file = data.get("logo");
+  if (!(file instanceof File) || file.size === 0) return fail("VALIDATION_FAILED", { message: "Escolha o arquivo do logo.", fields: { logo: ["Escolha o arquivo do logo."] } });
+  const result = await uploadPartnerLogo(partnersDeps(), actor, new Uint8Array(await file.arrayBuffer()));
+  if (result.success) revalidatePath("/parceiro", "layout");
+  return result;
+}
+
+export async function removeLogoAction(): Promise<FormState> {
+  const result = await removePartnerLogo(partnersDeps(), partnerActor(await requireActor("parceiro")));
+  if (result.success) revalidatePath("/parceiro", "layout");
+  return result;
+}
+
+export async function saveLocationAction(_: FormState, data: FormData): Promise<FormState> {
+  const raw = fields(data, [...LOCATION_FORM_FIELDS, ...DAYS.flatMap((d) => [`hours_${d}_open`, `hours_${d}_close`])]);
+  raw.isPrimary = data.get("isPrimary") === null ? "" : "on";
+  const result = await saveLocation(partnersDeps(), partnerActor(await requireActor("parceiro")), raw);
+  if (result.success) revalidatePath("/parceiro", "layout");
+  return result;
+}
+
+export async function removeLocationAction(_: FormState, data: FormData): Promise<FormState> {
+  const result = await removeLocation(partnersDeps(), partnerActor(await requireActor("parceiro")), { locationId: formText(data, "locationId") });
+  if (result.success) revalidatePath("/parceiro", "layout");
+  return result;
+}
+
+export async function saveStaffAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = partnerActor(await requireActor("parceiro"));
+  const raw = fields(data, ["staffId", "displayName", "locationId", "pin"]);
+  const result = raw.staffId ? await updateStaff(partnersDeps(), actor, raw) : await createStaff(partnersDeps(), actor, raw);
+  if (result.success) revalidatePath("/parceiro", "layout");
+  return result;
+}
+
+export async function resetPinAction(_: FormState, data: FormData): Promise<FormState> {
+  const result = await resetStaffPin(partnersDeps(), partnerActor(await requireActor("parceiro")), fields(data, ["staffId", "pin"]));
+  if (result.success) revalidatePath("/parceiro", "layout");
+  return result;
+}
+
+export async function staffStatusAction(_: FormState, data: FormData): Promise<FormState> {
+  const result = await setStaffStatus(partnersDeps(), partnerActor(await requireActor("parceiro")), fields(data, ["staffId", "status"]));
+  if (result.success) revalidatePath("/parceiro", "layout");
+  return result;
+}
+
+export async function partnershipAction(_: FormState, data: FormData): Promise<FormState> {
+  const result = await changePartnershipAsPartner(partnersDeps(), partnerActor(await requireActor("parceiro")), fields(data, ["partnershipId", "action"]));
+  if (result.success) revalidatePath("/parceiro", "layout");
+  return result;
+}
+
+/** Offers (D103). The store comes from the profile; the school and the approval come from the database. */
+const BENEFIT_FIELDS = [
+  "benefitId", "partnershipId", "title", "description", "terms", "offerType", "discountType", "discountValue", "audience", "limitRule", "limitQty",
+  "limitScope", "cooldownHours", "weekdays", "validFromTime", "validToTime", "startsAt", "endsAt", "maxRedemptions",
+] as const;
+
+export async function createBenefitAction(_: FormState, data: FormData): Promise<FormState> {
+  const result = await createBenefit(offersDeps(), offerOwner(await requireActor("parceiro")), fields(data, BENEFIT_FIELDS));
+  if (!result.success) return result;
+  revalidatePath("/parceiro", "layout");
+  redirect(`/parceiro/ofertas?${result.data.approval === "pending" ? "criada=aguardando" : "criada=publicada"}`);
+}
+
+export async function updateBenefitAction(_: FormState, data: FormData): Promise<FormState> {
+  const result = await updateBenefit(offersDeps(), offerOwner(await requireActor("parceiro")), fields(data, BENEFIT_FIELDS));
+  if (!result.success) return result;
+  revalidatePath("/parceiro", "layout");
+  redirect(`/parceiro/ofertas?${result.data.approval === "pending" ? "salva=aguardando" : "salva=ok"}`);
+}
+
+export async function benefitStatusAction(_: FormState, data: FormData): Promise<FormState> {
+  const result = await setBenefitStatus(offersDeps(), offerOwner(await requireActor("parceiro")), fields(data, ["benefitId", "status"]));
+  if (result.success) revalidatePath("/parceiro", "layout");
+  return result;
+}

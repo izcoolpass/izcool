@@ -1,0 +1,48 @@
+// Domain
+export { listMembersQuery, MEMBER_STATUSES, PAGE_SIZE as MEMBERS_PAGE_SIZE, STATUSES_BY_KIND, type MemberStatus, type RegistrableKind } from "./domain/member";
+export { CHANGE_FIELD_LABEL, type ChangeField } from "./domain/change-request";
+export { photoQueueQuery, REJECTION_LABEL, REJECTION_TIP, type RejectionReason } from "./domain/photo";
+export { JUSTIFICATION_MAX, KIND_LABEL as ERASURE_KIND_LABEL, RETENTION_BATCH, RETENTION_MONTHS } from "./domain/erasure";
+
+// Use cases
+export { changeMemberStatus, createMember } from "./application/members";
+export { authorizeCpfSearch, revealMemberCpf, revealRequestedCpf } from "./application/cpf-access";
+export { applyImport, previewImport, type ImportSummary } from "./application/imports";
+export { issueActivationCodes, type CodeBatch } from "./application/activation-codes";
+export { requestChange, reviewChangeRequest } from "./application/change-requests";
+export { photoFile, reviewPhoto, submitPhoto, uploadPhoto } from "./application/photos";
+export { eraseMember, retentionCandidates, runRetention, type ErasureReport, type RetentionReport } from "./application/erasure";
+export type { RetentionCandidate, RetentionList } from "./application/ports";
+export { IMPORT_TEMPLATE } from "./domain/csv";
+export type { MemberCardView, MemberDetail, MemberPage, MemberRow, OwnPhotos, PhotoState, QueuedPhoto } from "./application/read-models";
+export type { CardState } from "./domain/card";
+
+// Reads (RLS-scoped to the viewer and filtered by the viewer's school) and wiring
+export { listMembers, memberDetail, recentImports, type ImportJobRow } from "./infrastructure/member-queries";
+export { codeCandidates, ownChangeRequests, pendingChangeRequests, type OwnChangeRequest, type PendingChangeRequest } from "./infrastructure/request-queries";
+export { activationUrl, erasureActor, erasureDeps, memberSelf, membershipActor, membershipDeps, photoViewer } from "./infrastructure/wiring";
+export { runRetentionJob } from "./infrastructure/retention-job";
+export { ownPhotos, photoQueue, QUEUE_PAGE_SIZE } from "./infrastructure/photo-queries";
+export { memberCard } from "./infrastructure/card-queries";
+export { memberPendingWork, schoolPendingWork, type MemberPendingWork, type SchoolPendingWork } from "./infrastructure/pending-work";
+export { CPF_SEARCH_MARKER, readCpfSearch, stashCpfSearch } from "./infrastructure/cpf-search-cookie";
+export { purgePhotoFiles } from "./infrastructure/privileged-photo-files";
+
+// UI
+export { ActivationCodeForm, type CodeBatchState } from "./ui/activation-code-form";
+export { ChangeRequestForm } from "./ui/change-request-form";
+export { ChangeRequestReview } from "./ui/change-request-review";
+export { CHANGE_REQUEST_STATUS_LABEL, ChangeRequestStatusBadge } from "./ui/change-request-status";
+export { CardNotice } from "./ui/card-notice";
+export { CpfReveal } from "./ui/cpf-reveal";
+export { ErasureRequestForm } from "./ui/erasure-request-form";
+export { RetentionRun } from "./ui/retention-run";
+export { OwnPhotoStatus } from "./ui/own-photo-status";
+export { PhotoFrame } from "./ui/photo-frame";
+export { PhotoGuide } from "./ui/photo-guide";
+export { PhotoReview } from "./ui/photo-review";
+export { PhotoUploader } from "./ui/photo-uploader";
+export { SavedCardEraser, SavedCardWriter } from "./ui/saved-card";
+export { ImportWizard, type ImportState } from "./ui/import-wizard";
+export { MemberForm } from "./ui/member-form";
+export { MEMBER_STATUS_LABEL, MemberStatusBadge, MemberStatusDialog } from "./ui/member-status";

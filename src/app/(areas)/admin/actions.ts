@@ -1,0 +1,68 @@
+"use server";
+
+import type { Route } from "next";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireActor, type FormState } from "@/modules/identity";
+import { eraseMember, erasureActor, erasureDeps, runRetention, type RetentionReport } from "@/modules/membership";
+import { changePartnerStatus, partnerStatusStore } from "@/modules/partners";
+import { changeSchoolStatus, createSchool, resendCoordinatorInvite, tenancyActor, tenancyDeps } from "@/modules/tenancy";
+import { formText } from "@/shared/kernel/form-data";
+import type { Result } from "@/shared/kernel/result";
+
+/** Super admin actions. Each one re-derives the actor; hidden fields are only identifiers. */
+
+export async function createSchoolAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = tenancyActor(await requireActor("admin"));
+  const fields = ["name", "slug", "memberCodePrefix", "planId", "city", "state", "networkId", "whatsapp", "coordinatorName", "coordinatorEmail"] as const;
+  const raw = Object.fromEntries(fields.map((f) => [f, formText(data, f)])) as Record<(typeof fields)[number], string>;
+  const result = await createSchool(tenancyDeps(), actor, raw);
+  if (!result.success) return result;
+  revalidatePath("/admin");
+  redirect(`/admin/escolas/${result.data.schoolId}?criada=1` as Route);
+}
+
+export async function changeSchoolStatusAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = tenancyActor(await requireActor("admin"));
+  const schoolId = formText(data, "schoolId");
+  const result = await changeSchoolStatus(tenancyDeps(), actor, { schoolId, status: formText(data, "status"), reason: formText(data, "reason") });
+  if (result.success) revalidatePath(`/admin/escolas/${schoolId}`);
+  return result;
+}
+
+export async function resendInviteAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = tenancyActor(await requireActor("admin"));
+  const schoolId = formText(data, "schoolId");
+  const result = await resendCoordinatorInvite(tenancyDeps(), actor, { schoolId, accountId: formText(data, "accountId") });
+  if (result.success) revalidatePath(`/admin/escolas/${schoolId}`);
+  return result;
+}
+
+export async function changePartnerStatusAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = await requireActor("admin");
+  const result = await changePartnerStatus(
+    partnerStatusStore({ accountId: actor.accountId, requestIp: actor.requestIp ?? undefined }),
+    tenancyActor(actor),
+    { partnerId: formText(data, "partnerId"), status: formText(data, "status"), reason: formText(data, "reason") },
+  );
+  if (result.success) revalidatePath("/admin", "layout"); // the list and the mark in the menu
+  return result;
+}
+
+/** D100 — erases every card past its retention (at most one batch per click). */
+export async function runRetentionAction(): Promise<Result<RetentionReport>> {
+  const actor = erasureActor(await requireActor("admin"));
+  const result = await runRetention(erasureDeps(), actor);
+  if (result.success) revalidatePath("/admin/retencao");
+  return result;
+}
+
+/** D100 — a data-subject request: one card by its code, with the justification for the audit. */
+export async function eraseMemberAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = erasureActor(await requireActor("admin"));
+  const result = await eraseMember(erasureDeps(), actor, {
+    memberCode: formText(data, "memberCode"), reason: formText(data, "reason"), justification: formText(data, "justification"),
+  });
+  if (result.success) revalidatePath("/admin/retencao");
+  return result;
+}

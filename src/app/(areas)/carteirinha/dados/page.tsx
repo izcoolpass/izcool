@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import { requireActor } from "@/modules/identity";
+import { CHANGE_FIELD_LABEL, ChangeRequestForm, ChangeRequestStatusBadge, memberSelf, ownChangeRequests } from "@/modules/membership";
+import { Card, CardHeader } from "@/shared/ui/card";
+import { formatDateTimeShort } from "@/shared/ui/format";
+import { PageHeader } from "@/shared/ui/navigation";
+import { requestChangeAction } from "../actions";
+
+export const metadata: Metadata = { title: "Corrigir meus dados" };
+
+/** US3.4 — ask the school to correct the name or CPF of the active card, and follow the answer. */
+export default async function MyDataPage() {
+  const actor = await requireActor("membro");
+  const { memberId } = memberSelf(actor);
+  const requests = memberId ? await ownChangeRequests({ accountId: actor.accountId }, memberId) : [];
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Corrigir meus dados" description="Nome ou CPF errado na carteirinha? Peça a correção: a escola confere e responde por aqui." />
+      <Card>
+        <ChangeRequestForm action={requestChangeAction} />
+      </Card>
+      {requests.length > 0 ? (
+        <Card aria-labelledby="pedidos">
+          <CardHeader id="pedidos" title="Seus pedidos" />
+          <ul className="mt-3 flex flex-col divide-y divide-border">
+            {requests.map((r) => (
+              <li key={r.id} className="flex flex-col gap-1 py-3">
+                <span className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold">
+                    {CHANGE_FIELD_LABEL[r.field]}: {r.requested}
+                  </span>
+                  <ChangeRequestStatusBadge status={r.status} />
+                </span>
+                <span className="tabular text-label-sm text-muted-foreground">Pedido em {formatDateTimeShort(r.createdAt)}</span>
+                {r.status === "rejected" && r.reason ? <span className="text-body-md">Resposta da escola: {r.reason}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+    </div>
+  );
+}

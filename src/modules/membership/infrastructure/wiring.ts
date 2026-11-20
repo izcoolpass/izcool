@@ -1,0 +1,61 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import type { Actor } from "@/modules/identity";
+import { rateLimiter, securityEvents } from "@/modules/security";
+import { analytics } from "@/shared/infrastructure/analytics";
+import { serverEnv } from "@/shared/infrastructure/env";
+import type { ErasureActor, ErasureDeps, MemberSelf, MembershipActor, MembershipDeps, PhotoViewer } from "../application/ports";
+import { activationCodeCrypto, activationCodeStore } from "./activation-code-store";
+import { changeRequestStore } from "./change-request-store";
+import { cpfProtector, requestedValueSealer } from "./cpf-crypto";
+import { importStore, importTokens, sha256Hex } from "./import-store";
+import { memberStore } from "./member-store";
+import { photoProcessor, photoStore } from "./photo-store";
+import { erasureStore } from "./privileged-erasure-store";
+import { erasedAccounts } from "./privileged-erased-accounts";
+import { photoFiles } from "./privileged-photo-files";
+
+export function membershipDeps(): MembershipDeps {
+  return {
+    store: memberStore, cpf: cpfProtector, limiter: rateLimiter, events: securityEvents, analytics: analytics(),
+    imports: importStore, tokens: importTokens, codes: activationCodeStore, codeCrypto: activationCodeCrypto,
+    requests: changeRequestStore, requestedValue: requestedValueSealer, photos: photoStore, photoFiles, images: photoProcessor,
+    newId: () => randomUUID(), hash: sha256Hex, now: () => Date.now(),
+  };
+}
+
+/**
+ * The school a staff profile acts on. Only coordination and the office (school_admin/school_staff)
+ * get one; any other profile yields null and every membership use case refuses it.
+ */
+export function membershipActor(actor: Actor): MembershipActor {
+  const p = actor.profile;
+  const schoolId = p.kind === "role" && (p.role === "school_admin" || p.role === "school_staff") ? p.schoolId : null;
+  return { accountId: actor.accountId, requestIp: actor.requestIp, schoolId };
+}
+
+/** The card a member acts on: the active card profile, or nothing (every member use case refuses it). */
+export function memberSelf(actor: Actor): MemberSelf {
+  const p = actor.profile;
+  const card = p.kind === "card" ? p : null;
+  return { accountId: actor.accountId, requestIp: actor.requestIp, memberId: card?.id ?? null, schoolId: card?.schoolId ?? null };
+}
+
+/** Who asks for a photo file (D90): the active card's holder, or staff of the active school. */
+export function photoViewer(actor: Actor): PhotoViewer {
+  return { accountId: actor.accountId, requestIp: actor.requestIp, memberId: memberSelf(actor).memberId, schoolId: membershipActor(actor).schoolId };
+}
+
+/** Where a printed code is used, as people type it: "app.exemplo.com.br/ativar". */
+export function activationUrl(): string {
+  return `${new URL(serverEnv().NEXT_PUBLIC_SITE_URL).host}/ativar`;
+}
+
+export function erasureDeps(): ErasureDeps {
+  return { erasures: erasureStore, photoFiles, accounts: erasedAccounts, limiter: rateLimiter, events: securityEvents };
+}
+
+/** Erasure is platform work: only the super admin profile may ask for it (D100). */
+export function erasureActor(actor: Actor): ErasureActor {
+  return { accountId: actor.accountId, requestIp: actor.requestIp, isSuperAdmin: actor.profile.kind === "role" && actor.profile.role === "super_admin" };
+}

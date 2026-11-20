@@ -1,0 +1,36 @@
+import { deliverOutbox } from "@/modules/identity";
+import { purgePhotoFiles, runRetentionJob } from "@/modules/membership";
+import { runDailyMaintenance } from "@/modules/security";
+import { safeEqual } from "@/shared/infrastructure/crypto/timing-safe";
+import { serverEnv } from "@/shared/infrastructure/env";
+import { log } from "@/shared/infrastructure/logger";
+import { fail, ok } from "@/shared/kernel/result";
+
+const JOBS: Record<string, () => Promise<unknown>> = {
+  outbox: () => deliverOutbox(25),
+  maintenance: runDailyMaintenance,
+  photos: purgePhotoFiles,
+  // D60: scheduled but OFF — answers "disabled" until RETENTION_CRON_ENABLED=on.
+  retention: runRetentionJob,
+};
+
+/**
+ * Scheduled jobs (Vercel Cron sends `Authorization: Bearer <CRON_SECRET>`). Fails closed: without a
+ * configured secret nothing runs. The secret is compared in constant time.
+ */
+export async function GET(request: Request, { params }: RouteContext<"/api/cron/[job]">) {
+  const secret = serverEnv().CRON_SECRET;
+  const header = request.headers.get("authorization") ?? "";
+  if (!secret || !safeEqual(header, `Bearer ${secret}`)) {
+    return Response.json(fail("UNAUTHENTICATED"), { status: 401 });
+  }
+  const { job } = await params;
+  const run = Object.hasOwn(JOBS, job) ? JOBS[job] : undefined;
+  if (!run) return Response.json(fail("NOT_FOUND"), { status: 404 });
+  try {
+    return Response.json(ok(await run()));
+  } catch (error) {
+    log.error("cron job failed", { job }, error);
+    return Response.json(fail("INTERNAL"), { status: 500 });
+  }
+}

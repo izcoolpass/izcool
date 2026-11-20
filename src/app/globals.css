@@ -1,0 +1,409 @@
+@import "tailwindcss";
+
+/* =====================================================================
+   izcool pass design tokens — source: docs/design-system/izcool-pass-design-system.html
+   (live :root block, manual v2.0 26/09/2026). Semantic tokens live in :root so dark mode and the
+   light islands swap values without `dark:` pairs in components. Tailwind reads them via @theme inline.
+   ===================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Layers (60-30-10): light-grey page, white cards */
+  --background: #f0f0f2;
+  --foreground: #1d1d1f;
+  --card: #ffffff;
+  --card-ring: rgb(215 215 217 / 0.7);
+  --subtle: #f5f5f7;
+  --subtle-fg: #5f5f61;
+  --muted: #eaeaec;
+  --muted-fg: #5f5f61; /* 5.59:1 on #F0F0F2 — neutral-600 fails AA on the grey page */
+  --border: #d7d7d9;
+  --border-strong: #c0c0c2;
+  --placeholder: #aaaaaa; /* never readable text */
+  --glass: rgb(255 255 255 / 0.85);
+  --inverse-bg: #1d1d1f;
+  --inverse-fg: #f5f5f7;
+  --btn-inverse: #1d1d1f;
+  --btn-inverse-fg: #ffffff;
+  --btn-inverse-hover: #494a4c;
+
+  /* Brand — #007AFF is a fill only (4.02:1 as text fails AA) */
+  --brand: #007aff;
+  --brand-fg: #ffffff;
+  --brand-hover: #0070eb;
+  --brand-pressed: #005ac0;
+  --brand-text: #005ac0;
+  --brand-soft: #f0f6ff;
+  --brand-soft-fg: #005ac0;
+  --focus: #007aff;
+
+  /* Status — always color + icon + text */
+  --approved: #007429;
+  --approved-bg: #e1ffe3;
+  --approved-fill: #34c759;
+  --denied: #b60005;
+  --denied-bg: #fff2f0;
+  --denied-fill: #ff3b30;
+  --warning: #8b4f00;
+  --warning-bg: #fff3e9;
+  --warning-dot: #ff9500;
+  --institution: #c8102e;
+  --school-accent: var(--institution);
+
+  /* Elevation */
+  --elevation-sm: 0 1px 3px 0 rgb(29 29 31 / 0.08);
+  --elevation-md: 0 4px 12px 0 rgb(29 29 31 / 0.1);
+  --elevation-lg: 0 12px 32px 0 rgb(29 29 31 / 0.14);
+  --backdrop: rgb(29 29 31 / 0.45);
+
+  /* Layers on the z axis — use as z-(--z-modal) */
+  --z-sticky: 30;
+  --z-popover: 50;
+  --z-scrim: 60;
+  --z-modal: 70;
+  --z-toast: 100;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #000000;
+    --foreground: #f5f5f7;
+    --card: #1d1d1f;
+    --card-ring: #38383a;
+    --subtle: #1d1d1f;
+    --subtle-fg: #aaaaaa;
+    --muted: #333335;
+    --muted-fg: #aaaaaa;
+    --border: #38383a;
+    --border-strong: #494a4c;
+    --placeholder: #8e8e90;
+    --glass: rgb(29 29 31 / 0.85);
+    --inverse-bg: #333335;
+    --inverse-fg: #f5f5f7;
+    --btn-inverse: #f5f5f7;
+    --btn-inverse-fg: #1d1d1f;
+    --btn-inverse-hover: #d7d7d9;
+    --brand-text: #6ca9ff;
+    --brand-soft: #00214f;
+    --brand-soft-fg: #bed9ff;
+    --focus: #6ca9ff;
+    --approved: #34c759;
+    --approved-bg: #002c0a;
+    --denied: #ff7969;
+    --denied-bg: #4a0001;
+    --warning: #ff9500;
+    --warning-bg: #371b00;
+    --school-accent: #6ca9ff;
+    --backdrop: rgb(0 0 0 / 0.6);
+    --elevation-sm: none;
+    --elevation-md: 0 4px 12px 0 rgb(0 0 0 / 0.5);
+    --elevation-lg: 0 12px 32px 0 rgb(0 0 0 / 0.6);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #000000;
+  --foreground: #f5f5f7;
+  --card: #1d1d1f;
+  --card-ring: #38383a;
+  --subtle: #1d1d1f;
+  --subtle-fg: #aaaaaa;
+  --muted: #333335;
+  --muted-fg: #aaaaaa;
+  --border: #38383a;
+  --border-strong: #494a4c;
+  --placeholder: #8e8e90;
+  --glass: rgb(29 29 31 / 0.85);
+  --inverse-bg: #333335;
+  --inverse-fg: #f5f5f7;
+  --btn-inverse: #f5f5f7;
+  --btn-inverse-fg: #1d1d1f;
+  --btn-inverse-hover: #d7d7d9;
+  --brand-text: #6ca9ff;
+  --brand-soft: #00214f;
+  --brand-soft-fg: #bed9ff;
+  --focus: #6ca9ff;
+  --approved: #34c759;
+  --approved-bg: #002c0a;
+  --denied: #ff7969;
+  --denied-bg: #4a0001;
+  --warning: #ff9500;
+  --warning-bg: #371b00;
+  --school-accent: #6ca9ff;
+  --backdrop: rgb(0 0 0 / 0.6);
+  --elevation-sm: none;
+  --elevation-md: 0 4px 12px 0 rgb(0 0 0 / 0.5);
+  --elevation-lg: 0 12px 32px 0 rgb(0 0 0 / 0.6);
+}
+
+/* The light island that never inverts: the student card is a document (D68). */
+.surface-light {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #1d1d1f;
+  --card: #ffffff;
+  --card-ring: transparent;
+  --subtle: #f5f5f7;
+  --subtle-fg: #5f5f61;
+  --muted: #eaeaec;
+  --muted-fg: #767678;
+  --border: #d7d7d9;
+  --border-strong: #c0c0c2;
+  --placeholder: #aaaaaa;
+  --brand-text: #0070eb;
+  --brand-soft: #f0f6ff;
+  --brand-soft-fg: #005ac0;
+  --focus: #007aff;
+  --approved: #007429;
+  --approved-bg: #e1ffe3;
+  --denied: #db1714;
+  --denied-bg: #fff2f0;
+  --warning: #8b4f00;
+  --warning-bg: #fff3e9;
+  --school-accent: var(--institution);
+  --elevation-sm: 0 1px 3px 0 rgb(29 29 31 / 0.08);
+  --elevation-md: 0 4px 12px 0 rgb(29 29 31 / 0.1);
+  color: var(--foreground);
+}
+
+@theme {
+  /* Fixed ramps (for white-label fills on fixed steps, and the counter's saturated screens) */
+  --color-neutral-50: #f5f5f7;
+  --color-neutral-75: #f0f0f2;
+  --color-neutral-100: #eaeaec;
+  --color-neutral-200: #d7d7d9;
+  --color-neutral-300: #c0c0c2;
+  --color-neutral-400: #aaaaaa;
+  --color-neutral-500: #8e8e90;
+  --color-neutral-600: #767678;
+  --color-neutral-700: #5f5f61;
+  --color-neutral-800: #494a4c;
+  --color-neutral-850: #38383a;
+  --color-neutral-900: #333335;
+  --color-neutral-950: #1d1d1f;
+  --color-blue-50: #f0f6ff;
+  --color-blue-100: #ddebff;
+  --color-blue-200: #bed9ff;
+  --color-blue-300: #98c3ff;
+  --color-blue-400: #6ca9ff;
+  --color-blue-500: #007aff;
+  --color-blue-600: #0070eb;
+  --color-blue-700: #005ac0;
+  --color-blue-800: #004597;
+  --color-blue-900: #003271;
+  --color-blue-950: #00214f;
+  --color-green-50: #e1ffe3;
+  --color-green-100: #b7ffbf;
+  --color-green-200: #7bf690;
+  --color-green-300: #5be075;
+  --color-green-400: #34c759;
+  --color-green-500: #0cab42;
+  --color-green-600: #008f35;
+  --color-green-700: #007429;
+  --color-green-800: #005a1e;
+  --color-green-900: #004214;
+  --color-green-950: #002c0a;
+  --color-red-50: #fff2f0;
+  --color-red-100: #ffe2de;
+  --color-red-200: #ffc7bf;
+  --color-red-300: #ffa598;
+  --color-red-400: #ff7969;
+  --color-red-500: #ff3b30;
+  --color-red-600: #db1714;
+  --color-red-700: #b60005;
+  --color-red-800: #8f0003;
+  --color-red-900: #6b0001;
+  --color-red-950: #4a0001;
+  --color-orange-50: #fff3e9;
+  --color-orange-100: #ffe4ce;
+  --color-orange-200: #ffcb9e;
+  --color-orange-300: #ffab5a;
+  --color-orange-400: #ff9500;
+  --color-orange-500: #cc7600;
+  --color-orange-600: #ab6200;
+  --color-orange-700: #8b4f00;
+  --color-orange-800: #6d3c00;
+  --color-orange-900: #502b00;
+  --color-orange-950: #371b00;
+
+  /* Type scale (DESIGN.md). Any new text-* name must also be registered in src/shared/ui/cn.ts. */
+  --text-headline-lg: 1.875rem;
+  --text-headline-lg--line-height: 2.25rem;
+  --text-headline-lg--letter-spacing: -0.03em;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 1.5rem;
+  --text-headline-md--line-height: 1.875rem;
+  --text-headline-md--letter-spacing: -0.02em;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 1.25rem;
+  --text-headline-sm--line-height: 1.625rem;
+  --text-headline-sm--letter-spacing: -0.015em;
+  --text-headline-sm--font-weight: 600;
+  --text-title-md: 1.0625rem;
+  --text-title-md--line-height: 1.375rem;
+  --text-title-md--letter-spacing: -0.01em;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.375rem;
+  --text-body-lg--letter-spacing: -0.005em;
+  --text-body-md: 0.875rem;
+  --text-body-md--line-height: 1.25rem;
+  --text-label-md: 0.875rem;
+  --text-label-md--line-height: 1.125rem;
+  --text-label-md--letter-spacing: -0.005em;
+  --text-label-md--font-weight: 600;
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
+  --text-label-sm--letter-spacing: 0.01em;
+  --text-label-sm--font-weight: 500;
+  --text-code-lg: 1.375rem;
+  --text-code-lg--line-height: 1.75rem;
+  --text-code-lg--letter-spacing: 0.06em;
+  --text-code-lg--font-weight: 700;
+  --text-stat: 1.75rem;
+  --text-stat--line-height: 2rem;
+  --text-stat--font-weight: 700;
+  --text-highlight: 2.5rem;
+  --text-highlight--line-height: 2.75rem;
+  --text-highlight--font-weight: 800;
+
+  /* Shape: control 8 · card 12 · sheet (card/modal/student card) 16 */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-sheet: 16px;
+
+  --shadow-credential: 0 4px 12px 0 rgb(29 29 31 / 0.06);
+
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  --container-content: 64rem; /* panels: 1024px */
+  --container-app: 28rem; /* student app column: 448px */
+  --container-credential: 26.25rem; /* student card: 420px */
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+/* Semantic colors resolve at use time so dark mode and .surface-light swap them. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-ring: var(--card-ring);
+  --color-subtle: var(--subtle);
+  --color-subtle-foreground: var(--subtle-fg);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-fg);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-placeholder: var(--placeholder);
+  --color-glass: var(--glass);
+  --color-inverse: var(--inverse-bg);
+  --color-inverse-foreground: var(--inverse-fg);
+  --color-btn-inverse: var(--btn-inverse);
+  --color-btn-inverse-foreground: var(--btn-inverse-fg);
+  --color-btn-inverse-hover: var(--btn-inverse-hover);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-fg);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-pressed: var(--brand-pressed);
+  --color-brand-text: var(--brand-text);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-foreground: var(--brand-soft-fg);
+  --color-focus: var(--focus);
+  --color-approved: var(--approved);
+  --color-approved-bg: var(--approved-bg);
+  --color-approved-fill: var(--approved-fill);
+  --color-denied: var(--denied);
+  --color-denied-bg: var(--denied-bg);
+  --color-denied-fill: var(--denied-fill);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-dot: var(--warning-dot);
+  --color-institution: var(--institution);
+  --color-school-accent: var(--school-accent);
+  --color-backdrop: var(--backdrop);
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  a {
+    color: var(--brand-text);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  ::placeholder {
+    color: var(--placeholder);
+  }
+  /* A page holding a `.print-sheet` (activation code slips) prints only that sheet, without the shell. */
+  @media print {
+    body:has(.print-sheet) * {
+      visibility: hidden;
+    }
+    body:has(.print-sheet) .print-sheet,
+    body:has(.print-sheet) .print-sheet * {
+      visibility: visible;
+    }
+    .print-sheet {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+/* Diagonal hairlines over the sign-in hero gradient (manual § Login "login-hero::before"). */
+@utility hero-stripes {
+  background: repeating-linear-gradient(115deg, color-mix(in srgb, white 15%, transparent) 0 1px, transparent 1px 24px);
+}

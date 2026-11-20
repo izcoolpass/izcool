@@ -1,0 +1,341 @@
+# Operação do izcool pass
+
+Guia para quem **não** é programador: o que fica onde, como proteger os dados, como lançar e voltar uma
+versão e o que fazer quando algo dá errado. Cada passo diz onde clicar e o que conferir. Para colocar o
+sistema no ar pela primeira vez, siga o [PILOTO.md](PILOTO.md).
+
+> **Assistente de IA lendo isto:** as regras de produção estão em [AGENTS.md](../AGENTS.md). Nada aqui
+> autoriza tocar produção sem a frase-chave, e os passos marcados **(você)** nunca são seus.
+
+## 1. Onde fica cada coisa
+
+| O quê | Onde fica |
+| --- | --- |
+| Código do sistema | GitHub, conta `izcoolpass`: `izcoolpass/izcool-teste` (testes, branch `main`) e `izcoolpass/izcool` (produção, branch `main`). A pasta de trabalho é `C:\dev\izcool-system`, fora do OneDrive |
+| Senhas, chaves e arquivos `.env*` | Bitwarden (gerenciador de senhas) e a pasta `C:\Users\Caio Pereira\izcool-secrets\`, **fora** do OneDrive |
+| Marca, protótipo e peças de design | OneDrive, pasta `design` (só design, sem código nem segredo) |
+| Cópias de segurança (backups) | Cloudflare R2, bucket `izcool-backups`, sempre criptografadas |
+| Documentação | Neste repositório, pasta `docs/` |
+
+Regra simples: **segredo nunca vai para o OneDrive, para o e-mail nem para o GitHub**. Design pode ir
+para o OneDrive.
+
+### Inventário de contas
+
+| Conta | O que guarda |
+| --- | --- |
+| GitHub `izcoolpass` | O código dos dois ambientes (repositórios `izcool-teste` e `izcool`), o CI, os backups agendados e os segredos dos backups (só no repositório `izcool`) |
+| Vercel `izcoolpass` (plano Hobby) | Os projetos `izcool-teste` e `izcool` publicados e as variáveis de ambiente de cada um |
+| Supabase `izcoolpass` | Os projetos `izcool-live` (produção, São Paulo) e `izcool-demo`: banco, logins e fotos |
+| Supabase, conta antiga | O projeto `izcool-teste` (testes), sem mudança |
+| Cloudflare | O DNS do domínio, o encaminhamento de `contato@izcool.com.br` para o Gmail e o bucket R2 dos backups |
+| Resend | O envio de e-mail (convite, ativação, esqueci a senha). Uma chave por ambiente |
+| Sentry | Os avisos de erro do sistema |
+| UptimeRobot | O aviso por e-mail quando o site sai do ar |
+| PostHog | A medição de uso do sistema |
+| registro.br | O domínio `izcool.com.br` (o sistema fica em `app.izcool.com.br`) |
+
+Nenhuma senha vai para esta tabela. Elas ficam só no Bitwarden. Ative a **verificação em
+duas etapas** em todas as contas acima.
+
+## 2. Backup
+
+O Supabase gratuito **não** permite baixar backup. Por isso o GitHub roda, todo dia, um backup do banco de
+produção e, aos domingos, das fotos e logos. O arquivo é **criptografado no GitHub** e enviado para o
+Cloudflare R2. Só quem tem a chave privada (você) consegue abrir.
+
+O fluxo está em `.github/workflows/backup.yml`. Ele só roda no repositório de produção (`izcool`); no de
+testes é ignorado.
+
+### Configurar uma vez (você)
+
+1. **Criar o bucket.** No painel da Cloudflare: **R2 Object Storage → Create bucket**, nome
+   `izcool-backups`. Abra o bucket → **Settings → Object lifecycle rules → Add rule**: prefixo vazio,
+   ação **Delete objects**, **35 dias**. Assim os backups antigos somem sozinhos.
+2. **Criar a chave de acesso do R2.** **R2 Object Storage → Manage API Tokens → Create API Token**.
+   Permissão **Object Read & Write**, limitada ao bucket `izcool-backups`. Anote o **Access Key ID**, o
+   **Secret Access Key** e o **Account ID** (aparece na página do R2). O Secret só é mostrado uma vez.
+3. **Gerar o par de chaves de criptografia**, no seu computador (instale o `age` de
+   [github.com/FiloSottile/age](https://github.com/FiloSottile/age/releases)):
+
+   ```bash
+   age-keygen -o chave.txt
+   ```
+
+   O comando mostra uma linha `Public key: age1...`. Essa é a chave **pública** (pode ir para o GitHub).
+   O conteúdo de `chave.txt` é a chave **privada**: guarde no gerenciador de senhas **e** numa cópia
+   física offline (impressa ou num pen drive guardado em lugar seguro). Depois apague o `chave.txt` do
+   computador. **Sem a chave privada os backups não abrem, e ninguém consegue recuperá-la.**
+4. **Endereço do banco para o backup.** No Supabase, projeto `izcool-live`: botão **Connect → Session
+   pooler**, copie a URI (porta `5432`, no endereço do pooler) e troque `[YOUR-PASSWORD]` pela senha do
+   banco. Use o *session pooler*, e não a conexão direta, porque o GitHub não tem IPv6.
+5. **Chaves do Storage.** No Supabase: **Storage → Settings → S3 Connection**. Copie o **Endpoint** e a
+   **Region** e crie um par em **New access key**.
+6. **Cadastrar os segredos.** No GitHub, repositório `izcool`: **Settings → Secrets and variables →
+   Actions → New repository secret**. Um por vez, com estes nomes exatos:
+
+   | Segredo | O que é |
+   | --- | --- |
+   | `BACKUP_DATABASE_URL` | URI do *session pooler* do banco de produção (passo 4) |
+   | `BACKUP_AGE_RECIPIENT` | A chave **pública** do `age`, que começa com `age1` |
+   | `R2_ACCOUNT_ID` | Account ID da Cloudflare |
+   | `R2_ACCESS_KEY_ID` | Access Key ID do token do R2 |
+   | `R2_SECRET_ACCESS_KEY` | Secret Access Key do token do R2 |
+   | `R2_BUCKET` | `izcool-backups` |
+   | `SUPABASE_S3_ENDPOINT` | Endpoint do Storage (passo 5) |
+   | `SUPABASE_S3_REGION` | Region do Storage (passo 5) |
+   | `SUPABASE_S3_ACCESS_KEY_ID` | Access key do Storage |
+   | `SUPABASE_S3_SECRET_ACCESS_KEY` | Secret da access key do Storage |
+
+7. **Rodar uma vez na mão.** **Actions → Backup → Run workflow**, marcando **Também copiar os arquivos
+   do Storage**. Espere ficar verde e confira no R2 os arquivos em `db/AAAA/MM/` e `storage/AAAA/MM/`.
+   Se ficar vermelho, abra a execução, veja qual etapa falhou e mande a mensagem de erro (sem os
+   segredos) ao assistente.
+
+**O que precisa saber:** `BACKUP_DATABASE_URL` é uma credencial com **acesso total** ao banco de
+produção. Ela fica só nos segredos do repositório privado `izcool`, e nunca no de testes, no OneDrive
+ou numa conversa. Cadastrá-la é uma ação em produção: se for um assistente de IA, ele só pode fazer
+com a frase-chave do [AGENTS.md](../AGENTS.md); você pode cadastrar direto pelo painel do GitHub. Se
+a senha do banco for trocada no Supabase, atualize esse segredo no mesmo dia.
+
+Se um backup falhar, o GitHub abre sozinho uma issue chamada "Backup falhou em AAAA-MM-DD" e manda
+e-mail. Trate no mesmo dia: sem backup novo, uma perda de dados não tem volta.
+
+## 3. Restaurar um backup
+
+**Todo mês, sem exceção**, faça este teste. Um backup que nunca foi aberto não é backup. Faça sempre
+num Supabase **local**, nunca em cima da produção.
+
+Você precisa de Docker Desktop, Supabase CLI, `age`, `psql` e do arquivo da chave privada
+(`chave.txt`, tirado do gerenciador de senhas e apagado no fim).
+
+1. No Cloudflare R2, abra `izcool-backups`, entre em `db/AAAA/MM/`, escolha o arquivo mais recente e
+   clique em **Download**. Salve numa pasta de teste **fora** do OneDrive, por exemplo
+   `C:\dev\restore-teste`.
+2. Descriptografe e abra o pacote:
+
+   ```bash
+   age -d -i chave.txt -o backup.tar.gz izcool-db-AAAAMMDD-HHMM.tar.gz.age
+   tar -xzf backup.tar.gz
+   ```
+
+   Surge uma pasta `izcool-db-AAAAMMDD-HHMM` com `roles.sql`, `schema.sql`, `data.sql` e
+   `data-auth.sql` (os logins).
+3. Suba um Supabase local vazio, numa pasta de projeto Supabase qualquer (por exemplo uma criada com
+   `supabase init`): `supabase start`. O comando `supabase status` mostra a `DB URL`.
+4. Aplique os arquivos **nesta ordem** (roles, schema, dados), seguindo o guia de restauração da
+   Supabase (supabase.com/docs/guides/platform/migrating-within-supabase/dashboard-restore):
+
+   ```bash
+   psql "<DB URL>" -f roles.sql
+   psql "<DB URL>" -f schema.sql
+   psql "<DB URL>" -f data.sql
+   psql "<DB URL>" -f data-auth.sql
+   ```
+
+   Erros de "already exists" para objetos que o Supabase local já cria são esperados. Erro de dado
+   (violação de chave) não é: anote a mensagem.
+5. Conte as linhas de algumas tabelas e compare com a produção (`/admin` mostra os totais):
+
+   ```bash
+   psql "<DB URL>" -c "select count(*) from app.accounts;"
+   psql "<DB URL>" -c "select count(*) from app.members;"
+   psql "<DB URL>" -c "select count(*) from app.redemptions;"
+   ```
+
+   Os números precisam ser próximos dos de ontem (o backup é diário).
+6. Desligue o ambiente local (`supabase stop`), **apague** `backup.tar.gz`, a pasta extraída e o
+   `chave.txt`, e escreva a data e o resultado no **Registro dos testes de restauração**, no fim
+   deste arquivo.
+
+**Nunca restaure em cima da produção sem um plano escrito**: quem decide, o que será perdido entre o
+backup e hoje, quem avisa a escola e como voltar atrás. Restaurar apaga tudo o que aconteceu depois do
+backup.
+
+Para as fotos, o procedimento é o mesmo com o arquivo de `storage/AAAA/MM/`: depois de aberto há uma
+pasta por bucket (`member-photos`, `school-logos`, `partner-logos`).
+
+## 4. Lançar uma versão
+
+1. **Conferir no site de testes.** O assistente envia para o `main` e a Vercel publica o site de testes.
+   Abra o endereço de testes e confira o que mudou, no celular e no computador. Veja também se o CI
+   do GitHub está verde.
+2. **Frase-chave.** Para promover para produção você escreve na conversa, literalmente:
+
+   ```text
+   AUTORIZO ENVIAR PARA IZCOOL PRODUCAO
+   ```
+
+3. **Migration nova?** O assistente avisa antes. Se houver, você roda o [PILOTO.md](PILOTO.md) §7 primeiro
+   (o script aplica só o que falta) e só depois o código vai.
+4. **Promoção.** O assistente envia o código testado ao repositório `izcool`, branch `main`. A Vercel
+   publica em 1 a 2 minutos.
+5. **Etiqueta (tag).** Depois que o site de produção estiver bem, marque a versão com o nome
+   `vAAAA.MM.DD-N` (ano, mês, dia e o número da versão do dia: `v2026.11.20-1`, `v2026.11.20-2`).
+   No GitHub, repositório `izcool`: **Releases → Draft a new release → Choose a tag**, digite a tag e
+   escolha **Create new tag**, clique em **Generate release notes** (lista os PRs incluídos) e em
+   **Publish release**. A tag fica sendo o ponto de referência para voltar no tempo.
+6. **Verificação automática.** Quando a Vercel termina a publicação, o fluxo `Post-deploy check`
+   abre `/login` e `/` e testa uma página que não existe (sem login, ela deve mandar para `/login`:
+   é a trava que fecha tudo o que o sistema não conhece). Ele roda sozinho nos dois
+   ambientes; veja em **Actions → Post-deploy check**. Configure uma vez, em cada repositório:
+   **Settings → Secrets and variables → Actions → aba Variables → New repository variable**, nome
+   `SMOKE_BASE_URL`, valor `https://app.izcool.com.br` no `izcool` e o endereço `*.vercel.app` do projeto
+   `izcool-teste` (https://izcool-teste.vercel.app, confirme na Vercel) no `izcool-teste`. Sem ela, o teste usa o endereço provisório da publicação, que a Vercel protege com
+   login, e acusa erro à toa.
+7. **Se o fluxo abrir uma issue** "Publicação com problema: <código>": abra o site de produção você
+   mesmo. Se está quebrado, faça o rollback da seção 5 **antes** de investigar. Se está normal (às vezes
+   a Vercel ainda estava terminando), feche a issue dizendo isso.
+
+## 5. Voltar uma versão (rollback)
+
+1. Na Vercel, abra o projeto de produção → **Deployments**.
+2. Ache a publicação anterior que funcionava (a última com **Production** antes da problemática).
+3. Clique em **"..." → Instant Rollback → Confirm**. O site volta em segundos, sem reconstruir.
+4. Abra `/login` e confira. Avise o assistente do que aconteceu.
+
+**O banco nunca volta atrás.** Migration aplicada fica aplicada: reverter apagaria dados reais. Por isso
+toda migration segue o padrão **expandir e contrair**, para a versão antiga do código continuar
+funcionando com o banco novo:
+
+1. **Expandir:** a migration só **acrescenta** (coluna ou tabela nova), sem tirar nada.
+2. **Publicar** o código que usa o novo e o antigo ao mesmo tempo.
+3. **Contrair:** só numa versão **posterior**, quando ninguém mais precisa do antigo, uma migration
+   remove o que sobrou.
+
+Exemplo: trocar a coluna `phone` por `whatsapp`. Versão 1: cria `whatsapp` e o código grava nas duas.
+Versão 2: o código lê só `whatsapp`. Versão 3: a migration remove `phone`. Se a versão 2 der problema, o
+rollback volta para a 1, que ainda encontra as duas colunas.
+
+## 6. Incidente
+
+Algo está fora do ar, errado ou vazando. Mantenha a calma e siga a ordem:
+
+1. **Parar o dano: modo de manutenção.** Na Vercel, **Settings → Environment Variables** (Production):
+   `MAINTENANCE_MODE` = `on` e faça **Redeploy**. Detalhes em [SEGURANCA.md](SEGURANCA.md) §5. O balcão
+   das lojas também para; use só se o dano de continuar for maior.
+2. **Olhar:** no Sentry, os erros mais recentes; na Vercel, **Logs** do projeto de produção. Anote o
+   horário em que começou.
+3. **Voltar:** se começou depois de uma publicação, faça o rollback (seção 5).
+4. **Avisar a escola:** diga, em linguagem simples, o que está acontecendo, o que ela deve fazer
+   enquanto isso (por exemplo, atender o aluno sem a carteirinha digital) e quando você dá a próxima
+   notícia. Se houver suspeita de vazamento de dado pessoal, anote e procure orientação jurídica na
+   hora: a LGPD tem prazos.
+5. **Post-mortem**, em até 3 dias, sem culpados (o objetivo é o sistema melhorar, não achar quem errou).
+   Copie este modelo para um arquivo novo em `docs/incidentes/AAAA-MM-DD.md`:
+
+   ```text
+   # Incidente AAAA-MM-DD: título curto
+
+   ## O que aconteceu
+   ## Impacto (quem foi afetado e por quanto tempo)
+   ## Linha do tempo (horário e o que foi feito)
+   ## Causa
+   ## O que muda (ações, com responsável e prazo)
+   ```
+
+## 7. Migrations de produção
+
+Continuam um passo **manual e interativo seu**, no terminal, como em [PILOTO.md](PILOTO.md) §7: o
+script exige a frase-chave digitada por uma pessoa. Não automatizamos isso no GitHub porque
+repositórios privados gratuitos não conseguem exigir a aprovação de uma pessoa antes de um fluxo
+rodar, e então qualquer agente com acesso ao GitHub poderia disparar a alteração do banco de produção.
+
+## 8. Rotina
+
+**Toda semana (10 minutos):**
+
+- Leia os e-mails do UptimeRobot e do Sentry. Um aviso repetido merece atenção, mesmo que o site tenha
+  voltado.
+- Abra os PRs do Dependabot e peça ao assistente para revisar e testar (atualizações de segurança
+  primeiro).
+- No Supabase, **Reports** (ou **Usage**): confira o uso contra os limites do plano gratuito, **500 MB**
+  de banco e **1 GB** de Storage.
+- Confira em **Actions → Backup** que os backups da semana ficaram verdes.
+
+**Todo mês:**
+
+- O teste de restauração da seção 3, com registro no fim deste arquivo.
+- No Supabase, **Advisors**: veja **Security** e **Performance** e resolva ou anote cada aviso.
+- Revise quem tem acesso: membros do GitHub, Vercel e Supabase, chaves de API antigas, super admins do
+  sistema. Remova quem não precisa mais.
+- Confirme que a verificação em duas etapas continua ligada em todas as contas.
+
+**Quando pagar um plano melhor:**
+
+- **Vercel Pro:** antes de cobrar de qualquer escola (veja a nota de uso comercial no
+  [PILOTO.md](PILOTO.md) §6).
+- **Supabase Pro:** na segunda escola, ou quando qualquer limite passar de 60%. O Pro também traz backup
+  automático do próprio Supabase, que soma ao nosso.
+- **Resend:** se precisar de mais de 100 e-mails por dia.
+
+## 9. Trabalhar em outro computador
+
+1. Instale: **Node 24**, **Git**, **GitHub CLI**, **Supabase CLI** e o **Claude Code**.
+2. Entre no GitHub com a conta `izcoolpass`: `gh auth login`, depois `gh auth setup-git`.
+3. Baixe o código **fora do OneDrive**:
+
+   ```bash
+   git clone https://github.com/izcoolpass/izcool-teste.git C:\dev\izcool-system
+   ```
+
+4. Dentro da pasta, configure a identidade **só neste projeto** (sem `--global`):
+
+   ```bash
+   git config user.name izcoolpass
+   git config user.email izcoolpass@gmail.com
+   ```
+
+5. Instale as dependências: `npm ci`.
+6. Crie o `.env.local` copiando do gerenciador de senhas (nunca por e-mail ou chat).
+7. Rode `npm run verify`. Se passar, o computador está pronto.
+8. Para marca e protótipo, abra os arquivos direto da pasta `design` do OneDrive.
+9. Para publicar em produção, adicione o remote `producao` (`git remote add producao https://github.com/izcoolpass/izcool.git`). O push (`git push producao main`) é sempre digitado por você.
+
+**Por que o código fica fora do OneDrive:** o OneDrive sincroniza arquivo por arquivo e pode corromper a
+pasta `.git` (o histórico do projeto) ou apagar e recriar `node_modules` no meio de uma operação, além
+de copiar para a nuvem qualquer arquivo com segredo que esteja na pasta. O GitHub já é a cópia do
+código, com histórico. Os arquivos de design, ao contrário, são grandes, mudam pouco e não têm segredo:
+o OneDrive os protege bem.
+
+## 10. Chaves de criptografia
+
+Ficam nas variáveis de ambiente (Vercel e `.env.producao`), **nunca no banco nem no repositório**. A
+lista está no `.env.example`.
+
+| Chave | Para que serve |
+| --- | --- |
+| `PII_KEYS` | Cifra o dado pessoal gravado no banco (CPF), com AES-256-GCM. É um conjunto de chaves, cada uma com um nome (`kid`) |
+| `PII_ACTIVE_KID` | Qual chave de `PII_KEYS` cifra o que for gravado de agora em diante |
+| `PII_HMAC_KEY` | Gera as "impressões digitais" do CPF, do código de ativação e do PIN. É o que permite achar um aluno pelo CPF no balcão sem guardar o CPF aberto |
+| `COOKIE_KEYS` | Assina os cookies e links temporários (sessão de perfil, turno do balcão, link da foto). É um conjunto com nomes, como o `PII_KEYS` |
+| `COOKIE_ACTIVE_KID` | Qual chave de `COOKIE_KEYS` assina o que for emitido agora |
+
+**Perder o `PII_KEYS` é irrecuperável.** Cada CPF gravado diz, no próprio texto cifrado, com qual chave
+foi cifrado. Sem aquela chave ninguém consegue ler: nem você, nem o suporte do Supabase, nem o backup,
+porque o backup guarda o dado cifrado. O mesmo vale para o `PII_HMAC_KEY`: sem ele nenhum CPF pode mais
+ser procurado. Guarde as duas em dois lugares seguros e independentes (gerenciador de senhas e cópia
+física offline).
+
+**Girar a chave (rotação), por exemplo se houver suspeita de vazamento:**
+
+1. Gere uma chave nova com `node scripts/gen-keys.mjs`.
+2. Em `PII_KEYS` (ou `COOKIE_KEYS`), **acrescente** a nova com um nome novo (por exemplo `k2`) e **mantenha
+   todas as antigas**. O formato é `{"k1":"...","k2":"..."}`.
+3. Troque `PII_ACTIVE_KID` (ou `COOKIE_ACTIVE_KID`) para `k2` e faça um novo deploy.
+4. O que já estava gravado continua legível, porque o sistema usa a chave que o próprio dado indica. Só
+   o dado novo usa a `k2`. **Não apague a chave antiga**: não há hoje uma rotina que recifre tudo, então
+   remover a `k1` apagaria o acesso aos CPFs antigos. No caso do `COOKIE_KEYS`, a chave antiga pode sair
+   depois de alguns dias, quando todos os cookies antigos já tiverem expirado (isso só desconecta
+   as pessoas).
+5. Guarde o novo conjunto no gerenciador de senhas antes de fechar a janela.
+
+**Nunca gire o `PII_HMAC_KEY` por conta própria.** Ele muda todas as impressões digitais: os CPFs
+deixam de ser encontrados e os códigos e PINs deixam de valer. Só se faz com um plano escrito que
+recalcule todos os registros.
+
+## Registro dos testes de restauração
+
+| Data | Backup usado | Quem fez | Resultado |
+| --- | --- | --- | --- |
+| | | | |

@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { requireActor } from "@/modules/identity";
+import { catalog, CatalogList, memberCard } from "@/modules/offers";
+import { partnerCategories } from "@/modules/partners";
+import { PageHeader } from "@/shared/ui/navigation";
+
+export const metadata: Metadata = { title: "Benefícios" };
+
+const query = z.object({
+  q: z.string().trim().max(60).catch(""),
+  categoria: z.string().regex(/^[a-z0-9_]{2,40}$/).catch(""),
+});
+
+/** US7.2 — the benefits of the stores partnered with the school of the active card. */
+export default async function BenefitsPage({ searchParams }: PageProps<"/carteirinha/beneficios">) {
+  const actor = await requireActor("membro");
+  const card = memberCard(actor);
+  if (!card) notFound();
+  const params = query.parse(Object.fromEntries(Object.entries(await searchParams).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])));
+  const viewer = { accountId: actor.accountId };
+  const [offers, categories] = await Promise.all([catalog(viewer, card, { q: params.q, category: params.categoria }), partnerCategories(viewer)]);
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Benefícios" description="Descontos das lojas parceiras da sua escola. Mostre a carteirinha no balcão para usar." />
+      <CatalogList offers={offers} filters={{ q: params.q, category: params.categoria }} categories={categories} />
+    </div>
+  );
+}

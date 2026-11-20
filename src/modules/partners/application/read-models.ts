@@ -1,0 +1,70 @@
+import type { OpeningHours } from "../domain/location";
+import type { PartnershipStatusName } from "./ports";
+
+export type StoreStatusName = "pending" | "active" | "paused" | "blocked";
+
+export interface PartnerProfileView {
+  id: string;
+  tradeName: string;
+  legalName: string | null;
+  cnpj: string | null;
+  categoryId: string;
+  description: string | null;
+  phone: string | null;
+  whatsapp: string | null;
+  instagram: string | null;
+  website: string | null;
+  /** Reais as "45.90", or null. */
+  avgTicket: string | null;
+  logoUrl: string | null;
+  status: StoreStatusName;
+}
+
+export interface CategoryOption {
+  id: string;
+  name: string;
+}
+
+export interface LocationView {
+  id: string;
+  label: string;
+  address: string;
+  streetNumber: string | null;
+  complement: string | null;
+  neighborhood: string | null;
+  city: string;
+  state: string;
+  postalCode: string | null;
+  openingHours: OpeningHours;
+  isPrimary: boolean;
+}
+
+export interface StaffView {
+  id: string;
+  displayName: string;
+  locationId: string | null;
+  locationLabel: string | null;
+  status: "active" | "suspended";
+  lastUsedAt: string | null;
+}
+
+/** A parceria seen by the store. */
+export interface StorePartnershipView {
+  id: string;
+  schoolName: string;
+  status: PartnershipStatusName;
+  startedAt: string | null;
+}
+
+/** A parceria seen by the school. */
+export interface SchoolPartnershipView {
+  id: string;
+  partnerId: string;
+  tradeName: string;
+  category: string;
+  logoUrl: string | null;
+  status: PartnershipStatusName;
+  storeStatus: StoreStatusName;
+  startedAt: string | null;
+  activeBenefits: number;
+}

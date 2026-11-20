@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { requireActor } from "@/modules/identity";
+import { catalogDetail, CatalogDetailView, memberCard } from "@/modules/offers";
+import { BackLink, PageHeader } from "@/shared/ui/navigation";
+
+export const metadata: Metadata = { title: "Benefício" };
+
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** US7.2 — one benefit: its rules in words, the store, where it is and how to reach it. */
+export default async function BenefitPage({ params }: PageProps<"/carteirinha/beneficios/[id]">) {
+  const actor = await requireActor("membro");
+  const card = memberCard(actor);
+  const { id } = await params;
+  if (!card || !ID.test(id)) notFound();
+  const offer = await catalogDetail({ accountId: actor.accountId }, card, id);
+  if (!offer) notFound();
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title={offer.partner.tradeName} description="Benefício para a sua carteirinha." back={<BackLink href="/carteirinha/beneficios">Benefícios</BackLink>} />
+      <CatalogDetailView offer={offer} />
+    </div>
+  );
+}

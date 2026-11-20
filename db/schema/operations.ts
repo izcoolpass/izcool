@@ -1,0 +1,170 @@
+import { bigint, boolean, date, inet, integer, jsonb, numeric, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  app, billingCycle, createdAt, denyReason, memberKind, notificationKind, outboxStatus, paymentStatus, redemptionMethod,
+  redemptionStatus, securitySeverity, subscriptionKind, subscriptionStatus, updatedAt, valueMode,
+} from "./common";
+
+/** Partitioned by month; the physical PK is (id, created_at). */
+export const redemptions = app.table("redemptions", {
+  id: uuid().notNull().defaultRandom(),
+  createdAt: createdAt(),
+  schoolId: uuid().notNull(),
+  partnerId: uuid().notNull(),
+  locationId: uuid(),
+  benefitId: uuid(),
+  memberId: uuid(),
+  memberKind: memberKind(),
+  memberCode: text(),
+  staffId: uuid().notNull(),
+  method: redemptionMethod().notNull(),
+  status: redemptionStatus().notNull(),
+  denyReason: denyReason(),
+  purchaseAmount: numeric({ precision: 10, scale: 2 }),
+  discountAmount: numeric({ precision: 10, scale: 2 }).notNull().default("0"),
+  savedAmount: numeric({ precision: 10, scale: 2 }).notNull().default("0"),
+  valueMode: valueMode(),
+  photoConfirmed: boolean().notNull().default(false),
+  courtesy: boolean().notNull().default(false),
+  courtesyReason: denyReason(),
+  cancelledBy: uuid(),
+  cancelledAt: timestamp({ withTimezone: true }),
+  cancelReason: text(),
+  offlineValidated: boolean().notNull().default(false),
+  syncedAt: timestamp({ withTimezone: true }),
+});
+
+export const courtesyGrants = app.table("courtesy_grants", {
+  memberId: uuid().primaryKey(),
+  redemptionId: uuid().notNull(),
+  redemptionCreatedAt: timestamp({ withTimezone: true }).notNull(),
+  grantedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+export const redemptionAttempts = app.table("redemption_attempts", {
+  id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  createdAt: createdAt(),
+  partnerId: uuid().notNull(),
+  staffId: uuid().notNull(),
+  inputDigest: text().notNull(),
+  method: redemptionMethod().notNull(),
+  found: boolean().notNull(),
+  ip: inet(),
+});
+
+export const notifications = app.table("notifications", {
+  id: uuid().primaryKey().defaultRandom(),
+  accountId: uuid().notNull(),
+  schoolId: uuid(),
+  kind: notificationKind().notNull(),
+  title: text().notNull(),
+  body: text().notNull(),
+  deepLink: text(),
+  isPush: boolean().notNull().default(false),
+  sentAt: timestamp({ withTimezone: true }),
+  readAt: timestamp({ withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+export type OutboxTopic = "auth.invite" | "auth.recovery" | "auth.verify_email" | "email.notice";
+
+export const outbox = app.table("outbox", {
+  id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  topic: text().$type<OutboxTopic>().notNull(),
+  payload: jsonb().$type<Record<string, unknown>>().notNull(),
+  dedupeKey: text(),
+  status: outboxStatus().notNull().default("pending"),
+  attempts: smallint().notNull().default(0),
+  nextAttemptAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  lastError: text(),
+  createdAt: createdAt(),
+  processedAt: timestamp({ withTimezone: true }),
+});
+
+/** Partitioned by month; written only through app.write_audit(). */
+export const auditLogs = app.table("audit_logs", {
+  id: uuid().notNull().defaultRandom(),
+  createdAt: timestamp({ withTimezone: true }).notNull(),
+  seq: bigint({ mode: "number" }).notNull(),
+  actorAccountId: uuid(),
+  schoolId: uuid(),
+  partnerId: uuid(),
+  action: text().notNull(),
+  entity: text().notNull(),
+  entityId: uuid(),
+  before: jsonb(),
+  after: jsonb(),
+  justification: text(),
+  ip: inet(),
+  prevHash: text().notNull(),
+  rowHash: text().notNull(),
+});
+
+export const securityEvents = app.table("security_events", {
+  id: uuid().primaryKey().defaultRandom(),
+  kind: text().notNull(),
+  severity: securitySeverity().notNull().default("info"),
+  statusCode: smallint(),
+  fingerprint: text().notNull(),
+  actorAccountId: uuid(),
+  schoolId: uuid(),
+  partnerId: uuid(),
+  ip: inet(),
+  userAgent: text(),
+  method: text(),
+  path: text(),
+  message: text(),
+  digest: text(),
+  metadata: jsonb().$type<Record<string, unknown>>().notNull(),
+  occurrences: integer().notNull().default(1),
+  firstSeenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  lastSeenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  resolvedAt: timestamp({ withTimezone: true }),
+  resolvedBy: uuid(),
+});
+
+export const rateLimitHits = app.table("rate_limit_hits", {
+  bucket: text().notNull(),
+  keyDigest: text().notNull(),
+  windowStart: timestamp({ withTimezone: true }).notNull(),
+  hits: integer().notNull().default(1),
+});
+
+export const subscriptions = app.table("subscriptions", {
+  id: uuid().primaryKey().defaultRandom(),
+  kind: subscriptionKind().notNull(),
+  schoolId: uuid().notNull(),
+  holderMemberId: uuid(),
+  payerAccountId: uuid(),
+  gateway: text().notNull().default("asaas"),
+  gatewayCustomerId: text(),
+  gatewaySubscriptionId: text(),
+  amount: numeric({ precision: 10, scale: 2 }).notNull(),
+  cycle: billingCycle().notNull(),
+  status: subscriptionStatus().notNull().default("trialing"),
+  trialEndsAt: timestamp({ withTimezone: true }),
+  currentPeriodEnd: timestamp({ withTimezone: true }),
+  cancelledAt: timestamp({ withTimezone: true }),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const payments = app.table("payments", {
+  id: uuid().primaryKey().defaultRandom(),
+  subscriptionId: uuid().notNull(),
+  gatewayPaymentId: text().notNull(),
+  amount: numeric({ precision: 10, scale: 2 }).notNull(),
+  status: paymentStatus().notNull(),
+  dueDate: date().notNull(),
+  paidAt: timestamp({ withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+export const webhookEvents = app.table("webhook_events", {
+  id: uuid().primaryKey().defaultRandom(),
+  provider: text().notNull(),
+  eventId: text().notNull(),
+  payloadDigest: text().notNull(),
+  status: text().notNull().default("received"),
+  receivedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  processedAt: timestamp({ withTimezone: true }),
+});

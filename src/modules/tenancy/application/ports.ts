@@ -1,0 +1,39 @@
+import type { CreateSchoolInput, SchoolStatus } from "../domain/school";
+
+export interface TenancyActor {
+  accountId: string;
+  requestIp: string | null;
+  isSuperAdmin: boolean;
+}
+
+export type CoordinatorAccount = { id: string; status: "invited" | "active" | "suspended" } | null;
+
+export interface TenancyStore {
+  /** Field-level problems before any write: taken slug/prefix, unknown plan/network. */
+  findConflicts(input: Pick<CreateSchoolInput, "slug" | "memberCodePrefix" | "planId" | "networkId">): Promise<Record<string, string[]>>;
+  accountByEmail(email: string): Promise<CoordinatorAccount>;
+  /**
+   * ONE transaction: school (+ settings, member_limit copied from the plan), coordinator account
+   * when new, school_admin assignment, `school.create` audit and the invite in the outbox.
+   */
+  createSchool(input: CreateSchoolInput, coordinator: { accountId: string; isNew: boolean; needsInvite: boolean }, actor: TenancyActor): Promise<{ schoolId: string } | { conflicts: Record<string, string[]> }>;
+  setSchoolStatus(schoolId: string, status: SchoolStatus, reason: string, actor: TenancyActor): Promise<"ok" | "not_found" | "invalid_transition">;
+  /** Queues a new invite for a still-invited coordinator of this school. */
+  requeueInvite(schoolId: string, accountId: string, actor: TenancyActor): Promise<"queued" | "not_invited">;
+}
+
+export interface AuthUsers {
+  /** The Auth user id for this email, creating it UNCONFIRMED (no email sent) when missing. */
+  ensureUser(email: string, fullName: string): Promise<string | null>;
+}
+
+export interface OutboxKick {
+  /** Delivers queued side effects now (best effort); cron retries the rest. */
+  deliverSoon(): void;
+}
+
+export interface TenancyDeps {
+  store: TenancyStore;
+  authUsers: AuthUsers;
+  outbox: OutboxKick;
+}

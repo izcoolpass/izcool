@@ -1,0 +1,530 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="web_dashboard" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"primary-fixed-dim":"#adc6ff","secondary-fixed-dim":"#ffb3b1","primary-fixed":"#d8e2ff","tertiary-fixed":"#ffdbcc","surface-tint":"#005bc1","on-primary-fixed-variant":"#004493","on-secondary":"#ffffff","on-primary":"#ffffff","on-secondary-fixed-variant":"#92001c","surface-dim":"#dcd9dc","on-error-container":"#93000a","error-container":"#ffdad6","surface-container-low":"#f6f3f5","on-surface":"#1b1b1d","surface-container":"#f0edef","on-tertiary":"#ffffff","inverse-surface":"#303032","on-error":"#ffffff","on-secondary-container":"#fffbff","on-tertiary-fixed-variant":"#7c2e00","primary-container":"#0070eb","outline":"#717786","secondary-fixed":"#ffdad8","surface-container-highest":"#e4e2e4","error":"#ba1a1a","inverse-on-surface":"#f3f0f2","on-surface-variant":"#414755","inverse-primary":"#adc6ff","on-primary-container":"#fefcff","tertiary":"#9e3d00","on-background":"#1b1b1d","surface":"#fcf8fb","tertiary-fixed-dim":"#ffb595","secondary":"#bb0027","on-primary-fixed":"#001a41","surface-container-lowest":"#ffffff","background":"#fcf8fb","surface-bright":"#fcf8fb","tertiary-container":"#c64f00","surface-variant":"#e4e2e4","secondary-container":"#e0283c","on-secondary-fixed":"#410007","on-tertiary-fixed":"#351000","primary":"#0058bc","on-tertiary-container":"#fffbff","surface-container-high":"#eae7ea","outline-variant":"#c1c6d7"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{"space-xs":"0.25rem",margin:"1rem","space-md":"1rem","space-sm":"0.5rem","space-xl":"2rem","space-lg":"1.5rem",gutter:"1rem"},fontFamily:{"headline-lg":["Inter"],"body-lg":["Inter"],"headline-sm":["Inter"],"title-md":["Inter"],"body-md":["Inter"],"code-lg":["Inter"],"headline-md":["Inter"],"label-sm":["Inter"],"label-md":["Inter"]},fontSize:{"headline-lg":["30px",{lineHeight:"36px",letterSpacing:"-0.03em",fontWeight:"600"}],"body-lg":["16px",{lineHeight:"22px",letterSpacing:"-0.005em",fontWeight:"400"}],"headline-sm":["20px",{lineHeight:"26px",letterSpacing:"-0.015em",fontWeight:"600"}],"title-md":["17px",{lineHeight:"22px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",letterSpacing:"0em",fontWeight:"400"}],"code-lg":["22px",{lineHeight:"28px",letterSpacing:"0.06em",fontWeight:"700"}],"headline-md":["24px",{lineHeight:"30px",letterSpacing:"-0.02em",fontWeight:"600"}],"label-sm":["12px",{lineHeight:"16px",letterSpacing:"0.01em",fontWeight:"500"}],"label-md":["14px",{lineHeight:"18px",letterSpacing:"-0.005em",fontWeight:"600"}]}}}};</script></head><body class="bg-surface-container font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-64 bg-surface-container-lowest z-50 flex flex-col justify-between py-6 px-4 shadow-[1px_0_0_0_rgba(215,215,217,0.5)]"><div class="flex flex-col gap-6"><div class="flex items-center gap-3 px-2"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center shadow-[0_2px_6px_rgba(0,112,235,0.25)] shrink-0"><span class="text-on-primary-container font-headline-sm text-headline-sm font-bold">U</span></div><div class="flex flex-col min-w-0"><span class="font-headline-sm text-headline-sm font-extrabold tracking-tight text-on-surface truncate">izcool pass Escola</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate">Coordenação</span></div></div><nav class="flex flex-col gap-1" data-active-classes="bg-surface-container text-primary font-label-md font-semibold"><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="visao-geral" href="#"><span class="font-label-md text-label-md">Visão Geral (Painel)</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="alunos" href="#"><span class="font-label-md text-label-md">Alunos</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="novo-aluno" href="#"><span class="font-label-md text-label-md">Novo Aluno</span></a><a aria-current="page" class="flex items-center px-3 py-2.5 rounded-lg transition-colors bg-surface-container text-primary font-label-md font-semibold" data-path="importar-alunos" href="#"><span class="font-label-md text-label-md">Importar Alunos</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="codigos-de-ativacao" href="#"><span class="font-label-md text-label-md">Códigos de Ativação</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="funcionarios" href="#"><span class="font-label-md text-label-md">Funcionários</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="fila-de-fotos" href="#"><span class="font-label-md text-label-md">Fila de Fotos</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="parceiros-conveniados" href="#"><span class="font-label-md text-label-md">Parceiros Conveniados</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="solicitacoes" href="#"><span class="font-label-md text-label-md">Solicitações</span></a><a class="flex items-center px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-path="configuracoes" href="#"><span class="font-label-md text-label-md">Configurações</span></a></nav></div><div class="p-3 rounded-xl bg-surface-container-low flex items-center justify-between shadow-[0_1px_3px_rgba(29,29,31,0.06)]"><div class="flex items-center gap-3 min-w-0"><div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="font-label-md text-label-md text-on-primary font-bold">CE</span></div><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md text-on-surface truncate font-medium">Coordenação Escolar</span><span class="font-label-sm text-label-sm text-on-surface-variant truncate">Administrador</span></div></div><a class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container transition-colors shrink-0" data-path="login" href="#" title="Sair"><span class="material-symbols-outlined text-[18px]">logout</span></a></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_1px_0_0_rgba(215,215,217,0.5)] z-40 flex items-center justify-end px-8 gap-4"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface-container min-h-screen"><div class="flex flex-col w-full">
+<div class="max-w-7xl mx-auto w-full px-6 py-8 flex flex-col gap-8">
+<!-- Navigation Back & Header Header Section -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div class="flex flex-col gap-2">
+<a class="inline-flex items-center gap-2 text-primary font-label-md text-label-md hover:opacity-80 transition-opacity w-fit" data-path="alunos" href="#">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+<span>Voltar para Alunos</span>
+</a>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Importar Alunos via CSV</h1>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-primary">info</span>
+          Reimportar o mesmo arquivo atualiza, nunca duplica: o CPF é a chave única do sistema.
+        </p>
+</div>
+<!-- Quick Template Download & Meta Pill -->
+<div class="flex items-center gap-3">
+<button class="h-10 px-4 rounded-lg bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm hover:bg-surface-container-low transition-all flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Baixar modelo CSV</span>
+</button>
+<span class="h-10 px-3.5 rounded-lg bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+          UTF-8 delimitado por vírgula
+        </span>
+</div>
+</div>
+<!-- Interactive Stepper Progress Indicator -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Step 1 Complete -->
+<div class="flex items-center gap-3.5 px-3 py-2 rounded-lg bg-surface-container-low">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Etapa 1</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">Arquivo Carregado</span>
+</div>
+</div>
+<!-- Step 2 Active -->
+<div class="flex items-center gap-3.5 px-3 py-2 rounded-lg bg-surface-container-lowest shadow-sm">
+<div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container shrink-0 font-label-md text-label-md font-bold">
+            2
+          </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Etapa 2</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">Mapeamento de Colunas</span>
+</div>
+</div>
+<!-- Step 3 In Review -->
+<div class="flex items-center gap-3.5 px-3 py-2 rounded-lg bg-surface-container-low">
+<div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant shrink-0 font-label-md text-label-md font-bold">
+            3
+          </div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Etapa 3</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold truncate">Revisão e Validação</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Multi-section Flow Container -->
+<div class="flex flex-col gap-8">
+<!-- ETAPA 1: Dropzone & File Status -->
+<section class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<h2 class="font-title-md text-title-md text-on-surface">1. Arquivo Selecionado</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Pronto para processar</span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col items-center justify-center text-center relative overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-b from-primary-fixed/20 to-transparent pointer-events-none"></div>
+<div class="w-14 h-14 rounded-full bg-primary-fixed flex items-center justify-center text-primary mb-3.5 shadow-sm">
+<span class="material-symbols-outlined text-[30px]">table_chart</span>
+</div>
+<p class="font-title-md text-title-md text-on-surface mb-1">
+            alunos_matriculas_2026_segundo_semestre.csv
+          </p>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">
+            1.280 registros detectados • Tamanho 418 KB • Codificação UTF-8
+          </p>
+<div class="flex items-center gap-3">
+<label class="h-10 px-4 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-surface-tint transition-colors flex items-center gap-2 cursor-pointer shadow-sm">
+<span class="material-symbols-outlined text-[18px]">cached</span>
+<span>Substituir arquivo</span>
+<input accept=".csv" class="hidden" type="file">
+</label>
+<a class="h-10 px-4 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-primary font-label-md text-label-md flex items-center gap-2 transition-colors" href="#">
+<span class="material-symbols-outlined text-[18px]">download_for_offline</span>
+<span>Baixar planilha modelo (.CSV)</span>
+</a>
+</div>
+</div>
+</section>
+<!-- ETAPA 2: De-Para Inteligente de Colunas -->
+<section class="flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<h2 class="font-title-md text-title-md text-on-surface">2. Mapeamento de Colunas (De-Para Inteligente)</h2>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold bg-primary-fixed px-2.5 py-1 rounded-full">
+            6 de 6 colunas detectadas automaticamente
+          </span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col gap-6">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+<!-- Map Item 1 -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Coluna do CSV</span>
+<span class="material-symbols-outlined text-[18px] text-primary">arrow_forward</span>
+</div>
+<div class="font-code-lg text-[16px] text-on-surface font-semibold truncate bg-surface-container-lowest px-3 py-1.5 rounded-lg">
+                nome_completo
+              </div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Campo izcool pass correspondente</label>
+<select class="h-11 px-3 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md outline-none focus:bg-surface-bright shadow-sm cursor-pointer">
+<option selected="">Nome Completo (Obrigatório)</option>
+<option>E-mail do Aluno</option>
+<option>CPF do Aluno</option>
+</select>
+</div>
+</div>
+<!-- Map Item 2 -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Coluna do CSV</span>
+<span class="material-symbols-outlined text-[18px] text-primary">arrow_forward</span>
+</div>
+<div class="font-code-lg text-[16px] text-on-surface font-semibold truncate bg-surface-container-lowest px-3 py-1.5 rounded-lg">
+                num_cpf
+              </div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Campo izcool pass correspondente</label>
+<select class="h-11 px-3 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md outline-none focus:bg-surface-bright shadow-sm cursor-pointer">
+<option selected="">CPF do Aluno (Chave Única)</option>
+<option>Matrícula / RA</option>
+</select>
+</div>
+</div>
+<!-- Map Item 3 -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Coluna do CSV</span>
+<span class="material-symbols-outlined text-[18px] text-primary">arrow_forward</span>
+</div>
+<div class="font-code-lg text-[16px] text-on-surface font-semibold truncate bg-surface-container-lowest px-3 py-1.5 rounded-lg">
+                data_nasc
+              </div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Campo izcool pass correspondente</label>
+<select class="h-11 px-3 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md outline-none focus:bg-surface-bright shadow-sm cursor-pointer">
+<option selected="">Data de Nascimento</option>
+<option>Turma / Série</option>
+</select>
+</div>
+</div>
+<!-- Map Item 4 -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Coluna do CSV</span>
+<span class="material-symbols-outlined text-[18px] text-primary">arrow_forward</span>
+</div>
+<div class="font-code-lg text-[16px] text-on-surface font-semibold truncate bg-surface-container-lowest px-3 py-1.5 rounded-lg">
+                email_aluno
+              </div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Campo izcool pass correspondente</label>
+<select class="h-11 px-3 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md outline-none focus:bg-surface-bright shadow-sm cursor-pointer">
+<option selected="">E-mail do Aluno</option>
+<option>Nome do Responsável</option>
+</select>
+</div>
+</div>
+<!-- Map Item 5 -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Coluna do CSV</span>
+<span class="material-symbols-outlined text-[18px] text-primary">arrow_forward</span>
+</div>
+<div class="font-code-lg text-[16px] text-on-surface font-semibold truncate bg-surface-container-lowest px-3 py-1.5 rounded-lg">
+                ra_matricula
+              </div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Campo izcool pass correspondente</label>
+<select class="h-11 px-3 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md outline-none focus:bg-surface-bright shadow-sm cursor-pointer">
+<option selected="">Matrícula</option>
+<option>Ignorar Coluna</option>
+</select>
+</div>
+</div>
+<!-- Map Item 6 -->
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Coluna do CSV</span>
+<span class="material-symbols-outlined text-[18px] text-primary">arrow_forward</span>
+</div>
+<div class="font-code-lg text-[16px] text-on-surface font-semibold truncate bg-surface-container-lowest px-3 py-1.5 rounded-lg">
+                turma_desc
+              </div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Campo izcool pass correspondente</label>
+<select class="h-11 px-3 rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md outline-none focus:bg-surface-bright shadow-sm cursor-pointer">
+<option selected="">Turma / Série</option>
+<option>Unidade Escolar</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Prévia das primeiras 3 linhas -->
+<div class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Prévia das primeiras linhas importadas</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Mostrando 3 de 1.280 linhas</span>
+</div>
+<div class="overflow-x-auto rounded-xl bg-surface-container-low">
+<table class="w-full text-left font-body-md text-body-md">
+<thead>
+<tr class="text-on-surface-variant font-label-sm text-label-sm bg-surface-container-high/60">
+<th class="py-3 px-4">Nome Completo</th>
+<th class="py-3 px-4">CPF</th>
+<th class="py-3 px-4">Data Nasc.</th>
+<th class="py-3 px-4">E-mail</th>
+<th class="py-3 px-4">Matrícula</th>
+<th class="py-3 px-4">Turma / Série</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-on-surface">
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-3 px-4 font-semibold">Ana Clara Vasconcelos Ribeiro</td>
+<td class="py-3 px-4 font-code-lg text-[13px] tracking-normal text-on-surface-variant">429.810.338-92</td>
+<td class="py-3 px-4 text-on-surface-variant">14/03/2007</td>
+<td class="py-3 px-4 text-on-surface-variant">ana.ribeiro@escola.br</td>
+<td class="py-3 px-4 font-code-lg text-[13px] tracking-normal text-primary">2026-9941A</td>
+<td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-surface-container-lowest font-label-sm text-label-sm">3º Ano Médio - A</span></td>
+</tr>
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-3 px-4 font-semibold">Bernardo Henrique Silveira</td>
+<td class="py-3 px-4 font-code-lg text-[13px] tracking-normal text-on-surface-variant">388.192.008-11</td>
+<td class="py-3 px-4 text-on-surface-variant">22/09/2008</td>
+<td class="py-3 px-4 text-on-surface-variant">b.silveira@escola.br</td>
+<td class="py-3 px-4 font-code-lg text-[13px] tracking-normal text-primary">2026-9942B</td>
+<td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-surface-container-lowest font-label-sm text-label-sm">2º Ano Médio - C</span></td>
+</tr>
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-3 px-4 font-semibold">Camila Fernandes Prado</td>
+<td class="py-3 px-4 font-code-lg text-[13px] tracking-normal text-on-surface-variant">510.449.128-44</td>
+<td class="py-3 px-4 text-on-surface-variant">05/01/2009</td>
+<td class="py-3 px-4 text-on-surface-variant">camila.prado@escola.br</td>
+<td class="py-3 px-4 font-code-lg text-[13px] tracking-normal text-primary">2026-9943A</td>
+<td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-surface-container-lowest font-label-sm text-label-sm">1º Ano Médio - B</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+<!-- ETAPA 3: Validação, Estatísticas e Confirmação -->
+<section class="flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<h2 class="font-title-md text-title-md text-on-surface">3. Resumo da Importação e Validação</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Validação automática executada</span>
+</div>
+<!-- 5 StatsCards Grid -->
+<div class="grid grid-cols-2 md:grid-cols-5 gap-3.5">
+<!-- Novos -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase">Novos Alunos</span>
+<span class="w-2 h-2 rounded-full bg-primary-fixed-dim"></span>
+</div>
+<div class="mt-2 flex items-baseline gap-1">
+<span class="font-headline-md text-headline-md text-on-surface font-bold">1.140</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">cadastros</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-medium mt-1">Primeiro acesso gerado</span>
+</div>
+<!-- Atualizados -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase">Atualizados</span>
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+</div>
+<div class="mt-2 flex items-baseline gap-1">
+<span class="font-headline-md text-headline-md text-primary font-bold">112</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">alunos</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-1">Turmas ou emails novos</span>
+</div>
+<!-- Sem Mudança -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase">Sem Mudança</span>
+<span class="w-2 h-2 rounded-full bg-surface-dim"></span>
+</div>
+<div class="mt-2 flex items-baseline gap-1">
+<span class="font-headline-md text-headline-md text-on-surface-variant font-bold">18</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">iguais</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-1">Mantidos inalterados</span>
+</div>
+<!-- Reativados -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase">Reativados</span>
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+</div>
+<div class="mt-2 flex items-baseline gap-1">
+<span class="font-headline-md text-headline-md text-tertiary font-bold">6</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">retornos</span>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-medium mt-1">Credenciais reabilitadas</span>
+</div>
+<!-- Erros -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col justify-between col-span-2 md:col-span-1">
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase">Com Erro</span>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="mt-2 flex items-baseline gap-1">
+<span class="font-headline-md text-headline-md text-secondary font-bold">4</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">inconsistências</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-medium mt-1">Serão ignorados</span>
+</div>
+</div>
+<!-- Tabela de Erros Detectados -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-secondary">warning</span>
+<span class="font-title-md text-title-md text-on-surface">Erros detectados no arquivo (4 registros)</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Estes registros não interrompem o restante da importação</span>
+</div>
+<div class="overflow-x-auto rounded-lg bg-surface-container-low">
+<table class="w-full text-left font-body-md text-body-md">
+<thead>
+<tr class="text-on-surface-variant font-label-sm text-label-sm bg-surface-container-high/70">
+<th class="py-2.5 px-3.5">Linha</th>
+<th class="py-2.5 px-3.5">Campo</th>
+<th class="py-2.5 px-3.5">Valor no CSV</th>
+<th class="py-2.5 px-3.5">Problema detectado e ação</th>
+</tr>
+</thead>
+<tbody class="text-on-surface divide-y-0">
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-2.5 px-3.5 font-semibold">Linha 42</td>
+<td class="py-2.5 px-3.5"><span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm">CPF</span></td>
+<td class="py-2.5 px-3.5 font-code-lg text-[13px] text-secondary font-bold">123.456-00</td>
+<td class="py-2.5 px-3.5 text-secondary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">close</span>
+                    Dígito verificador inválido; registro será ignorado.
+                  </td>
+</tr>
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-2.5 px-3.5 font-semibold">Linha 189</td>
+<td class="py-2.5 px-3.5"><span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm">E-mail</span></td>
+<td class="py-2.5 px-3.5 font-code-lg text-[13px] text-secondary font-bold">gabriel.aluno@@escola</td>
+<td class="py-2.5 px-3.5 text-secondary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">close</span>
+                    Formato de e-mail institucional inválido.
+                  </td>
+</tr>
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-2.5 px-3.5 font-semibold">Linha 512</td>
+<td class="py-2.5 px-3.5"><span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm">Nome Completo</span></td>
+<td class="py-2.5 px-3.5 font-code-lg text-[13px] text-secondary font-bold">L.</td>
+<td class="py-2.5 px-3.5 text-secondary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">close</span>
+                    Nome abreviado ou com menos de 3 caracteres; requer nome completo.
+                  </td>
+</tr>
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-2.5 px-3.5 font-semibold">Linha 901</td>
+<td class="py-2.5 px-3.5"><span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm">Data Nasc.</span></td>
+<td class="py-2.5 px-3.5 font-code-lg text-[13px] text-secondary font-bold">31/02/2008</td>
+<td class="py-2.5 px-3.5 text-secondary flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">close</span>
+                    Data inexistente no calendário civil.
+                  </td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Bottom Action Buttons in Step 3 -->
+<div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-4">
+<button class="w-full sm:w-auto h-12 px-6 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-dim transition-colors" type="button">
+              Cancelar
+            </button>
+<button class="w-full sm:w-auto h-12 px-8 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md hover:bg-primary shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-[20px]">check_circle</span>
+<span>Confirmar importação de 1.276 alunos válidos</span>
+</button>
+</div>
+</div>
+</section>
+<!-- HISTÓRICO: Últimas Importações -->
+<section class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">history</span>
+<h2 class="font-title-md text-title-md text-on-surface">Últimas importações realizadas</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Histórico auditado dos últimos 6 meses</span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-md text-body-md">
+<thead>
+<tr class="text-on-surface-variant font-label-sm text-label-sm bg-surface-container-low">
+<th class="py-3.5 px-5">Data e Hora</th>
+<th class="py-3.5 px-5">Arquivo CSV</th>
+<th class="py-3.5 px-5 text-right">Processados</th>
+<th class="py-3.5 px-5">Novos / Atualizados</th>
+<th class="py-3.5 px-5">Responsável</th>
+<th class="py-3.5 px-5 text-center">Status</th>
+<th class="py-3.5 px-5 text-right">Ações</th>
+</tr>
+</thead>
+<tbody class="text-on-surface divide-y-0">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3.5 px-5 font-medium whitespace-nowrap">
+                    28/01/2026 <span class="text-on-surface-variant font-label-sm text-label-sm">às 14:22</span>
+</td>
+<td class="py-3.5 px-5 font-code-lg text-[13px] tracking-normal text-on-surface">
+                    ensino_medio_remanescentes_2026.csv
+                  </td>
+<td class="py-3.5 px-5 text-right font-semibold">142</td>
+<td class="py-3.5 px-5">
+<span class="text-primary font-medium">138 novos</span> • <span class="text-on-surface-variant">4 atualizados</span>
+</td>
+<td class="py-3.5 px-5 text-on-surface-variant flex items-center gap-2 mt-1">
+<div class="w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-label-sm text-label-sm font-bold">
+                      MS
+                    </div>
+<span>Maria Santos (Coordenação)</span>
+</td>
+<td class="py-3.5 px-5 text-center">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                      Concluída com sucesso
+                    </span>
+</td>
+<td class="py-3.5 px-5 text-right">
+<button class="text-on-surface-variant hover:text-primary transition-colors p-1" title="Ver log completo" type="button">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3.5 px-5 font-medium whitespace-nowrap">
+                    15/01/2026 <span class="text-on-surface-variant font-label-sm text-label-sm">às 09:10</span>
+</td>
+<td class="py-3.5 px-5 font-code-lg text-[13px] tracking-normal text-on-surface">
+                    carga_geral_alunos_2026_oficial.csv
+                  </td>
+<td class="py-3.5 px-5 text-right font-semibold">3.410</td>
+<td class="py-3.5 px-5">
+<span class="text-primary font-medium">2.980 novos</span> • <span class="text-on-surface-variant">430 atualizados</span>
+</td>
+<td class="py-3.5 px-5 text-on-surface-variant flex items-center gap-2 mt-1">
+<div class="w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-label-sm text-label-sm font-bold">
+                      CE
+                    </div>
+<span>Coordenação Geral (Admin)</span>
+</td>
+<td class="py-3.5 px-5 text-center">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                      Concluída com sucesso
+                    </span>
+</td>
+<td class="py-3.5 px-5 text-right">
+<button class="text-on-surface-variant hover:text-primary transition-colors p-1" title="Ver log completo" type="button">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-3.5 px-5 font-medium whitespace-nowrap">
+                    10/12/2025 <span class="text-on-surface-variant font-label-sm text-label-sm">às 16:45</span>
+</td>
+<td class="py-3.5 px-5 font-code-lg text-[13px] tracking-normal text-on-surface">
+                    transferencias_fim_de_ano.csv
+                  </td>
+<td class="py-3.5 px-5 text-right font-semibold">58</td>
+<td class="py-3.5 px-5">
+<span class="text-on-surface-variant">0 novos</span> • <span class="text-primary font-medium">58 atualizados</span>
+</td>
+<td class="py-3.5 px-5 text-on-surface-variant flex items-center gap-2 mt-1">
+<div class="w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-label-sm text-label-sm font-bold">
+                      RC
+                    </div>
+<span>Roberto Campos (Secretaria)</span>
+</td>
+<td class="py-3.5 px-5 text-center">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                      Concluída com sucesso
+                    </span>
+</td>
+<td class="py-3.5 px-5 text-right">
+<button class="text-on-surface-variant hover:text-primary transition-colors p-1" title="Ver log completo" type="button">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div></main></div></body></html>

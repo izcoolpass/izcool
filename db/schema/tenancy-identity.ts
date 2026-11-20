@@ -1,0 +1,110 @@
+import { boolean, char, inet, integer, jsonb, numeric, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  accountStatus, app, appRole, assignmentStatus, billingCycle, citext, consentDoc, createdAt, networkStatus,
+  promoApprovalMode, schoolStatus, updatedAt, valueCaptureMode,
+} from "./common";
+
+export const plans = app.table("plans", {
+  id: text().primaryKey(),
+  name: text().notNull(),
+  maxMembers: integer().notNull(),
+  monthlyPrice: numeric({ precision: 10, scale: 2 }).notNull(),
+  features: jsonb().$type<Record<string, unknown>>().notNull(),
+  isPublic: boolean().notNull(),
+  sortOrder: smallint().notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const networks = app.table("networks", {
+  id: uuid().primaryKey().defaultRandom(),
+  name: text().notNull(),
+  slug: text().notNull(),
+  status: networkStatus().notNull().default("active"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const schools = app.table("schools", {
+  id: uuid().primaryKey().defaultRandom(),
+  networkId: uuid(),
+  planId: text().notNull(),
+  name: text().notNull(),
+  slug: text().notNull(),
+  cnpj: text(),
+  city: text(),
+  state: char({ length: 2 }),
+  memberCodePrefix: text().notNull(),
+  memberLimit: integer().notNull(),
+  timeZone: text().notNull().default("America/Sao_Paulo"),
+  status: schoolStatus().notNull().default("trial"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const schoolSettings = app.table("school_settings", {
+  schoolId: uuid().primaryKey(),
+  logoPath: text(),
+  brandColor: text().notNull().default("#C8102E"),
+  freeDependents: smallint().notNull().default(2),
+  paidSlots: smallint().notNull().default(2),
+  dependentBillingCycle: billingCycle().notNull().default("monthly"),
+  valueCaptureMode: valueCaptureMode().notNull().default("estimated"),
+  promoApprovalMode: promoApprovalMode().notNull().default("auto"),
+  monthlyPromoCap: smallint().notNull().default(4),
+  weeklyPushCap: smallint().notNull().default(2),
+  whatsappNumber: text(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const accounts = app.table("accounts", {
+  id: uuid().primaryKey(),
+  fullName: text().notNull(),
+  email: citext().notNull(),
+  emailVerifiedAt: timestamp({ withTimezone: true }),
+  phone: text(),
+  status: accountStatus().notNull().default("invited"),
+  notificationPrefs: jsonb().$type<{ promotions: boolean; school_notices: boolean; photo_moderation: boolean }>().notNull(),
+  mfaRequired: boolean().notNull().default(false),
+  lastSeenAt: timestamp({ withTimezone: true }),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const roleAssignments = app.table("role_assignments", {
+  id: uuid().primaryKey().defaultRandom(),
+  accountId: uuid().notNull(),
+  role: appRole().notNull(),
+  networkId: uuid(),
+  schoolId: uuid(),
+  partnerId: uuid(),
+  status: assignmentStatus().notNull().default("active"),
+  grantedBy: uuid(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const legalDocuments = app.table(
+  "legal_documents",
+  {
+    docType: consentDoc().notNull(),
+    version: text().notNull(),
+    bodyHash: text().notNull(),
+    publishedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    requiresReacceptance: boolean().notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.docType, t.version] })],
+);
+
+export const consents = app.table("consents", {
+  id: uuid().primaryKey().defaultRandom(),
+  accountId: uuid(),
+  subjectDigest: text().notNull(),
+  schoolId: uuid(),
+  docType: consentDoc().notNull(),
+  version: text().notNull(),
+  acceptedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  ip: inet(),
+  userAgent: text(),
+});

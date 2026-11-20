@@ -1,0 +1,67 @@
+import { readdirSync, statSync } from "node:fs";
+import { join, relative, sep } from "node:path";
+import { describe, expect, it } from "vitest";
+import { NAV_BY_AREA } from "@/shared/config/navigation";
+import { ROUTE_ACCESS } from "@/shared/config/routes";
+import { AREAS, AREA_HOME, findRouteRule } from "@/shared/domain/access";
+
+const APP_DIR = join(process.cwd(), "src", "app");
+
+/** Every URL the filesystem serves (pages + route handlers), with groups and privates stripped. */
+function servedRoutes(dir = APP_DIR): string[] {
+  const routes: string[] = [];
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      if (!entry.startsWith("_")) routes.push(...servedRoutes(full));
+    } else if (/^(page|route)\.tsx?$/.test(entry) || /^(robots|sitemap|manifest)\.ts$/.test(entry)) {
+      const segments = relative(APP_DIR, dir).split(sep).filter((s) => s && !/^\(.*\)$/.test(s));
+      const base = `/${segments.join("/")}`;
+      routes.push(entry.startsWith("robots") ? "/robots.txt" : entry.startsWith("manifest") ? "/manifest.webmanifest" : base);
+    }
+  }
+  return routes;
+}
+
+/** Public prefixes served by `rewrites()` in next.config.ts: no file under src/app backs them. */
+const REWRITTEN_PREFIXES = ["/monitoring", "/ingest"];
+
+describe("route-access map (fail closed)", () => {
+  it("covers every served route with an explicit rule", () => {
+    const unmapped = servedRoutes().filter((path) => !findRouteRule(ROUTE_ACCESS, path));
+    expect(unmapped).toEqual([]);
+  });
+
+  it("never lets a rule name a prefix that nothing serves (stale entries hide mistakes)", () => {
+    const served = [...servedRoutes(), ...REWRITTEN_PREFIXES];
+    const stale = ROUTE_ACCESS.filter((r) => !served.some((p) => p === r.prefix || p.startsWith(`${r.prefix}/`)));
+    expect(stale.map((r) => r.prefix)).toEqual([]);
+  });
+
+  it("matches on segment boundaries and prefers the longest prefix", () => {
+    expect(findRouteRule(ROUTE_ACCESS, "/escolas")).toBeNull();
+    expect(findRouteRule(ROUTE_ACCESS, "/convite/pendente")?.access.kind).toBe("public");
+    expect(findRouteRule(ROUTE_ACCESS, "/convite")?.access.kind).toBe("session");
+    expect(findRouteRule(ROUTE_ACCESS, "/ativar/concluir")?.access.kind).toBe("session");
+    expect(findRouteRule(ROUTE_ACCESS, "/escola/alunos")?.access).toEqual({ kind: "area", areas: ["escola"] });
+    // D100: erasure is the platform's (super admin area); the retention job is Bearer-checked in the handler.
+    expect(findRouteRule(ROUTE_ACCESS, "/admin/retencao")?.access).toEqual({ kind: "area", areas: ["admin"] });
+    expect(findRouteRule(ROUTE_ACCESS, "/api/cron/retention")?.access.kind).toBe("public");
+  });
+
+  it("keeps health, the Sentry tunnel and the PostHog proxy public", () => {
+    for (const path of ["/api/health", "/monitoring", "/monitoring/envelope", "/ingest/e", "/ingest/static/array.js"]) {
+      expect(findRouteRule(ROUTE_ACCESS, path)?.access.kind, path).toBe("public");
+    }
+  });
+
+  it("maps every area home and nav entry to that area", () => {
+    for (const area of AREAS) {
+      expect(findRouteRule(ROUTE_ACCESS, AREA_HOME[area])?.access).toEqual({ kind: "area", areas: [area] });
+      for (const item of NAV_BY_AREA[area].flatMap((g) => g.items)) {
+        const rule = findRouteRule(ROUTE_ACCESS, item.href);
+        expect(rule?.access.kind === "area" && rule.access.areas.includes(area), item.href).toBe(true);
+      }
+    }
+  });
+});
