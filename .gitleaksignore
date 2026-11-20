@@ -1,0 +1,3 @@
+# Documentation-style sample JWT in the PII scrubber test of the initial commit (fake payload
+# {"sub":"1234567890"}); the test builds it at runtime since 1b5a83c. Needed for the weekly full-history scan.
+1c6a2a4d5da6bbf5addea68eac6dd401738b5f14:tests/unit/shared/auth-infra.test.ts:jwt:82
