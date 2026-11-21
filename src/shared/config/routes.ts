@@ -30,6 +30,7 @@ export const ROUTE_ACCESS: readonly RouteRule[] = [
   // Rewrites declared in next.config.ts (no file under src/app): the browser reaches Sentry and PostHog
   // through our own origin. Both are also excluded from the proxy matcher, so these entries are the fail-closed backstop.
   { prefix: "/monitoring", access: PUBLIC }, // Sentry tunnel
+  { prefix: "/sentry-tunnel", access: PUBLIC }, // Sentry managed tunnel handler (src/app/sentry-tunnel/route.ts)
   { prefix: "/ingest", access: PUBLIC }, // PostHog reverse proxy
 
   // Signed in, no profile required
