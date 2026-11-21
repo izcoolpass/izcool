@@ -17,4 +17,10 @@ export const privilegedAuthDirectory: AuthDirectory = {
     }
     return data.user ? { status: "invited", userId: data.user.id } : { status: "failed" };
   },
+
+  async setEmail(userId, email) {
+    const { error } = await authAdmin().updateUserById(userId, { email, email_confirm: true });
+    if (error) log.error("auth e-mail revert failed", { code: error.code ?? "unknown", status: error.status });
+    return !error;
+  },
 };

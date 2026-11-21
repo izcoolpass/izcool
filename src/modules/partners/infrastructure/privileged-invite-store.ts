@@ -75,7 +75,7 @@ export const privilegedInviteStore: InviteStore = {
                           where ra.account_id = a.id and ra.role = 'partner_owner' and ra.status = 'active'), '{}') as partner_ids,
                (exists (select 1 from app.role_assignments ra where ra.account_id = a.id and ra.status = 'active' and ra.role <> 'partner_owner')
                 or exists (select 1 from app.members m where m.account_id = a.id)) as other_roles
-          from app.accounts a where a.email = ${email}`),
+          from app.accounts a where a.email_canonical = app_private.canonical_email(${email}::text)`),
     );
     return row ? { accountId: row.id, status: row.status, partnerIds: row.partner_ids, otherRoles: row.other_roles } : null;
   },

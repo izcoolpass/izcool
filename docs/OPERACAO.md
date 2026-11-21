@@ -181,7 +181,7 @@ pasta por bucket (`member-photos`, `school-logos`, `partner-logos`).
    ambientes; veja em **Actions → Post-deploy check**. Configure uma vez, em cada repositório:
    **Settings → Secrets and variables → Actions → aba Variables → New repository variable**, nome
    `SMOKE_BASE_URL`, valor `https://app.izcool.com.br` no `izcool` e o endereço `*.vercel.app` do projeto
-   `izcool-teste` (https://izcool-teste.vercel.app, confirme na Vercel) no `izcool-teste`. Sem ela, o teste usa o endereço provisório da publicação, que a Vercel protege com
+   `izcool-teste` (https://izcool-teste-alpha.vercel.app) no `izcool-teste`. Sem ela, o teste usa o endereço provisório da publicação, que a Vercel protege com
    login, e acusa erro à toa.
 7. **Se o fluxo abrir uma issue** "Publicação com problema: <código>": abra o site de produção você
    mesmo. Se está quebrado, faça o rollback da seção 5 **antes** de investigar. Se está normal (às vezes

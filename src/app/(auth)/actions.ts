@@ -12,6 +12,7 @@ import {
   endSession,
   identityDeps,
   login,
+  requestEmailChange,
   requestRecovery,
   requireActor,
   resetPassword,
@@ -108,6 +109,17 @@ export async function changePasswordAction(_: FormState, data: FormData): Promis
     { currentPassword: formText(data, "currentPassword"), password: formText(data, "password"), passwordConfirm: formText(data, "passwordConfirm") },
     { accountId: actor.accountId, email: actor.email },
     await requestContext(),
+  );
+  return result.success ? ok(result.data) : result;
+}
+
+/** D115 — own login e-mail: needs the current password; Auth mails a link to the new address. */
+export async function requestEmailChangeAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = await requireActor(AREAS);
+  const result = await requestEmailChange(
+    identityDeps(),
+    { accountId: actor.accountId, email: actor.email, requestIp: actor.requestIp },
+    { email: formText(data, "email"), currentPassword: formText(data, "currentPassword") },
   );
   return result.success ? ok(result.data) : result;
 }

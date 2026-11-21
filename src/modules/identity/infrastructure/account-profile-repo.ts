@@ -11,11 +11,11 @@ import type { AccountProfile, AccountProfileDeps, AccountProfileStore } from "..
  * changed, never the values: a name and a phone are personal data and the trail is kept for years.
  */
 
-type Row = { full_name: string; email: string; phone: string | null };
+type Row = { full_name: string; email: string; phone: string | null; email_changed_at: Date | string | null };
 
 export async function readAccountProfileSql(tx: SqlExecutor, accountId: string): Promise<AccountProfile | null> {
-  const [row] = await tx.execute<Row & Record<string, unknown>>(sql`select full_name, email::text as email, phone from app.accounts where id = ${accountId}`);
-  return row ? { fullName: row.full_name, email: row.email, phone: row.phone } : null;
+  const [row] = await tx.execute<Row & Record<string, unknown>>(sql`select full_name, email::text as email, phone, email_changed_at from app.accounts where id = ${accountId}`);
+  return row ? { fullName: row.full_name, email: row.email, phone: row.phone, emailChangedAt: row.email_changed_at ? new Date(row.email_changed_at) : null } : null;
 }
 
 export async function updateAccountProfileSql(tx: SqlExecutor, accountId: string, input: { fullName: string; phone: string | null }): Promise<"ok" | "not_found"> {

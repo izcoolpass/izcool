@@ -2,9 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { changePartnerStatus, type PartnerStatusStore } from "@/modules/partners/application/admin-status";
 import type { PartnerStatus } from "@/modules/partners/domain/partner-status";
 import type { TenancyDeps } from "@/modules/tenancy/application/ports";
-import { changeSchoolStatus, createSchool, resendCoordinatorInvite } from "@/modules/tenancy/application/schools";
+import { changeSchoolStatus, correctCoordinatorEmail, createSchool, resendCoordinatorInvite } from "@/modules/tenancy/application/schools";
 import { createSchoolInput, slugify, suggestPrefix } from "@/modules/tenancy/domain/school";
 import { likePattern } from "@/modules/tenancy/infrastructure/admin-queries";
+import { maskEmail } from "@/modules/tenancy/infrastructure/school-sql";
 
 const SUPER = { accountId: "11111111-1111-4111-8111-111111111111", requestIp: null, isSuperAdmin: true };
 const NOT_SUPER = { ...SUPER, isSuperAdmin: false };
@@ -24,9 +25,11 @@ function deps(overrides: Partial<TenancyDeps["store"]> = {}, ensureUser: string 
       createSchool: vi.fn(async () => ({ schoolId: SCHOOL })),
       setSchoolStatus: vi.fn(async () => "ok" as const),
       requeueInvite: vi.fn(async () => "queued" as const),
+      invitedCoordinator: vi.fn(async () => ({ email: "pedagogico@knn.com" })),
+      replaceCoordinatorEmail: vi.fn(async () => "ok" as const),
       ...overrides,
     },
-    authUsers: { ensureUser: vi.fn(async () => ensureUser) },
+    authUsers: { ensureUser: vi.fn(async () => ensureUser), changeEmail: vi.fn(async () => "ok" as const) },
     outbox: { deliverSoon: vi.fn() },
   };
   return d;
@@ -108,6 +111,90 @@ describe("school status and invites", () => {
     const r = await resendCoordinatorInvite(d, SUPER, { schoolId: SCHOOL, accountId: NEW_USER });
     expect(r.success ? null : r.error.code).toBe("PRECONDITION_FAILED");
     expect(d.outbox.deliverSoon).not.toHaveBeenCalled();
+  });
+});
+
+describe("correctCoordinatorEmail (D113)", () => {
+  const input = { schoolId: SCHOOL, accountId: NEW_USER, email: " Pedagogico@KNNPiresdoRio.com " };
+  const code = (r: Awaited<ReturnType<typeof correctCoordinatorEmail>>) => (r.success ? null : r.error.code);
+
+  it("moves Auth, then the account, and queues a new invite (email normalized)", async () => {
+    const d = deps();
+    expect(await correctCoordinatorEmail(d, SUPER, input)).toEqual({ success: true, data: { queued: true } });
+    expect(d.authUsers.changeEmail).toHaveBeenCalledWith(NEW_USER, "pedagogico@knnpiresdorio.com");
+    expect(d.store.replaceCoordinatorEmail).toHaveBeenCalledWith(SCHOOL, NEW_USER, "pedagogico@knnpiresdorio.com", SUPER);
+    expect(d.outbox.deliverSoon).toHaveBeenCalledTimes(1);
+  });
+
+  it("is for super admins only and validates the email", async () => {
+    expect(code(await correctCoordinatorEmail(deps(), NOT_SUPER, input))).toBe("FORBIDDEN");
+    expect(code(await correctCoordinatorEmail(deps(), SUPER, { ...input, email: "sem-arroba" }))).toBe("VALIDATION_FAILED");
+    expect(code(await correctCoordinatorEmail(deps(), SUPER, { ...input, accountId: "x" }))).toBe("VALIDATION_FAILED");
+  });
+
+  it("refuses activated, shared and unchanged targets without touching Auth", async () => {
+    for (const [store, expected] of [
+      [{ invitedCoordinator: async () => "not_invited" as const }, "PRECONDITION_FAILED"],
+      [{ invitedCoordinator: async () => "shared" as const }, "PRECONDITION_FAILED"],
+      [{ invitedCoordinator: async () => ({ email: "pedagogico@knnpiresdorio.com" }) }, "VALIDATION_FAILED"],
+      [{ accountByEmail: async () => ({ id: SCHOOL, status: "active" as const }) }, "CONFLICT"],
+    ] as const) {
+      const d = deps(store);
+      expect(code(await correctCoordinatorEmail(d, SUPER, input))).toBe(expected);
+      expect(d.authUsers.changeEmail).not.toHaveBeenCalled();
+      expect(d.outbox.deliverSoon).not.toHaveBeenCalled();
+    }
+  });
+
+  it("maps Auth and race failures and queues nothing", async () => {
+    const taken = deps();
+    vi.mocked(taken.authUsers.changeEmail).mockResolvedValueOnce("taken");
+    expect(code(await correctCoordinatorEmail(taken, SUPER, input))).toBe("CONFLICT");
+    const down = deps();
+    vi.mocked(down.authUsers.changeEmail).mockResolvedValueOnce("error");
+    expect(code(await correctCoordinatorEmail(down, SUPER, input))).toBe("UNAVAILABLE");
+    expect(down.store.replaceCoordinatorEmail).not.toHaveBeenCalled();
+    const race = deps({ replaceCoordinatorEmail: async () => "taken" });
+    expect(code(await correctCoordinatorEmail(race, SUPER, input))).toBe("CONFLICT");
+    expect(race.outbox.deliverSoon).not.toHaveBeenCalled();
+  });
+
+  it("answers an address Auth rejects on the e-mail field", async () => {
+    const d = deps();
+    vi.mocked(d.authUsers.changeEmail).mockResolvedValueOnce("invalid");
+    const result = await correctCoordinatorEmail(d, SUPER, input);
+    expect(code(result)).toBe("VALIDATION_FAILED");
+    expect(result.success ? null : result.error.fields).toEqual({ email: ["Informe um e-mail válido."] });
+    expect(d.store.replaceCoordinatorEmail).not.toHaveBeenCalled();
+  });
+
+  it("puts Auth back to the old e-mail when the app refuses after Auth moved", async () => {
+    for (const refusal of ["taken", "not_invited"] as const) {
+      const d = deps({ replaceCoordinatorEmail: async () => refusal });
+      await correctCoordinatorEmail(d, SUPER, input);
+      expect(vi.mocked(d.authUsers.changeEmail).mock.calls).toEqual([
+        [NEW_USER, "pedagogico@knnpiresdorio.com"],
+        [NEW_USER, "pedagogico@knn.com"],
+      ]);
+      expect(d.outbox.deliverSoon).not.toHaveBeenCalled();
+    }
+  });
+
+  it("puts Auth back and rethrows when the transaction throws", async () => {
+    const boom = new Error("db down");
+    const d = deps({ replaceCoordinatorEmail: async () => { throw boom; } });
+    await expect(correctCoordinatorEmail(d, SUPER, input)).rejects.toBe(boom);
+    expect(vi.mocked(d.authUsers.changeEmail).mock.calls.at(-1)).toEqual([NEW_USER, "pedagogico@knn.com"]);
+  });
+
+  it("still reports the original refusal when the revert itself fails", async () => {
+    const d = deps({ replaceCoordinatorEmail: async () => "taken" });
+    vi.mocked(d.authUsers.changeEmail).mockResolvedValueOnce("ok").mockRejectedValueOnce(new Error("auth down"));
+    expect(code(await correctCoordinatorEmail(d, SUPER, input))).toBe("CONFLICT");
+  });
+
+  it("masks emails for the audit trail", () => {
+    expect(maskEmail("pedagogico.knnpiresdorio@gmail.com")).toBe("pe***@gmail.com");
   });
 });
 

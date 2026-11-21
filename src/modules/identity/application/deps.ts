@@ -1,5 +1,6 @@
 import type { RateLimiter, SecurityEventSink } from "@/modules/security";
 import type { Analytics } from "@/shared/domain/analytics";
+import { canonicalEmail } from "@/shared/domain/email";
 import type { LoginIdentifier } from "../domain/credentials";
 import type { AuthDirectory, AuthMailer, AuthSession, IdentityStore } from "./ports";
 
@@ -46,8 +47,9 @@ export function subjectTag(deps: Pick<IdentityDeps, "digest">, value: string): s
  * email and a CPF of the same person share one budget; otherwise the identifier itself.
  */
 export function accountKey(email: string | null, identifier: LoginIdentifier): string {
-  if (email) return email.trim().toLowerCase();
-  return identifier.kind === "email" ? identifier.email : `cpf:${identifier.cpf}`;
+  // Keyed by the canonical e-mail (D114): every Gmail variant of one inbox shares one budget.
+  if (email) return canonicalEmail(email);
+  return identifier.kind === "email" ? canonicalEmail(identifier.email) : `cpf:${identifier.cpf}`;
 }
 
 /** Strict per-(account, IP) key. Without a trusted IP (local, tests) it degrades to per account. */

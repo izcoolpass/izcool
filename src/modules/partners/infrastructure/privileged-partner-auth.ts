@@ -12,7 +12,12 @@ import type { AuthUsers } from "../application/ports";
 export const partnerAuthUsers: AuthUsers = {
   async ensureUser(email, fullName) {
     const [existing] = await withSystemTransaction({ actorAccountId: null, purpose: "partner invite: find auth user" }, (tx) =>
-      tx.execute<{ id: string }>(sql`select id from auth.users where lower(email) = ${email.toLowerCase()} limit 1`),
+      tx.execute<{ id: string }>(sql`
+        select id from (
+          select 1 as source, id from app.accounts where email_canonical = app_private.canonical_email(${email}::text)
+          union all
+          select 2 as source, id from auth.users where lower(email) = ${email.toLowerCase()}
+        ) found order by source limit 1`),
     );
     if (existing) return existing.id;
     const { data, error } = await authAdmin().createUser({ email, email_confirm: false, user_metadata: { full_name: fullName } });

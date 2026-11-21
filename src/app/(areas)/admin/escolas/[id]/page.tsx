@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireActor, SubmitForm } from "@/modules/identity";
-import { inviteStatuses, schoolDetail, SchoolStatusBadge, SchoolStatusDialog, type InviteStatus, type SchoolDetail } from "@/modules/tenancy";
+import { CoordinatorEmailDialog, inviteStatuses, schoolDetail, SchoolStatusBadge, SchoolStatusDialog, type InviteStatus, type SchoolDetail } from "@/modules/tenancy";
 import { formatBrPhone } from "@/shared/domain/phone";
 import { Alert } from "@/shared/ui/alert";
 import { Badge } from "@/shared/ui/badge";
@@ -10,7 +10,7 @@ import { Card, CardHeader } from "@/shared/ui/card";
 import { formatDate, formatInteger } from "@/shared/ui/format";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
 import { Meter } from "@/shared/ui/stats";
-import { changeSchoolStatusAction, resendInviteAction } from "../../actions";
+import { changeSchoolStatusAction, correctCoordinatorEmailAction, resendInviteAction } from "../../actions";
 
 export const metadata: Metadata = { title: "Escola" };
 
@@ -96,7 +96,10 @@ export default async function SchoolDetailPage({ params, searchParams }: PagePro
                   {m.accountStatus === "suspended" ? <Badge tone="danger">Conta suspensa</Badge> : null}
                   {m.accountStatus === "invited" ? <Badge tone={invite ? INVITE_LABEL[invite.status].tone : "warning"}>{invite ? INVITE_LABEL[invite.status].text : "Convite pendente"}</Badge> : null}
                   {m.accountStatus === "invited" && m.role === "school_admin" ? (
-                    <SubmitForm action={resendInviteAction} fields={{ schoolId: school.id, accountId: m.accountId }} label="Reenviar convite" variant="secondary" size="sm" block={false} successMessage="Convite colocado na fila de envio." />
+                    <>
+                      <CoordinatorEmailDialog schoolId={school.id} accountId={m.accountId} fullName={m.fullName} email={m.email} action={correctCoordinatorEmailAction} />
+                      <SubmitForm action={resendInviteAction} fields={{ schoolId: school.id, accountId: m.accountId }} label="Reenviar convite" variant="secondary" size="sm" block={false} successMessage="Convite colocado na fila de envio." />
+                    </>
                   ) : null}
                 </div>
               </li>

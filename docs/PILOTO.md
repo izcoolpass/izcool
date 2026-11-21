@@ -112,9 +112,28 @@ No projeto `izcool-live`:
    | Username | `resend` |
    | Password | a chave `izcool-live` do Resend |
 
-2. **Authentication → Email Templates:** cole o conteúdo de `supabase/templates/invite.html` em
-   **Invite user**, `recovery.html` em **Reset password** e `magic_link.html` em **Magic link**.
-   Todos levam a `/auth/confirm`. Sem isso o link do e-mail cai em "link expirado".
+2. **Authentication → Email Templates:** em cada item, cole o assunto e o conteúdo do arquivo em
+   `supabase/templates/`. Os links levam a `/auth/confirm`; sem os templates, o link do e-mail cai em
+   "link expirado".
+
+   | Item no painel | Assunto | Arquivo |
+   | --- | --- | --- |
+   | Confirm sign up | Sua conta no izcool pass é criada pela escola | `confirmation.html` |
+   | Invite user | Sua conta no izcool pass está pronta | `invite.html` |
+   | Magic link or OTP | Confirme seu e-mail no izcool pass | `magic_link.html` |
+   | Change email address | Confirme seu novo e-mail no izcool pass | `email_change.html` |
+   | Reset password | Criar uma senha nova no izcool pass | `recovery.html` |
+   | Reauthentication | Seu código de confirmação do izcool pass | `reauthentication.html` |
+
+   Em **Notifications** (avisos de segurança), ligue e cole:
+
+   | Item no painel | Assunto | Arquivo |
+   | --- | --- | --- |
+   | Email address changed | Seu e-mail do izcool pass foi alterado | `email_changed_notification.html` |
+   | Password changed | Sua senha do izcool pass foi alterada | `password_changed_notification.html` |
+
+   O cadastro público é fechado, então o "Confirm sign up" só responde a um pedido perdido. Os outros
+   avisos (telefone, login social, verificação em duas etapas) não se aplicam ao izcool pass.
 3. **Authentication → URL Configuration:** **Site URL** = `https://app.izcool.com.br`; em **Redirect
    URLs**, só `https://app.izcool.com.br/**`. Nenhum endereço de testes aqui.
 4. Confira cada linha:
@@ -125,7 +144,7 @@ No projeto `izcool-live`:
    | Sign In / Providers | Allow anonymous sign-ins | desligado |
    | Providers → Email | Enable Email provider | ligado |
    | Providers → Email | Confirm email | ligado |
-   | Providers → Email | Secure email change | ligado |
+   | Providers → Email | Secure email change | **desligado** (D115: só o novo endereço confirma a troca) |
    | Providers → Email | Minimum password length | `10` |
    | Providers → Email | Email OTP Expiration | `900` |
    | Sessions | Access token (JWT) expiry | `3600` |

@@ -20,8 +20,8 @@ export async function requestRecovery(deps: IdentityDeps, raw: { identifier: str
   const startedAt = deps.now();
   const identifier = parseLoginIdentifier(raw.identifier ?? "");
   if (!identifier) return fail("VALIDATION_FAILED", { fields: { identifier: ["Informe um e-mail ou um CPF válido."] } });
-  const email = identifier.kind === "email" ? identifier.email : await deps.store.loginEmailForCpf(deps.digest(identifier.cpf, "cpf"));
-  const key = accountKey(email, identifier);
+  const typedEmail = identifier.kind === "email" ? identifier.email : await deps.store.loginEmailForCpf(deps.digest(identifier.cpf, "cpf"));
+  const key = accountKey(typedEmail, identifier);
 
   const checks: RateCheck[] = [{ rule: RATE_LIMITS.recoveryAccount, key }];
   if (request.ip) checks.push({ rule: RATE_LIMITS.recoveryIp, key: request.ip });
@@ -31,11 +31,11 @@ export async function requestRecovery(deps: IdentityDeps, raw: { identifier: str
     return fail("RATE_LIMITED", { message: throttledMessage(verdict.retryAfterSeconds), retryAfterSeconds: verdict.retryAfterSeconds });
   }
 
-  const account = email ? await deps.store.accountByEmail(email) : null;
-  if (email && account && account.status !== "suspended") {
+  const account = typedEmail ? await deps.store.accountByEmail(typedEmail) : null;
+  if (account && account.status !== "suspended") {
     // Counted only for real sends, and never surfaced: a refusal here would reveal the account.
     const global = await deps.limiter.hit([{ rule: RATE_LIMITS.recoveryGlobal, key: "all" }]);
-    if (global.allowed) deps.defer(() => deps.mailer.sendRecovery(email));
+    if (global.allowed) deps.defer(() => deps.mailer.sendRecovery(account.email));
     else await deps.events.record({ kind: "rate_limit.recovery_global", severity: "critical", statusCode: 429, ip: request.ip, path: "/esqueci-senha", message: `conta ${subjectTag(deps, key)}` });
   } else {
     await deps.events.record({ kind: "auth.recovery_ignored", ip: request.ip, path: "/esqueci-senha", message: `conta ${subjectTag(deps, key)}`, metadata: { motivo: account ? "suspensa" : "inexistente" } });

@@ -43,9 +43,13 @@ export const supabaseSession: AuthSession = {
 
   async verifyEmailLink(tokenHash, type: EmailLinkType) {
     const client = await authClient();
-    const { error } = await client.auth.verifyOtp({ token_hash: tokenHash, type });
-    if (error) log.info("email link rejected", { type, code: error.code ?? "unknown" });
-    return !error;
+    const { data, error } = await client.auth.verifyOtp({ token_hash: tokenHash, type });
+    if (error) {
+      log.info("email link rejected", { type, code: error.code ?? "unknown" });
+      return null;
+    }
+    const user = data.user?.email ? { id: data.user.id, email: data.user.email } : null;
+    return { user, sessionIssued: Boolean(data.session) };
   },
 
   async updatePassword(password) {
