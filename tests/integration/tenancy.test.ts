@@ -3,9 +3,9 @@ import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createSchoolInput } from "@/modules/tenancy/domain/school";
-import { conflictFromError, inviteStatuses } from "@/modules/tenancy/infrastructure/privileged-school-store";
+import { conflictFromError, inviteStatuses, requeueInviteSql } from "@/modules/tenancy/infrastructure/privileged-school-store";
 import { closeDatabase } from "@/shared/infrastructure/db/connection";
-import { insertSchoolWithCoordinator } from "@/modules/tenancy/infrastructure/school-sql";
+import { findInvitedCoordinator, insertSchoolWithCoordinator, replaceCoordinatorEmailSql } from "@/modules/tenancy/infrastructure/school-sql";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import { testUserIds } from "./support/auth-users";
 import { asUser, attempt, sql, withRollback, type Tx } from "./support/db";
@@ -88,6 +88,67 @@ describe("school onboarding transaction (US1.1)", () => {
       await assignRole(tx, coordinator, "school_admin", { schoolId: school });
       const updated = await asUser(tx, coordinator, (s) => s`update app.schools set status = 'active' where id = ${school} returning id`);
       expect(updated).toHaveLength(0);
+    }));
+});
+
+describe("coordinator email correction (D113)", () => {
+  async function invitedCoordinatorOf(tx: Tx) {
+    const [admin, coordinator] = users as [string, string];
+    await createAccount(tx, admin);
+    await assignRole(tx, admin, "super_admin");
+    await tx`select set_config('request.jwt.claim.sub', ${admin}, true)`;
+    const data = input();
+    const { schoolId } = await insertSchoolWithCoordinator(executorFor(tx), data, { accountId: coordinator, isNew: true, needsInvite: true }, admin);
+    return { admin, coordinator, schoolId, oldEmail: data.coordinatorEmail };
+  }
+
+  it("swaps the email, retires the pending invite, queues a new one and audits masked emails", () =>
+    withRollback(async (tx) => {
+      const { coordinator, schoolId, oldEmail } = await invitedCoordinatorOf(tx);
+      const fixed = `fixed-${randomBytes(3).toString("hex")}@unipass.test`;
+
+      expect(await findInvitedCoordinator(executorFor(tx), schoolId, coordinator)).toEqual({ email: oldEmail, fullName: "Coordenadora Teste", otherRoles: 0 });
+      expect(await replaceCoordinatorEmailSql(executorFor(tx), schoolId, coordinator, fixed)).toBe("ok");
+
+      const [account] = await tx`select email::text as email, status from app.accounts where id = ${coordinator}`;
+      expect(account).toEqual({ email: fixed, status: "invited" });
+      const invites = await tx`select status, payload->>'email' as email from app.outbox where topic = 'auth.invite' and payload->>'account_id' = ${coordinator} order by id`;
+      expect(invites).toEqual([{ status: "failed", email: oldEmail }, { status: "pending", email: fixed }]);
+      const [audit] = await tx`select before, after, school_id from app.audit_logs where action = 'school.coordinator_email' and entity_id = ${coordinator}`;
+      expect(audit).toEqual({ before: { email: `${oldEmail.slice(0, 2)}***@unipass.test` }, after: { email: `fi***@unipass.test` }, school_id: schoolId });
+    }));
+
+  it("refuses an activated account, another school's coordinator and an account with other roles", () =>
+    withRollback(async (tx) => {
+      const { coordinator, schoolId } = await invitedCoordinatorOf(tx);
+      const other = await createSchool(tx);
+      expect(await findInvitedCoordinator(executorFor(tx), other, coordinator)).toBeNull();
+      expect(await replaceCoordinatorEmailSql(executorFor(tx), other, coordinator, "x@unipass.test")).toBe("not_invited");
+
+      await assignRole(tx, coordinator, "school_admin", { schoolId: other });
+      expect((await findInvitedCoordinator(executorFor(tx), schoolId, coordinator))?.otherRoles).toBe(1);
+      expect(await replaceCoordinatorEmailSql(executorFor(tx), schoolId, coordinator, "x@unipass.test")).toBe("not_invited");
+
+      await tx`update app.role_assignments set status = 'revoked' where account_id = ${coordinator} and school_id = ${other}`;
+      await tx`update app.accounts set status = 'active' where id = ${coordinator}`;
+      expect(await replaceCoordinatorEmailSql(executorFor(tx), schoolId, coordinator, "x@unipass.test")).toBe("not_invited");
+    }));
+
+  it("resending the invite twice leaves exactly one pending auth.invite", () =>
+    withRollback(async (tx) => {
+      const { coordinator, schoolId } = await invitedCoordinatorOf(tx);
+      expect(await requeueInviteSql(executorFor(tx), schoolId, coordinator)).toBe("queued");
+      expect(await requeueInviteSql(executorFor(tx), schoolId, coordinator)).toBe("queued");
+      const [row] = await tx`select count(*)::int as n from app.outbox where topic = 'auth.invite' and status = 'pending' and payload->>'account_id' = ${coordinator}`;
+      expect(row).toEqual({ n: 1 });
+    }));
+
+  it("a taken email violates the unique constraint (mapped to CONFLICT by the store)", () =>
+    withRollback(async (tx) => {
+      const { coordinator, schoolId } = await invitedCoordinatorOf(tx);
+      const [taken] = await tx`select email::text as email from app.accounts where id = ${(users as string[])[0]!}`;
+      const error = await attempt(tx, (sp) => replaceCoordinatorEmailSql(executorFor(sp), schoolId, coordinator, taken!.email as string)).catch((e: unknown) => e);
+      expect((error as { code?: string }).code).toBe("23505");
     }));
 });
 

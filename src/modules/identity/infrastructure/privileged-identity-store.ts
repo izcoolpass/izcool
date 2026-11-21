@@ -23,7 +23,8 @@ export const privilegedIdentityStore: Omit<IdentityStore, "sessionContext"> = {
 
   async accountByEmail(email) {
     const [row] = await withSystemTransaction({ actorAccountId: null, purpose: "identity: account by email" }, (tx) =>
-      tx.execute<{ id: string; status: AccountStatus }>(sql`select id, status from app.accounts where email = ${email}`),
+      tx.execute<{ id: string; status: AccountStatus; email: string }>(sql`
+        select id, status, email::text as email from app.accounts where email_canonical = app_private.canonical_email(${email}::text)`),
     );
     return row ?? null;
   },
@@ -73,6 +74,24 @@ export const privilegedIdentityStore: Omit<IdentityStore, "sessionContext"> = {
     await withSystemTransaction({ actorAccountId: accountId, requestIp: ip ?? undefined, purpose: "audit: password change" }, (tx) =>
       tx.execute(sql`select app.write_audit(${`account.password_${reason}`}, 'account', ${accountId}::uuid, null, null, null, null, null)`),
     );
+  },
+
+  async emailChangeState(accountId) {
+    const [row] = await withSystemTransaction({ actorAccountId: accountId, purpose: "account: read e-mail change state" }, (tx) =>
+      tx.execute<{ email: string; email_changed_at: Date | string | null }>(sql`
+        select email::text as email, email_changed_at from app.accounts where id = ${accountId}`),
+    );
+    return row ? { email: row.email, emailChangedAt: row.email_changed_at ? new Date(row.email_changed_at) : null } : null;
+  },
+
+  async applyEmailChange(accountId, email) {
+    return withSystemTransaction({ actorAccountId: accountId, purpose: "account: apply email change" }, async (tx) => {
+      const [row] = await tx.execute<{ outcome: string }>(sql`select app_private.apply_email_change(${accountId}::uuid, ${email}::text) as outcome`);
+      if (row?.outcome === "ok") return { status: "ok" as const };
+      const [account] = await tx.execute<{ email: string }>(sql`select email::text as email from app.accounts where id = ${accountId}`);
+      const status = row?.outcome === "same" || row?.outcome === "taken" ? row.outcome : "too_soon";
+      return { status, appEmail: account?.email ?? email };
+    });
   },
 
   async suspendAccount({ accountId, actorAccountId, reason }) {

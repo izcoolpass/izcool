@@ -7,7 +7,7 @@ export { schoolOnboarding, type SchoolOnboarding, type SchoolOnboardingFacts } f
 export { listSchoolsQuery, PAGE_SIZE, SCHOOL_STATUS_LABEL, SCHOOL_TRANSITIONS, slugify, suggestPrefix, UF, type SchoolStatus } from "./domain/school";
 
 // Use cases
-export { changeSchoolStatus, createSchool, resendCoordinatorInvite } from "./application/schools";
+export { changeSchoolStatus, correctCoordinatorEmail, createSchool, resendCoordinatorInvite } from "./application/schools";
 export { logoFile, removeSchoolLogo, updateSchoolSettings, uploadSchoolLogo } from "./application/settings";
 export { networkReport } from "./application/network-report";
 export type { FormOptions, InviteStatus, NetworkSchool, NetworkPartner, NetworkSchoolDetail, NetworkStaffContact, PlatformOverview, TopBenefit, UnitPartner, SchoolDetail, SchoolPage, SchoolRow } from "./application/read-models";
@@ -32,3 +32,4 @@ export { SchoolNumbers, SchoolQueues } from "./ui/school-home-cards";
 export { SchoolForm } from "./ui/school-form";
 export { SettingsForm } from "./ui/settings-form";
 export { SchoolStatusBadge, SchoolStatusDialog } from "./ui/school-status-dialog";
+export { CoordinatorEmailDialog } from "./ui/coordinator-email-dialog";

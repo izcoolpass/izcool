@@ -21,6 +21,9 @@ export const RATE_LIMITS = {
   activationIp: { bucket: "activation.ip", limit: 10, windowSeconds: 15 * MIN },
   confirmIp: { bucket: "confirm.ip", limit: 30, windowSeconds: 15 * MIN },
   passwordChangeAccount: { bucket: "password_change.account", limit: 5, windowSeconds: 15 * MIN },
+  // Login e-mail change (D115): each request sends a confirmation mail and tries the current password.
+  emailChangeAccount: { bucket: "email_change.account", limit: 3, windowSeconds: HOUR },
+  emailChangeAccountDaily: { bucket: "email_change.account_daily", limit: 5, windowSeconds: 24 * HOUR },
   // Own name and phone on the account page (D106): a form, so it is paced.
   accountProfileAccount: { bucket: "account_profile.account", limit: 20, windowSeconds: 15 * MIN },
   inviteAcceptAccount: { bucket: "invite_accept.account", limit: 10, windowSeconds: 15 * MIN },

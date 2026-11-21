@@ -10,6 +10,8 @@ export interface AccountProfile {
   email: string;
   /** E.164, or null. */
   phone: string | null;
+  /** D115: when the login e-mail was last changed, or null. */
+  emailChangedAt: Date | null;
 }
 
 /** Reads and writes as the person's own session: the caller is the account, never an id from the form. */

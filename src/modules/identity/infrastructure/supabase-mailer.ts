@@ -29,6 +29,22 @@ export const supabaseMailer: AuthMailer = {
     return updateError ? "rejected" : "ok";
   },
 
+  async requestEmailChange(email, current, next) {
+    const client = statelessClient();
+    const { data, error } = await client.auth.signInWithPassword({ email, password: current });
+    if (error?.status === 429 || error?.code === "over_request_rate_limit") return "rate_limited";
+    if (error || !data.session) return "wrong_current";
+    const { error: updateError } = await client.auth.updateUser({ email: next }, { emailRedirectTo: `${serverEnv().NEXT_PUBLIC_SITE_URL}/auth/confirm` });
+    if (updateError) log.info("email change rejected", { code: updateError.code ?? "unknown", status: updateError.status });
+    // Drop the throwaway session server-side right away.
+    await client.auth.signOut({ scope: "local" });
+    if (!updateError) return "ok";
+    if (updateError.status === 429 || updateError.code === "over_email_send_rate_limit" || updateError.code === "over_request_rate_limit") return "rate_limited";
+    if (updateError.code === "email_exists" || updateError.code === "user_already_exists") return "exists";
+    if (updateError.code === "email_address_invalid") return "invalid";
+    return "failed";
+  },
+
   async sendRecovery(email) {
     const { error } = await statelessClient().auth.resetPasswordForEmail(email, { redirectTo: `${serverEnv().NEXT_PUBLIC_SITE_URL}/redefinir-senha` });
     if (error) log.warn("recovery email not sent", { code: error.code ?? "unknown", status: error.status });

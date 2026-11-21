@@ -10,6 +10,7 @@ const COPY: Record<string, { title: string; description: string }> = {
   invite: { title: "Ative sua conta", description: "Toque em Continuar para criar sua senha." },
   recovery: { title: "Criar nova senha", description: "Toque em Continuar para escolher uma senha nova." },
   magiclink: { title: "Confirmar seu e-mail", description: "Toque em Continuar para vincular sua carteirinha." },
+  email_change: { title: "Confirmar novo e-mail", description: "Toque em Continuar para usar este endereço no seu acesso." },
 };
 
 /**

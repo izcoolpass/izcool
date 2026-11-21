@@ -68,7 +68,7 @@ export async function startActivation(deps: IdentityDeps, raw: z.input<typeof st
     } else {
       const claim = await deps.store.createActivationClaim({ accountId: existing.id, email, fullName: match.fullName, match, newAccount: false });
       // A live claim for another card stays; no link goes out for this one, and the answer is unchanged.
-      if (claim === "saved") await deps.mailer.sendLoginLink(email);
+      if (claim === "saved") await deps.mailer.sendLoginLink(existing.email);
       else await deps.events.record({ kind: "auth.activation_claim_kept", severity: "warning", ip: request.ip, path: "/ativar", message: `conta ${subjectTag(deps, email)}` });
     }
     return ok({ maskedEmail: maskEmail(email) });

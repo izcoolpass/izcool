@@ -26,6 +26,22 @@ describe("login (US2.1, V29)", () => {
     expect(unknown.deps.session.signInWithPassword).not.toHaveBeenCalled();
   });
 
+  it("signs in with the STORED address when a Gmail variant is typed (D114)", async () => {
+    const { deps } = fakeDeps({ store: { accountByEmail: async () => ({ id: ACCOUNT, status: "active", email: "pedagogico.x@gmail.com" }) } });
+    vi.mocked(deps.session.signInWithPassword).mockResolvedValueOnce("ok");
+    const result = await login(deps, { identifier: "Pedagogicox@gmail.com", password: "x", remember: true }, REQUEST);
+    expect(result.success).toBe(true);
+    expect(deps.session.signInWithPassword).toHaveBeenCalledWith("pedagogico.x@gmail.com", "x", { sessionOnly: false });
+    expect(vi.mocked(deps.limiter.hit).mock.calls[1]![0]).toEqual([{ rule: RATE_LIMITS.loginAccount, key: "pedagogicox@gmail.com" }]);
+  });
+
+  it("keeps the generic error and skips Auth when no account matches the e-mail", async () => {
+    const { deps } = fakeDeps();
+    const result = await login(deps, { identifier: "ninguem@gmail.com", password: "x", remember: true }, REQUEST);
+    expect(result.success ? null : result.error.message).toBe(GENERIC_LOGIN_ERROR);
+    expect(deps.session.signInWithPassword).not.toHaveBeenCalled();
+  });
+
   it("stops before Auth when rate limited, and counts account + IP", async () => {
     const { deps } = fakeDeps({ limiter: { hit: async () => ({ allowed: false, retryAfterSeconds: 300 }) } });
     const result = await login(deps, { identifier: "maria@escola.com", password: "x", remember: false }, REQUEST);
@@ -62,7 +78,7 @@ describe("login (US2.1, V29)", () => {
   });
 
   it("follows `next` only when it is an internal path", async () => {
-    const { deps } = fakeDeps({ session: { signInWithPassword: async () => "ok" } });
+    const { deps } = fakeDeps({ store: { accountByEmail: async () => ({ id: ACCOUNT, status: "active", email: "maria@escola.com" }) }, session: { signInWithPassword: async () => "ok" } });
     const good = await login(deps, { identifier: "maria@escola.com", password: "x", remember: true, next: "/escola/alunos" }, REQUEST);
     const evil = await login(deps, { identifier: "maria@escola.com", password: "x", remember: true, next: "//evil.com" }, REQUEST);
     expect(good).toEqual({ success: true, data: { redirectTo: "/escola/alunos" } });
@@ -70,7 +86,7 @@ describe("login (US2.1, V29)", () => {
   });
 
   it("passes 'Lembrar acesso' off as a session-only login", async () => {
-    const { deps } = fakeDeps({ session: { signInWithPassword: vi.fn(async () => "ok" as const) } });
+    const { deps } = fakeDeps({ store: { accountByEmail: async () => ({ id: ACCOUNT, status: "active", email: "maria@escola.com" }) }, session: { signInWithPassword: vi.fn(async () => "ok" as const) } });
     await login(deps, { identifier: "maria@escola.com", password: "x", remember: false }, REQUEST);
     expect(deps.session.signInWithPassword).toHaveBeenCalledWith("maria@escola.com", "x", { sessionOnly: true });
   });
@@ -79,8 +95,8 @@ describe("login (US2.1, V29)", () => {
 describe("recovery (US2.4)", () => {
   it("returns the same success for unknown, suspended and active accounts; only active/invited get mail", async () => {
     const none = fakeDeps();
-    const suspended = fakeDeps({ store: { accountByEmail: async () => ({ id: ACCOUNT, status: "suspended" }) } });
-    const active = fakeDeps({ store: { accountByEmail: async () => ({ id: ACCOUNT, status: "active" }) } });
+    const suspended = fakeDeps({ store: { accountByEmail: async () => ({ id: ACCOUNT, status: "suspended", email: "maria@escola.com" }) } });
+    const active = fakeDeps({ store: { accountByEmail: async () => ({ id: ACCOUNT, status: "active", email: "maria@escola.com" }) } });
     const results = await Promise.all([none, suspended, active].map((f) => requestRecovery(f.deps, { identifier: "maria@escola.com" }, REQUEST)));
     expect(new Set(results.map((r) => JSON.stringify(r))).size).toBe(1);
     expect(none.deps.mailer.sendRecovery).not.toHaveBeenCalled();
@@ -89,7 +105,7 @@ describe("recovery (US2.4)", () => {
   });
 
   it("shares one budget between email and CPF, and sends the email after the response (AUTH-5)", async () => {
-    const { deps } = fakeDeps({ store: { loginEmailForCpf: async () => "maria@escola.com", accountByEmail: async () => ({ id: ACCOUNT, status: "active" }) } });
+    const { deps } = fakeDeps({ store: { loginEmailForCpf: async () => "maria@escola.com", accountByEmail: async () => ({ id: ACCOUNT, status: "active", email: "maria@escola.com" }) } });
     await requestRecovery(deps, { identifier: "529.982.247-25" }, REQUEST);
     await requestRecovery(deps, { identifier: "maria@escola.com" }, REQUEST);
     const calls = vi.mocked(deps.limiter.hit).mock.calls.map((c) => c[0]);
@@ -103,7 +119,7 @@ describe("recovery (US2.4)", () => {
   it("past the global ceiling sends nothing but answers the same (M7)", async () => {
     let call = 0;
     const capped = fakeDeps({
-      store: { accountByEmail: async () => ({ id: ACCOUNT, status: "active" }) },
+      store: { accountByEmail: async () => ({ id: ACCOUNT, status: "active", email: "maria@escola.com" }) },
       limiter: { hit: async () => ({ allowed: call++ === 0, retryAfterSeconds: 0 }) },
     });
     const none = fakeDeps();
@@ -208,8 +224,8 @@ describe("activation by printed code (US2.3, V08)", () => {
   });
 
   it("existing accounts get a login link; suspended ones get nothing but the same answer", async () => {
-    const existing = fakeDeps({ store: { matchActivation: async () => match, accountByEmail: async () => ({ id: ACCOUNT, status: "active" }) } });
-    const suspended = fakeDeps({ store: { matchActivation: async () => match, accountByEmail: async () => ({ id: ACCOUNT, status: "suspended" }) } });
+    const existing = fakeDeps({ store: { matchActivation: async () => match, accountByEmail: async () => ({ id: ACCOUNT, status: "active", email: "novo@mail.com" }) } });
+    const suspended = fakeDeps({ store: { matchActivation: async () => match, accountByEmail: async () => ({ id: ACCOUNT, status: "suspended", email: "maria@escola.com" }) } });
     const a = await startActivation(existing.deps, input, REQUEST, TODAY);
     const b = await startActivation(suspended.deps, input, REQUEST, TODAY);
     expect(a).toEqual(b);
@@ -245,8 +261,8 @@ describe("activation by printed code (US2.3, V08)", () => {
   });
 
   it("keeps a live claim for another card: no link, same answer (AUTHZ-9)", async () => {
-    const kept = fakeDeps({ store: { matchActivation: async () => match, accountByEmail: async () => ({ id: ACCOUNT, status: "active" }), createActivationClaim: async () => "kept_other" as const } });
-    const saved = fakeDeps({ store: { matchActivation: async () => match, accountByEmail: async () => ({ id: ACCOUNT, status: "active" }) } });
+    const kept = fakeDeps({ store: { matchActivation: async () => match, accountByEmail: async () => ({ id: ACCOUNT, status: "active", email: "maria@escola.com" }), createActivationClaim: async () => "kept_other" as const } });
+    const saved = fakeDeps({ store: { matchActivation: async () => match, accountByEmail: async () => ({ id: ACCOUNT, status: "active", email: "maria@escola.com" }) } });
     expect(await startActivation(kept.deps, input, REQUEST, TODAY)).toEqual(await startActivation(saved.deps, input, REQUEST, TODAY));
     expect(kept.deps.mailer.sendLoginLink).not.toHaveBeenCalled();
     expect(kept.deps.events.record).toHaveBeenCalledWith(expect.objectContaining({ kind: "auth.activation_claim_kept" }));
@@ -257,7 +273,8 @@ describe("email links (V30)", () => {
   it("allowlists link types and maps each to a fixed destination", async () => {
     const { deps } = fakeDeps();
     expect(await confirmEmailLink(deps, { tokenHash: "a".repeat(56), type: "recovery" }, REQUEST)).toEqual({ success: true, data: { redirectTo: "/redefinir-senha" } });
-    expect((await confirmEmailLink(deps, { tokenHash: "a".repeat(56), type: "email_change" }, REQUEST)).success).toBe(false);
+    expect((await confirmEmailLink(deps, { tokenHash: "a".repeat(56), type: "email_change" }, REQUEST)).success).toBe(true);
+    expect((await confirmEmailLink(deps, { tokenHash: "a".repeat(56), type: "signup" }, REQUEST)).success).toBe(false);
     expect((await confirmEmailLink(deps, { tokenHash: "../../x", type: "invite" }, REQUEST)).success).toBe(false);
   });
 });

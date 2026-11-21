@@ -36,12 +36,12 @@ export function NewPasswordForm({ action, submitLabel, withTerms = false, withCu
       <PasswordField name="passwordConfirm" label="Repita a nova senha" autoComplete="new-password" errors={fieldErrors(state, "passwordConfirm")} />
       {withTerms ? (
         <div className="flex flex-col gap-1">
-          <Checkbox name="acceptTerms" value="on">
-            Li e aceito os{" "}
-            <Link href="/termos" target="_blank" className="font-semibold text-brand-text">
-              Termos de Uso e a Política de Privacidade
-            </Link>
+          <Checkbox name="acceptTerms" value="on" aria-describedby="terms-link">
+            Li e aceito os Termos de Uso e a Política de Privacidade
           </Checkbox>
+          <Link id="terms-link" href="/termos" target="_blank" className="inline-flex min-h-11 items-center font-semibold text-brand-text">
+            Ler os Termos de Uso e a Política de Privacidade (abre em nova aba)
+          </Link>
           {fieldErrors(state, "acceptTerms")?.map((e) => (
             <p key={e} className="text-[13px] text-denied">
               {e}

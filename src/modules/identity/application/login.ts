@@ -36,7 +36,11 @@ export async function login(deps: IdentityDeps, raw: LoginInput, request: Reques
 
   const identifier = parseLoginIdentifier(input.identifier);
   if (!identifier) return fail("VALIDATION_FAILED", { fields: { identifier: ["Informe um e-mail ou um CPF válido."] } });
-  const email = identifier.kind === "email" ? identifier.email : await deps.store.loginEmailForCpf(deps.digest(identifier.cpf, "cpf"));
+  // D114: Auth keeps the exact stored address, so any typed Gmail variant signs in with the stored one.
+  const email =
+    identifier.kind === "email"
+      ? ((await deps.store.accountByEmail(identifier.email))?.email ?? null)
+      : await deps.store.loginEmailForCpf(deps.digest(identifier.cpf, "cpf"));
   const account = accountKey(email, identifier);
   const tag = subjectTag(deps, account);
 

@@ -1,35 +1,41 @@
 import { Repeat } from "lucide-react";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { accountProfileDeps, AccountProfileForm, NewPasswordForm, profileKey, profileLabel, readAccountProfile, requireActor } from "@/modules/identity";
+import { AccountEmail, accountProfileDeps, AccountProfileForm, formatEmailChangeDate, nextEmailChangeAt, NewPasswordForm, profileKey, profileLabel, readAccountProfile, requireActor } from "@/modules/identity";
 import type { Area } from "@/shared/domain/access";
 import { formatBrPhone } from "@/shared/domain/phone";
+import { Alert } from "@/shared/ui/alert";
 import { Badge } from "@/shared/ui/badge";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { Card } from "@/shared/ui/card";
 import { InstallAppPrompt } from "@/shared/ui/install/install-app-prompt";
 import { PageHeader } from "@/shared/ui/navigation";
-import { changePasswordAction, updateAccountProfileAction } from "../(auth)/actions";
+import { changePasswordAction, requestEmailChangeAction, updateAccountProfileAction } from "../(auth)/actions";
 
 /**
  * "Minha conta" for any area, drawn inside that area's own shell: the person's data, the profiles
  * they can act as, and the password. One component, mounted at `<area>/conta` by each area.
  */
-export async function AccountPage({ area }: { area: Area }) {
+export async function AccountPage({ area, emailOutcome }: { area: Area; emailOutcome?: string | string[] }) {
   const actor = await requireActor(area);
   const account = await readAccountProfile(accountProfileDeps(), actor.accountId);
   if (!account) notFound();
   const active = profileKey(actor.profile);
+  const nextEmailChange = nextEmailChangeAt(account.emailChangedAt, new Date());
   return (
     <div className="@container flex flex-col gap-6">
       <PageHeader title="Minha conta" description="Seus dados, os perfis que você usa e a senha de acesso." />
       <div className="flex max-w-4xl flex-col gap-4">
+        <EmailOutcomeAlert outcome={emailOutcome} />
         <Section
           id="dados"
           title="Seus dados"
           description="O nome aparece no menu e nos registros de quem você atende."
         >
-          <AccountProfileForm action={updateAccountProfileAction} fullName={account.fullName} email={account.email} phone={account.phone ? formatBrPhone(account.phone) : ""} />
+          <div className="flex flex-col gap-6">
+            <AccountProfileForm action={updateAccountProfileAction} fullName={account.fullName} phone={account.phone ? formatBrPhone(account.phone) : ""} />
+            <AccountEmail email={account.email} action={requestEmailChangeAction} nextAllowedLabel={nextEmailChange ? formatEmailChangeDate(nextEmailChange) : null} />
+          </div>
         </Section>
         <Section id="senha" title="Trocar senha" description="Depois da troca, os outros aparelhos conectados à sua conta saem automaticamente.">
           <NewPasswordForm action={changePasswordAction} submitLabel="Salvar nova senha" withCurrent successMessage="Senha alterada. Os outros aparelhos foram desconectados." />
@@ -61,6 +67,22 @@ export async function AccountPage({ area }: { area: Area }) {
       </div>
     </div>
   );
+}
+
+/** D115 — the e-mail change link lands here with its outcome in `?email=`. */
+function EmailOutcomeAlert({ outcome }: { outcome?: string | string[] }) {
+  if (outcome === "alterado") return <Alert tone="success" title="E-mail alterado.">Use o novo endereço para entrar na próxima vez.</Alert>;
+  if (outcome === "pendente") {
+    return <Alert tone="info" title="Falta confirmar no outro e-mail.">Abra o link que enviamos para o seu e-mail antigo também.</Alert>;
+  }
+  if (outcome === "recusado") {
+    return (
+      <Alert tone="danger" title="Não foi possível trocar o e-mail.">
+        Esse endereço já pertence a outra conta, ou a última troca foi há menos de 30 dias. Seu e-mail de acesso continua o mesmo.
+      </Alert>
+    );
+  }
+  return null;
 }
 
 /** Narrow container: title above the form. Wide container: title and help beside it, form kept readable. */

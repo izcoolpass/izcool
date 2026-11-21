@@ -6,7 +6,7 @@ import { bindPendingClaim, recordConsents, savePendingClaim } from "@/modules/id
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import { parseSessionContext } from "@/modules/identity/infrastructure/session-context-repo";
 import { testUserIds } from "./support/auth-users";
-import { PERMISSION_DENIED, asUser, attempt, expectPgError, sql, withRollback, type Tx } from "./support/db";
+import { PERMISSION_DENIED, UNIQUE_VIOLATION, asUser, attempt, expectPgError, sql, withRollback, type Tx } from "./support/db";
 import { assignRole, createAccount, createMember, createPartner, createSchool } from "./support/fixtures";
 
 let users: string[] = [];
@@ -191,5 +191,96 @@ describe("consents (US2.2, D42)", () => {
       await recordConsents(executorFor(tx), { accountId: user, email: "a@b.com", ip: null, userAgent: null });
       await tx`update app.legal_documents set body_hash = ${"0".repeat(64)} where doc_type = 'termos_uso'`;
       await expect(attempt(tx, (sp) => recordConsents(executorFor(sp), { accountId: user, email: "a@b.com", ip: null, userAgent: null }))).rejects.toThrow(/version bump/);
+    }));
+});
+
+describe("canonical e-mail (D114)", () => {
+  it("canonical_email follows the Gmail rule and leaves other domains exact", () =>
+    withRollback(async (tx) => {
+      const [row] = await tx<{ a: string; b: string; c: string; d: string }[]>`select
+        app_private.canonical_email(' A.B+x@GoogleMail.com ') as a, app_private.canonical_email('a.b+x@escola.com.br') as b,
+        app_private.canonical_email('Maria@Escola.com') as c, app_private.canonical_email('+t@gmail.com') as d`;
+      expect(row).toEqual({ a: "ab@gmail.com", b: "a.b+x@escola.com.br", c: "maria@escola.com", d: "+t@gmail.com" });
+    }));
+
+  it("finds the account of a.b+x@gmail.com by ab@googlemail.com", () =>
+    withRollback(async (tx) => {
+      const id = users[0]!;
+      await tx`insert into app.accounts (id, full_name, email, status) values (${id}, 'Pessoa Gmail', 'a.b+x@gmail.com', 'active')`;
+      const rows = await tx`select id, email::text as email from app.accounts where email_canonical = app_private.canonical_email('ab@googlemail.com'::text)`;
+      expect(rows).toEqual([{ id, email: "a.b+x@gmail.com" }]);
+    }));
+
+  it("refuses a second account with the same canonical e-mail (23505) but allows distinct non-Gmail variants", () =>
+    withRollback(async (tx) => {
+      const [first, second] = users as [string, string];
+      await tx`insert into app.accounts (id, full_name, email, status) values (${first}, 'Um', 'pedagogico.x@gmail.com', 'active')`;
+      await expectPgError(
+        attempt(tx, (sp) => sp`insert into app.accounts (id, full_name, email, status) values (${second}, 'Dois', 'PedagogicoX+t@googlemail.com', 'active')`),
+        UNIQUE_VIOLATION,
+      );
+      await tx`insert into app.accounts (id, full_name, email, status) values (${second}, 'Dois', 'a.b@escola.com', 'active')`;
+      await expectPgError(attempt(tx, (sp) => sp`update app.accounts set email = 'pedagogicox@gmail.com' where id = ${second}`), UNIQUE_VIOLATION);
+    }));
+});
+
+describe("app_private.apply_email_change (D115)", () => {
+  const apply = async (tx: Tx, id: string, email: string) => {
+    const [row] = await tx<{ outcome: string }[]>`select app_private.apply_email_change(${id}::uuid, ${email}::text) as outcome`;
+    return row?.outcome;
+  };
+
+  it("changes the account and the member card e-mail, stamps the date and audits with masked addresses", () =>
+    withRollback(async (tx) => {
+      const id = users[0]!;
+      const schoolId = await createSchool(tx);
+      await tx`insert into app.accounts (id, full_name, email, status) values (${id}, 'Pessoa Troca', 'maria@escola.com', 'active')`;
+      const member = await createMember(tx, schoolId, { accountId: id });
+      await tx`update app.members set email = 'maria@escola.com' where id = ${member.id}`;
+
+      expect(await apply(tx, id, "Novo@Escola.com")).toBe("ok");
+
+      const [account] = await tx<{ email: string; changed: boolean }[]>`select email::text as email, email_changed_at is not null as changed from app.accounts where id = ${id}`;
+      expect(account).toEqual({ email: "Novo@Escola.com", changed: true });
+      const [card] = await tx<{ email: string }[]>`select email::text as email from app.members where id = ${member.id}`;
+      expect(card?.email).toBe("Novo@Escola.com");
+      const [audit] = await tx<{ before: unknown; after: unknown }[]>`select before, after from app.audit_logs where action = 'account.email_change' and entity_id = ${id}`;
+      expect(audit).toEqual({ before: { email: "ma***@escola.com" }, after: { email: "No***@Escola.com" } });
+    }));
+
+  it("refuses a second change inside 30 days and allows it after", () =>
+    withRollback(async (tx) => {
+      const id = users[0]!;
+      await tx`insert into app.accounts (id, full_name, email, status) values (${id}, 'Pessoa Troca', 'a@escola.com', 'active')`;
+      expect(await apply(tx, id, "b@escola.com")).toBe("ok");
+      expect(await apply(tx, id, "c@escola.com")).toBe("too_soon");
+      await tx`update app.accounts set email_changed_at = now() - interval '31 days' where id = ${id}`;
+      expect(await apply(tx, id, "c@escola.com")).toBe("ok");
+    }));
+
+  it("refuses an address another account holds, by canonical e-mail", () =>
+    withRollback(async (tx) => {
+      const [first, second] = users as [string, string];
+      await tx`insert into app.accounts (id, full_name, email, status) values (${first}, 'Um', 'pedagogico.x@gmail.com', 'active')`;
+      await tx`insert into app.accounts (id, full_name, email, status) values (${second}, 'Dois', 'dois@escola.com', 'active')`;
+      expect(await apply(tx, second, "PedagogicoX+t@googlemail.com")).toBe("taken");
+      const [row] = await tx<{ email: string; changed: boolean }[]>`select email::text as email, email_changed_at is not null as changed from app.accounts where id = ${second}`;
+      expect(row).toEqual({ email: "dois@escola.com", changed: false });
+    }));
+
+  it("answers 'same' for the current address or a Gmail variant of it, and changes nothing", () =>
+    withRollback(async (tx) => {
+      const id = users[0]!;
+      await tx`insert into app.accounts (id, full_name, email, status) values (${id}, 'Pessoa Gmail', 'a.b@gmail.com', 'active')`;
+      expect(await apply(tx, id, "A.B@gmail.com")).toBe("same");
+      expect(await apply(tx, id, "ab+x@googlemail.com")).toBe("same");
+      const [row] = await tx<{ changed: boolean }[]>`select email_changed_at is not null as changed from app.accounts where id = ${id}`;
+      expect(row?.changed).toBe(false);
+    }));
+
+  it("is not executable by sessions", () =>
+    withRollback(async (tx) => {
+      const [row] = await tx<{ authd: boolean }[]>`select has_function_privilege('authenticated', 'app_private.apply_email_change(uuid, text)', 'execute') as authd`;
+      expect(row?.authd).toBe(false);
     }));
 });

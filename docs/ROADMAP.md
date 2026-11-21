@@ -1,6 +1,6 @@
 # Roadmap — o que está pronto, o que falta para o piloto e o que vem depois
 
-Atualizado em 2026-11-20. Este arquivo substitui o "plano de implementação" que o código e o
+Atualizado em 2026-11-21. Este arquivo substitui o "plano de implementação" que o código e o
 `CLAUDE.md` citavam como "plan §N" / "plan Phase N" e que nunca esteve no repositório. As regras de
 cada entrega estão em [DECISIONS.md](DECISIONS.md); a arquitetura, em
 [SPECKS/REBUILD-BLUEPRINT.md](../SPECKS/REBUILD-BLUEPRINT.md) §3.
@@ -39,6 +39,25 @@ Domínio `izcool.com.br`; o sistema fica em `https://app.izcool.com.br`. O passo
 5. **Dono:** projeto Vercel `izcool` de produção com os domínios (PILOTO §6), primeiro super admin (§9),
    monitor do UptimeRobot em `/login`.
 6. Cadastro do piloto e roteiro de aceite (PILOTO §11 e §12, [ACEITE.md](ACEITE.md)).
+
+### Teste primeiro, produção depois (desde 2026-11-21)
+
+Produção já tem dados do piloto. Nenhum ajuste é testado lá: toda correção passa primeiro pelo
+`izcool-teste` (Supabase `izcool-teste` + site de testes da Vercel), é conferida de ponta a ponta e só
+então vai para produção (migrations com `--production` e `git push producao main`, os dois pelo dono).
+O banco de teste foi zerado em 2026-11-21 (migrations do zero, só um super admin).
+
+Rodada de 2026-11-21 (no teste, aguardando produção):
+- D113 corrigir o e-mail da coordenação antes da ativação;
+- convite não se repete (reenvio cancela os pendentes; conta ativa não recebe convite);
+- link dos termos em `/convite` clicável;
+- D114 Gmail com e sem ponto é a mesma conta;
+- D115 a pessoa troca o próprio e-mail (1 vez a cada 30 dias).
+
+Antes de produção, o dono ajusta o painel do Supabase de produção:
+- desligar "Secure email change";
+- colar o template "Change email address";
+- ligar a notificação "Email address changed".
 
 Riscos aceitos no fim de semana do piloto: ainda sem backup automático (o cadastro pode ser
 reimportado do CSV), erros guardados só 1 hora pela Vercel, uma única pessoa com acesso às contas.

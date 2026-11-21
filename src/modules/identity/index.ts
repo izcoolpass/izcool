@@ -10,6 +10,8 @@ export { confirmEmailLink } from "./application/email-link";
 export { acceptInvite } from "./application/invite";
 export { login } from "./application/login";
 export { changePassword, requestRecovery, resetPassword } from "./application/passwords";
+export { requestEmailChange } from "./application/email-change";
+export { nextEmailChangeAt, formatEmailChangeDate } from "./domain/email-change";
 export { PHONE_HELP, readAccountProfile, updateAccountProfile, type AccountProfile, type AccountProfileDeps } from "./application/account-profile";
 
 // Request-bound infrastructure
@@ -21,6 +23,7 @@ export { deliverOutbox } from "./infrastructure/privileged-outbox-worker";
 
 // UI (server-safe barrels re-export client leaves)
 export { AccountProfileForm } from "./ui/account-profile-form";
+export { AccountEmail } from "./ui/account-email";
 export { ActivationForm } from "./ui/activation-form";
 export { AuthFrame, AuthHeading } from "./ui/auth-frame";
 export type { FormState } from "@/shared/ui/form-status";

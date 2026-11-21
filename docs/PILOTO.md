@@ -114,7 +114,7 @@ No projeto `izcool-live`:
 
 2. **Authentication → Email Templates:** cole o conteúdo de `supabase/templates/invite.html` em
    **Invite user**, `recovery.html` em **Reset password** e `magic_link.html` em **Magic link**.
-   Todos levam a `/auth/confirm`. Sem isso o link do e-mail cai em "link expirado".
+   Cole também `email_change.html` em **Change email address**. Todos levam a `/auth/confirm`. Sem isso o link do e-mail cai em "link expirado". Em **Notifications**, ligue **Email address changed** e cole `email_changed_notification.html`: o endereço antigo recebe o aviso da troca.
 3. **Authentication → URL Configuration:** **Site URL** = `https://app.izcool.com.br`; em **Redirect
    URLs**, só `https://app.izcool.com.br/**`. Nenhum endereço de testes aqui.
 4. Confira cada linha:
@@ -125,7 +125,7 @@ No projeto `izcool-live`:
    | Sign In / Providers | Allow anonymous sign-ins | desligado |
    | Providers → Email | Enable Email provider | ligado |
    | Providers → Email | Confirm email | ligado |
-   | Providers → Email | Secure email change | ligado |
+   | Providers → Email | Secure email change | **desligado** (D115: só o novo endereço confirma a troca) |
    | Providers → Email | Minimum password length | `10` |
    | Providers → Email | Email OTP Expiration | `900` |
    | Sessions | Access token (JWT) expiry | `3600` |

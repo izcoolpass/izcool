@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { requireActor, type FormState } from "@/modules/identity";
 import { eraseMember, erasureActor, erasureDeps, runRetention, type RetentionReport } from "@/modules/membership";
 import { changePartnerStatus, partnerStatusStore } from "@/modules/partners";
-import { changeSchoolStatus, createSchool, resendCoordinatorInvite, tenancyActor, tenancyDeps } from "@/modules/tenancy";
+import { changeSchoolStatus, correctCoordinatorEmail, createSchool, resendCoordinatorInvite, tenancyActor, tenancyDeps } from "@/modules/tenancy";
 import { formText } from "@/shared/kernel/form-data";
 import type { Result } from "@/shared/kernel/result";
 
@@ -34,6 +34,14 @@ export async function resendInviteAction(_: FormState, data: FormData): Promise<
   const actor = tenancyActor(await requireActor("admin"));
   const schoolId = formText(data, "schoolId");
   const result = await resendCoordinatorInvite(tenancyDeps(), actor, { schoolId, accountId: formText(data, "accountId") });
+  if (result.success) revalidatePath(`/admin/escolas/${schoolId}`);
+  return result;
+}
+
+export async function correctCoordinatorEmailAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = tenancyActor(await requireActor("admin"));
+  const schoolId = formText(data, "schoolId");
+  const result = await correctCoordinatorEmail(tenancyDeps(), actor, { schoolId, accountId: formText(data, "accountId"), email: formText(data, "email") });
   if (result.success) revalidatePath(`/admin/escolas/${schoolId}`);
   return result;
 }

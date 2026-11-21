@@ -1,10 +1,10 @@
 import "server-only";
 import { sql } from "drizzle-orm";
-import { executorOf } from "@/shared/infrastructure/db/executor";
+import { executorOf, type SqlExecutor } from "@/shared/infrastructure/db/executor";
 import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
 import type { TenancyStore } from "../application/ports";
 import type { InviteStatus } from "../application/read-models";
-import { insertSchoolWithCoordinator } from "./school-sql";
+import { findInvitedCoordinator, insertSchoolWithCoordinator, replaceCoordinatorEmailSql } from "./school-sql";
 
 const TAKEN_SLUG = ["Este identificador já é usado por outra escola."];
 const TAKEN_PREFIX = ["Este prefixo já é usado por outra escola."];
@@ -19,12 +19,27 @@ export function conflictFromError(error: unknown): Record<string, string[]> | nu
   return null;
 }
 
+/** Retires older pending invites for the account, then queues a fresh one (one pending invite at a time). */
+export async function requeueInviteSql(tx: SqlExecutor, schoolId: string, accountId: string): Promise<"queued" | "not_invited"> {
+  const [target] = await tx.execute<{ email: string; full_name: string }>(sql`
+    select a.email::text as email, a.full_name from app.accounts a
+      join app.role_assignments ra on ra.account_id = a.id and ra.school_id = ${schoolId} and ra.role = 'school_admin' and ra.status = 'active'
+     where a.id = ${accountId} and a.status = 'invited'`);
+  if (!target) return "not_invited";
+  await tx.execute(sql`update app.outbox set status = 'failed', processed_at = now(), last_error = 'Substituído por um novo envio.'
+    where topic = 'auth.invite' and status = 'pending' and payload->>'account_id' = ${accountId}`);
+  await tx.execute(sql`insert into app.outbox (topic, payload) values ('auth.invite',
+    ${JSON.stringify({ account_id: accountId, email: target.email, full_name: target.full_name })}::text::jsonb)`);
+  await tx.execute(sql`select app.write_audit('school.invite_resend', 'account', ${accountId}::uuid, ${schoolId}::uuid, null, null, null, null)`);
+  return "queued";
+}
+
 /**
  * School onboarding writes the coordinator's account row (no session may create accounts), so it
  * runs on the privileged connection. Authorization happened in the use case; the actor is recorded
  * as the audit author.
  */
-export const privilegedSchoolStore: Pick<TenancyStore, "findConflicts" | "accountByEmail" | "createSchool" | "requeueInvite"> = {
+export const privilegedSchoolStore: Pick<TenancyStore, "findConflicts" | "accountByEmail" | "createSchool" | "requeueInvite" | "invitedCoordinator" | "replaceCoordinatorEmail"> = {
   async findConflicts({ slug, memberCodePrefix, planId, networkId }) {
     const [row] = await withSystemTransaction({ actorAccountId: null, purpose: "school: pre-check" }, (tx) =>
       tx.execute<{ slug_taken: boolean; prefix_taken: boolean; plan_ok: boolean; network_ok: boolean }>(sql`
@@ -43,7 +58,7 @@ export const privilegedSchoolStore: Pick<TenancyStore, "findConflicts" | "accoun
 
   async accountByEmail(email) {
     const [row] = await withSystemTransaction({ actorAccountId: null, purpose: "school: coordinator lookup" }, (tx) =>
-      tx.execute<{ id: string; status: "invited" | "active" | "suspended" }>(sql`select id, status from app.accounts where email = ${email}`),
+      tx.execute<{ id: string; status: "invited" | "active" | "suspended" }>(sql`select id, status from app.accounts where email_canonical = app_private.canonical_email(${email}::text)`),
     );
     return row ?? null;
   },
@@ -62,17 +77,29 @@ export const privilegedSchoolStore: Pick<TenancyStore, "findConflicts" | "accoun
   },
 
   async requeueInvite(schoolId, accountId, actor) {
-    return withSystemTransaction({ actorAccountId: actor.accountId, requestIp: actor.requestIp ?? undefined, purpose: "school: resend coordinator invite" }, async (tx) => {
-      const [target] = await tx.execute<{ email: string; full_name: string }>(sql`
-        select a.email::text as email, a.full_name from app.accounts a
-          join app.role_assignments ra on ra.account_id = a.id and ra.school_id = ${schoolId} and ra.role = 'school_admin' and ra.status = 'active'
-         where a.id = ${accountId} and a.status = 'invited'`);
-      if (!target) return "not_invited" as const;
-      await tx.execute(sql`insert into app.outbox (topic, payload) values ('auth.invite',
-        ${JSON.stringify({ account_id: accountId, email: target.email, full_name: target.full_name })}::text::jsonb)`);
-      await tx.execute(sql`select app.write_audit('school.invite_resend', 'account', ${accountId}::uuid, ${schoolId}::uuid, null, null, null, null)`);
-      return "queued" as const;
-    });
+    return withSystemTransaction({ actorAccountId: actor.accountId, requestIp: actor.requestIp ?? undefined, purpose: "school: resend coordinator invite" }, (tx) =>
+      requeueInviteSql(executorOf(tx), schoolId, accountId),
+    );
+  },
+
+  async invitedCoordinator(schoolId, accountId) {
+    const target = await withSystemTransaction({ actorAccountId: null, purpose: "school: coordinator email pre-check" }, (tx) =>
+      findInvitedCoordinator(executorOf(tx), schoolId, accountId),
+    );
+    if (!target) return "not_invited";
+    return target.otherRoles > 0 ? "shared" : { email: target.email };
+  },
+
+  async replaceCoordinatorEmail(schoolId, accountId, email, actor) {
+    try {
+      return await withSystemTransaction({ actorAccountId: actor.accountId, requestIp: actor.requestIp ?? undefined, purpose: "school: correct coordinator email" }, (tx) =>
+        replaceCoordinatorEmailSql(executorOf(tx), schoolId, accountId, email),
+      );
+    } catch (error) {
+      const e = ((error as { cause?: unknown })?.cause ?? error) as { code?: string };
+      if (e.code === "23505") return "taken";
+      throw error;
+    }
   },
 };
 
