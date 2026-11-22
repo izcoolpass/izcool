@@ -1,47 +1,58 @@
 @import "tailwindcss";
 
 /* =====================================================================
-   izcool pass design tokens — source: docs/design-system/izcool-pass-design-system.html
-   (live :root block, manual v2.0 26/09/2026). Semantic tokens live in :root so dark mode and the
+   izcool pass design tokens — brand identity v1.3 (cobalto / noite / menta / gelo).
+   Source: izcool-final-design/brand.json (product) + PRINCIPIOS-DE-DESIGN.md §9; mirrored token by token in
+   the FigCraft prototype (design/prototype/lib/tokens.mjs). Semantic tokens live in :root so dark mode and the
    light islands swap values without `dark:` pairs in components. Tailwind reads them via @theme inline.
+   Menta is an accent for SHAPES only (seal, dots, fills): never a text colour on white, gelo or cobalto.
    ===================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* Layers (60-30-10): light-grey page, white cards */
-  --background: #f0f0f2;
-  --foreground: #1d1d1f;
+  /* Layers (60-30-10): gelo page, white cards */
+  --background: #f6f8ff;
+  --foreground: #0d0b26;
   --card: #ffffff;
-  --card-ring: rgb(215 215 217 / 0.7);
-  --subtle: #f5f5f7;
-  --subtle-fg: #5f5f61;
-  --muted: #eaeaec;
-  --muted-fg: #5f5f61; /* 5.59:1 on #F0F0F2 — neutral-600 fails AA on the grey page */
-  --border: #d7d7d9;
-  --border-strong: #c0c0c2;
-  --placeholder: #aaaaaa; /* never readable text */
+  --card-ring: rgb(217 222 240 / 0.7);
+  --subtle: #eef2ff;
+  --subtle-fg: #545678;
+  --muted: #e6eaf8;
+  --muted-fg: #545678;
+  --border: #d9def0;
+  --border-strong: #bfc6e4;
+  --placeholder: #8a8daa; /* never readable text */
   --glass: rgb(255 255 255 / 0.85);
-  --inverse-bg: #1d1d1f;
-  --inverse-fg: #f5f5f7;
-  --btn-inverse: #1d1d1f;
+  --inverse-bg: #0d0b26;
+  --inverse-fg: #f5f5fa;
+  --btn-inverse: #0d0b26;
   --btn-inverse-fg: #ffffff;
-  --btn-inverse-hover: #494a4c;
+  --btn-inverse-hover: #241f6b;
 
-  /* Brand — #007AFF is a fill only (4.02:1 as text fails AA) */
-  --brand: #007aff;
+  /* Brand — cobalto */
+  --brand: #1a4bff;
   --brand-fg: #ffffff;
-  --brand-hover: #0070eb;
-  --brand-pressed: #005ac0;
-  --brand-text: #005ac0;
-  --brand-soft: #f0f6ff;
-  --brand-soft-fg: #005ac0;
-  --focus: #007aff;
+  --brand-hover: #1640e3;
+  --brand-pressed: #1135c6;
+  --brand-text: #1a4bff;
+  --brand-soft: #eef2ff;
+  --brand-soft-fg: #0f2fb8;
+  --focus: #1a4bff;
 
-  /* Status — always color + icon + text */
-  --approved: #007429;
-  --approved-bg: #e1ffe3;
-  --approved-fill: #34c759;
+  /* Fixed brand colours (do not change with the theme) */
+  --mint: #2ec4b6;
+  --mint-soft: #e0f7f4;
+  --night: #0d0b26;
+  --night-2: #1b1760;
+  --ice: #eef2ff;
+  --cobalt: #1a4bff;
+  --cobalt-deep: #0f2fb8;
+
+  /* Status — always color + icon + text. Approved = menta (fill) + noite (text). */
+  --approved: #0d0b26;
+  --approved-bg: #e0f7f4;
+  --approved-fill: #2ec4b6;
   --denied: #b60005;
   --denied-bg: #fff2f0;
   --denied-fill: #ff3b30;
@@ -52,10 +63,10 @@
   --school-accent: var(--institution);
 
   /* Elevation */
-  --elevation-sm: 0 1px 3px 0 rgb(29 29 31 / 0.08);
-  --elevation-md: 0 4px 12px 0 rgb(29 29 31 / 0.1);
-  --elevation-lg: 0 12px 32px 0 rgb(29 29 31 / 0.14);
-  --backdrop: rgb(29 29 31 / 0.45);
+  --elevation-sm: 0 1px 3px 0 rgb(13 11 38 / 0.08);
+  --elevation-md: 0 4px 12px 0 rgb(13 11 38 / 0.1);
+  --elevation-lg: 0 12px 32px 0 rgb(13 11 38 / 0.14);
+  --backdrop: rgb(13 11 38 / 0.45);
 
   /* Layers on the z axis — use as z-(--z-modal) */
   --z-sticky: 30;
@@ -68,34 +79,37 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --background: #000000;
-    --foreground: #f5f5f7;
-    --card: #1d1d1f;
-    --card-ring: #38383a;
-    --subtle: #1d1d1f;
-    --subtle-fg: #aaaaaa;
-    --muted: #333335;
-    --muted-fg: #aaaaaa;
-    --border: #38383a;
-    --border-strong: #494a4c;
-    --placeholder: #8e8e90;
-    --glass: rgb(29 29 31 / 0.85);
-    --inverse-bg: #333335;
-    --inverse-fg: #f5f5f7;
-    --btn-inverse: #f5f5f7;
-    --btn-inverse-fg: #1d1d1f;
-    --btn-inverse-hover: #d7d7d9;
-    --brand-text: #6ca9ff;
-    --brand-soft: #00214f;
-    --brand-soft-fg: #bed9ff;
-    --focus: #6ca9ff;
-    --approved: #34c759;
-    --approved-bg: #002c0a;
+    --background: #0d0b26;
+    --foreground: #f5f5fa;
+    --card: #141036;
+    --card-ring: #2a2578;
+    --subtle: #100d30;
+    --subtle-fg: #b5b3d6;
+    --muted: #241f6b;
+    --muted-fg: #b5b3d6;
+    --border: #2a2578;
+    --border-strong: #3d3894;
+    --placeholder: #8e8cb8;
+    --glass: rgb(13 11 38 / 0.85);
+    --inverse-bg: #241f6b;
+    --inverse-fg: #f5f5fa;
+    --btn-inverse: #eef2ff;
+    --btn-inverse-fg: #0d0b26;
+    --btn-inverse-hover: #d9def0;
+    --brand-hover: #2a58ff;
+    --brand-pressed: #3d68ff;
+    --brand-text: #8fa8ff;
+    --brand-soft: #1b2a7a;
+    --brand-soft-fg: #c9d4ff;
+    --focus: #8fa8ff;
+    --mint-soft: #0f3b44;
+    --approved: #e0f7f4;
+    --approved-bg: #0f3b44;
     --denied: #ff7969;
     --denied-bg: #4a0001;
     --warning: #ff9500;
     --warning-bg: #371b00;
-    --school-accent: #6ca9ff;
+    --school-accent: #8fa8ff;
     --backdrop: rgb(0 0 0 / 0.6);
     --elevation-sm: none;
     --elevation-md: 0 4px 12px 0 rgb(0 0 0 / 0.5);
@@ -105,34 +119,37 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #000000;
-  --foreground: #f5f5f7;
-  --card: #1d1d1f;
-  --card-ring: #38383a;
-  --subtle: #1d1d1f;
-  --subtle-fg: #aaaaaa;
-  --muted: #333335;
-  --muted-fg: #aaaaaa;
-  --border: #38383a;
-  --border-strong: #494a4c;
-  --placeholder: #8e8e90;
-  --glass: rgb(29 29 31 / 0.85);
-  --inverse-bg: #333335;
-  --inverse-fg: #f5f5f7;
-  --btn-inverse: #f5f5f7;
-  --btn-inverse-fg: #1d1d1f;
-  --btn-inverse-hover: #d7d7d9;
-  --brand-text: #6ca9ff;
-  --brand-soft: #00214f;
-  --brand-soft-fg: #bed9ff;
-  --focus: #6ca9ff;
-  --approved: #34c759;
-  --approved-bg: #002c0a;
+  --background: #0d0b26;
+  --foreground: #f5f5fa;
+  --card: #141036;
+  --card-ring: #2a2578;
+  --subtle: #100d30;
+  --subtle-fg: #b5b3d6;
+  --muted: #241f6b;
+  --muted-fg: #b5b3d6;
+  --border: #2a2578;
+  --border-strong: #3d3894;
+  --placeholder: #8e8cb8;
+  --glass: rgb(13 11 38 / 0.85);
+  --inverse-bg: #241f6b;
+  --inverse-fg: #f5f5fa;
+  --btn-inverse: #eef2ff;
+  --btn-inverse-fg: #0d0b26;
+  --btn-inverse-hover: #d9def0;
+  --brand-hover: #2a58ff;
+  --brand-pressed: #3d68ff;
+  --brand-text: #8fa8ff;
+  --brand-soft: #1b2a7a;
+  --brand-soft-fg: #c9d4ff;
+  --focus: #8fa8ff;
+  --mint-soft: #0f3b44;
+  --approved: #e0f7f4;
+  --approved-bg: #0f3b44;
   --denied: #ff7969;
   --denied-bg: #4a0001;
   --warning: #ff9500;
   --warning-bg: #371b00;
-  --school-accent: #6ca9ff;
+  --school-accent: #8fa8ff;
   --backdrop: rgb(0 0 0 / 0.6);
   --elevation-sm: none;
   --elevation-md: 0 4px 12px 0 rgb(0 0 0 / 0.5);
@@ -143,35 +160,36 @@
 .surface-light {
   color-scheme: light;
   --background: #ffffff;
-  --foreground: #1d1d1f;
+  --foreground: #0d0b26;
   --card: #ffffff;
   --card-ring: transparent;
-  --subtle: #f5f5f7;
-  --subtle-fg: #5f5f61;
-  --muted: #eaeaec;
-  --muted-fg: #767678;
-  --border: #d7d7d9;
-  --border-strong: #c0c0c2;
-  --placeholder: #aaaaaa;
-  --brand-text: #0070eb;
-  --brand-soft: #f0f6ff;
-  --brand-soft-fg: #005ac0;
-  --focus: #007aff;
-  --approved: #007429;
-  --approved-bg: #e1ffe3;
+  --subtle: #eef2ff;
+  --subtle-fg: #545678;
+  --muted: #e6eaf8;
+  --muted-fg: #545678;
+  --border: #d9def0;
+  --border-strong: #bfc6e4;
+  --placeholder: #8a8daa;
+  --brand-text: #1640e3;
+  --brand-soft: #eef2ff;
+  --brand-soft-fg: #0f2fb8;
+  --focus: #1a4bff;
+  --mint-soft: #e0f7f4;
+  --approved: #0d0b26;
+  --approved-bg: #e0f7f4;
   --denied: #db1714;
   --denied-bg: #fff2f0;
   --warning: #8b4f00;
   --warning-bg: #fff3e9;
   --school-accent: var(--institution);
-  --elevation-sm: 0 1px 3px 0 rgb(29 29 31 / 0.08);
-  --elevation-md: 0 4px 12px 0 rgb(29 29 31 / 0.1);
+  --elevation-sm: 0 1px 3px 0 rgb(13 11 38 / 0.08);
+  --elevation-md: 0 4px 12px 0 rgb(13 11 38 / 0.1);
   color: var(--foreground);
 }
 
 @theme {
   /* Fixed ramps (for white-label fills on fixed steps, and the counter's saturated screens) */
-  --color-neutral-50: #f5f5f7;
+  --color-neutral-50: #f5f5fa;
   --color-neutral-75: #f0f0f2;
   --color-neutral-100: #eaeaec;
   --color-neutral-200: #d7d7d9;
@@ -183,15 +201,15 @@
   --color-neutral-800: #494a4c;
   --color-neutral-850: #38383a;
   --color-neutral-900: #333335;
-  --color-neutral-950: #1d1d1f;
+  --color-neutral-950: #0d0b26;
   --color-blue-50: #f0f6ff;
   --color-blue-100: #ddebff;
   --color-blue-200: #bed9ff;
   --color-blue-300: #98c3ff;
   --color-blue-400: #6ca9ff;
-  --color-blue-500: #007aff;
-  --color-blue-600: #0070eb;
-  --color-blue-700: #005ac0;
+  --color-blue-500: #1a4bff;
+  --color-blue-600: #1640e3;
+  --color-blue-700: #0f2fb8;
   --color-blue-800: #004597;
   --color-blue-900: #003271;
   --color-blue-950: #00214f;
@@ -233,19 +251,19 @@
   --text-headline-lg: 1.875rem;
   --text-headline-lg--line-height: 2.25rem;
   --text-headline-lg--letter-spacing: -0.03em;
-  --text-headline-lg--font-weight: 600;
+  --text-headline-lg--font-weight: 700;
   --text-headline-md: 1.5rem;
   --text-headline-md--line-height: 1.875rem;
   --text-headline-md--letter-spacing: -0.02em;
-  --text-headline-md--font-weight: 600;
+  --text-headline-md--font-weight: 700;
   --text-headline-sm: 1.25rem;
   --text-headline-sm--line-height: 1.625rem;
   --text-headline-sm--letter-spacing: -0.015em;
-  --text-headline-sm--font-weight: 600;
+  --text-headline-sm--font-weight: 700;
   --text-title-md: 1.0625rem;
   --text-title-md--line-height: 1.375rem;
   --text-title-md--letter-spacing: -0.01em;
-  --text-title-md--font-weight: 600;
+  --text-title-md--font-weight: 700;
   --text-body-lg: 1rem;
   --text-body-lg--line-height: 1.375rem;
   --text-body-lg--letter-spacing: -0.005em;
@@ -275,7 +293,7 @@
   --radius-card: 12px;
   --radius-sheet: 16px;
 
-  --shadow-credential: 0 4px 12px 0 rgb(29 29 31 / 0.06);
+  --shadow-credential: 0 4px 12px 0 rgb(13 11 38 / 0.06);
 
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
@@ -285,6 +303,7 @@
   --container-credential: 26.25rem; /* student card: 420px */
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-outfit), var(--font-sans);
   --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
@@ -325,6 +344,13 @@
   --color-warning-bg: var(--warning-bg);
   --color-warning-dot: var(--warning-dot);
   --color-institution: var(--institution);
+  --color-mint: var(--mint);
+  --color-mint-soft: var(--mint-soft);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-ice: var(--ice);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-deep: var(--cobalt-deep);
   --color-school-accent: var(--school-accent);
   --color-backdrop: var(--backdrop);
   --shadow-sm: var(--elevation-sm);
@@ -390,6 +416,20 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* Outfit on the display styles only (headings, numbers, buttons); every other style stays Inter. */
+@layer utilities {
+  .text-headline-lg,
+  .text-headline-md,
+  .text-headline-sm,
+  .text-title-md,
+  .text-label-md,
+  .text-code-lg,
+  .text-stat,
+  .text-highlight {
+    font-family: var(--font-display);
   }
 }
 

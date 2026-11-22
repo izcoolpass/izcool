@@ -6,10 +6,10 @@ import { cn } from "./cn";
 import { toastStore, type ToastItem, type ToastTone } from "./toast-store";
 
 const TONE: Record<ToastTone, { box: string; accent: string; icon: ReactNode }> = {
-  success: { box: "bg-approved-bg border-green-400/35", accent: "text-approved", icon: <CircleCheck aria-hidden /> },
+  success: { box: "bg-approved-bg border-approved-fill/35", accent: "text-approved", icon: <CircleCheck aria-hidden /> },
   error: { box: "bg-denied-bg border-red-500/45", accent: "text-denied", icon: <CircleAlert aria-hidden /> },
   warning: { box: "bg-warning-bg border-orange-400/45", accent: "text-warning", icon: <TriangleAlert aria-hidden /> },
-  info: { box: "bg-brand-soft border-blue-500/25", accent: "text-brand-soft-foreground", icon: <Info aria-hidden /> },
+  info: { box: "bg-brand-soft border-brand/25", accent: "text-brand-soft-foreground", icon: <Info aria-hidden /> },
 };
 
 const EMPTY: readonly ToastItem[] = [];

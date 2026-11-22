@@ -42,7 +42,7 @@ export function Meter({ label, value, max, tone = "brand" }: { label: string; va
   );
 }
 
-/** The one blue gradient hero number per screen ("Você já economizou R$ X"). Never on #007AFF. */
+/** The one blue gradient hero number per screen ("Você já economizou R$ X"). Never on the flat cobalto fill. */
 export function HighlightCard({ label, value, description, children }: { label: string; value: ReactNode; description?: ReactNode; children?: ReactNode }) {
   return (
     <section className="flex flex-wrap items-end justify-between gap-5 rounded-sheet bg-linear-135 from-blue-600 to-blue-700 p-7 text-white">

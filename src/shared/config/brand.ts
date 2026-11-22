@@ -10,5 +10,5 @@ export const brand = {
   supportEmail: "contato@izcool.app",
   locale: "pt-BR",
   currency: "BRL",
-  themeColor: "#007AFF",
+  themeColor: "#1A4BFF",
 } as const;

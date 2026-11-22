@@ -26,7 +26,7 @@ export const buttonVariants = cva(
         danger: "bg-red-600 text-white hover:bg-red-700 data-hovered:bg-red-700 data-pressed:bg-red-800",
         "danger-outline": "border-denied bg-transparent text-denied hover:bg-denied-bg data-hovered:bg-denied-bg",
         "danger-ghost": "bg-transparent text-denied hover:bg-denied-bg data-hovered:bg-denied-bg",
-        approved: "bg-green-700 text-white hover:bg-green-800 data-hovered:bg-green-800 data-pressed:bg-green-900",
+        approved: "bg-approved-fill text-night hover:brightness-95 data-hovered:brightness-95 data-pressed:brightness-90",
         inverse: "bg-btn-inverse text-btn-inverse-foreground hover:bg-btn-inverse-hover data-hovered:bg-btn-inverse-hover",
       },
       size: {

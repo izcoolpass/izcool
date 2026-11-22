@@ -12,7 +12,7 @@ export function Switch({ children, className, ...props }: Omit<AriaSwitchProps, 
         aria-hidden
         className={cn(
           "relative h-[26px] w-11 shrink-0 rounded-full bg-border-strong transition-colors duration-200 ease-enter",
-          "group-data-selected:bg-green-400",
+          "group-data-selected:bg-approved-fill",
           "group-data-focus-visible:outline-2 group-data-focus-visible:outline-offset-2 group-data-focus-visible:outline-focus",
           "after:absolute after:top-[3px] after:left-[3px] after:size-5 after:rounded-full after:bg-white after:shadow-[0_1px_3px_rgb(0_0_0/0.2)]",
           "after:transition-transform after:duration-200 after:ease-enter group-data-selected:after:translate-x-[18px]",
