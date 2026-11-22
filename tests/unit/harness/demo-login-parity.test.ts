@@ -6,7 +6,7 @@ import { DEMO_PERSONAS as APP_PERSONAS } from "@/shared/domain/demo";
 // D121: the nightly seed sets each persona's password and the app derives it again to sign in.
 // If the two implementations drift, every demo button fails, so they are compared here.
 describe("demo login parity (app ↔ seed script)", () => {
-  const secret = "parity-secret-0123456789abcdefghijklmnop";
+  const secret = "p".repeat(40);
 
   it("derives the same password for every persona", () => {
     const emails = Object.values(SCRIPT_PERSONAS) as string[];

@@ -10,7 +10,7 @@ import { DEMO_EMAIL_ONLY, DEMO_PERSONAS, demoPersonaEmail, demoPersonaSchema, is
 import { demoPassword } from "@/shared/infrastructure/crypto/demo-login";
 import { fakeDeps, REQUEST } from "./fakes";
 
-const SECRET = "0123456789abcdef0123456789abcdef-secret";
+const SECRET = "d".repeat(40);
 const ACCOUNT = "33333333-3333-4333-8333-333333333333";
 
 describe("demoPassword (D121)", () => {

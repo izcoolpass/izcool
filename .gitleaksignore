@@ -1,3 +1,6 @@
 # Documentation-style sample JWT in the PII scrubber test of the initial commit (fake payload
 # {"sub":"1234567890"}); the test builds it at runtime since 1b5a83c. Needed for the weekly full-history scan.
 1c6a2a4d5da6bbf5addea68eac6dd401738b5f14:tests/unit/shared/auth-infra.test.ts:jwt:82
+# Fake HMAC secrets in the D121 demo tests of c4908ab (now built with "x".repeat(n)).
+c4908abcc42cd87f1e4613715a574cd7beb30166:tests/unit/harness/demo-login-parity.test.ts:generic-api-key:9
+c4908abcc42cd87f1e4613715a574cd7beb30166:tests/unit/identity/demo.test.ts:generic-api-key:13
