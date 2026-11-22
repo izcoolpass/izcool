@@ -1,11 +1,17 @@
 name: Post-deploy check
 
-# Runs after Vercel finishes a Production deployment (Vercel's GitHub integration sends
-# deployment_status events). Works in both repositories: the test project's production
-# deployment is the test site.
+# Runs after Vercel finishes a deployment of `main`. Vercel's GitHub integration reports it as a
+# commit status ("Vercel – <project>"), not as a deployment_status event, so the workflow listens to
+# `status`. Works in both repositories: the test project's production deployment is the test site.
+# The demo project (context containing "demo") is skipped: it has its own address and reset.
 
 on:
-  deployment_status:
+  status:
+  workflow_dispatch:
+
+concurrency:
+  group: post-deploy-${{ github.event.sha || github.sha }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -26,8 +32,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     if: >-
-      github.event.deployment_status.state == 'success' &&
-      github.event.deployment.environment == 'Production'
+      github.event_name == 'workflow_dispatch' || (
+        github.event.state == 'success' &&
+        startsWith(github.event.context, 'Vercel') &&
+        !contains(github.event.context, 'demo') &&
+        contains(github.event.branches.*.name, 'main'))
     permissions:
       contents: read
       issues: write
@@ -36,8 +45,8 @@ jobs:
         env:
           # The per-deployment URL Vercel sends is behind Deployment Protection (401), so prefer the
           # public production address set as the repository variable SMOKE_BASE_URL
-          # (https://app.izcool.com.br in izcool, https://izcool-teste.vercel.app in izcool-teste).
-          BASE_URL: ${{ vars.SMOKE_BASE_URL || github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+          # (https://app.izcool.com.br in izcool, https://izcool-teste-alpha.vercel.app in izcool-teste).
+          BASE_URL: ${{ vars.SMOKE_BASE_URL || github.event.target_url }}
         run: |
           set -uo pipefail
           base="${BASE_URL%/}"
@@ -76,8 +85,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          SHA: ${{ github.event.deployment.sha }}
-          BASE_URL: ${{ vars.SMOKE_BASE_URL || github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+          SHA: ${{ github.event.sha || github.sha }}
+          BASE_URL: ${{ vars.SMOKE_BASE_URL || github.event.target_url }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
