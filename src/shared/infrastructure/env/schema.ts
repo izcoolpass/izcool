@@ -57,6 +57,8 @@ const rawSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url(),
   /** D119: the super admin's own address. Unset (or blank) = single-address mode, everything behaves as before. */
   ADMIN_SITE_URL: z.preprocess(blankIsUnset, z.url().optional()),
+  /** D124: the marketing site's own address (izcool.com.br). Unset (or blank) = the site is only reachable under /site (previews, local, test). */
+  MARKETING_SITE_URL: z.preprocess(blankIsUnset, z.url().optional()),
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
   SUPABASE_SECRET_KEY: z.string().min(20),
@@ -131,6 +133,7 @@ export const serverEnvSchema = rawSchema.superRefine((env, ctx) => {
     if (!env.DEMO_LOGIN_SECRET) issue("DEMO_LOGIN_SECRET", "is required when DEMO_MODE is on");
     else if (env.DEMO_LOGIN_SECRET.length < 32) issue("DEMO_LOGIN_SECRET", "must be at least 32 characters");
     if (env.ADMIN_SITE_URL) issue("ADMIN_SITE_URL", "must be unset when DEMO_MODE is on");
+    if (env.MARKETING_SITE_URL) issue("MARKETING_SITE_URL", "must be unset when DEMO_MODE is on");
   }
 
   if (env.APP_ENV === "production") {
@@ -141,6 +144,12 @@ export const serverEnvSchema = rawSchema.superRefine((env, ctx) => {
       if (new URL(env.ADMIN_SITE_URL).hostname.toLowerCase() === new URL(env.NEXT_PUBLIC_SITE_URL).hostname.toLowerCase()) {
         issue("ADMIN_SITE_URL", "must have a different hostname than NEXT_PUBLIC_SITE_URL");
       }
+    }
+    if (env.MARKETING_SITE_URL) {
+      if (!env.MARKETING_SITE_URL.startsWith("https://")) issue("MARKETING_SITE_URL", "must be https in production");
+      const marketing = new URL(env.MARKETING_SITE_URL).hostname.toLowerCase().replace(/^www\./, "");
+      const taken = [env.NEXT_PUBLIC_SITE_URL, env.ADMIN_SITE_URL].filter((u): u is string => Boolean(u)).map((u) => new URL(u).hostname.toLowerCase());
+      if (taken.includes(marketing)) issue("MARKETING_SITE_URL", "must have a different hostname than the app and admin addresses");
     }
     if (!env.TRUSTED_IP_HEADER) issue("TRUSTED_IP_HEADER", "is required in production");
     if (!env.CRON_SECRET) issue("CRON_SECRET", "is required in production");

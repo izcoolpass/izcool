@@ -1,4 +1,4 @@
-# Endereços separados: app e admin (D119)
+# Endereços separados: app, admin e site (D119, D124)
 
 O super admin tem endereço próprio. No teste: `teste.izcool.com.br` (app) e `admin-teste.izcool.com.br` (admin). Em produção: `app.izcool.com.br` e `admin.izcool.com.br`. Sem `ADMIN_SITE_URL`, tudo segue num endereço só.
 
@@ -34,6 +34,22 @@ Observação: os links dos e-mails continuam indo para o app. Depois de criar a 
 5. Recomendado: ative o **Deployment Protection** da Vercel para as pré-visualizações do projeto de produção. Elas abrem como app, sem o admin, mas não precisam ser públicas.
 
 Em produção, `ADMIN_SITE_URL` precisa ser https e ter hostname diferente de `NEXT_PUBLIC_SITE_URL`; senão o sistema não sobe.
+
+## 2b. Site de apresentação em `izcool.com.br` (D124)
+
+O site (home, alunos, escolas, lojas, segurança, contato) é do mesmo projeto Vercel do app. `MARKETING_SITE_URL` liga o endereço próprio; sem ela nada muda.
+
+**Ver o site sem endereço próprio (local, teste, pré-visualização):** abra `/site`, `/site/alunos`, `/site/escolas`, `/site/lojas`, `/site/seguranca`, `/site/contato`. Em produção sem `MARKETING_SITE_URL`, `/site` responde 404.
+
+**Ligar em produção (ações do dono):**
+1. **Vercel, projeto izcool, Domains:** adicione `izcool.com.br` e `www.izcool.com.br`.
+2. **Cloudflare (DNS):** `izcool.com.br` (raiz) aponta para o que a Vercel mostrar (registro A `76.76.21.21` ou o CNAME da Vercel), `www` com CNAME para `cname.vercel-dns.com`, nuvem cinza nos dois. Hoje a raiz já aponta para a Vercel e abre o login do app: conferir se só muda o conteúdo.
+3. **Vercel, Environment Variables (Production):** `MARKETING_SITE_URL` = `https://izcool.com.br`. Redeploy.
+4. **Conferir:** `https://izcool.com.br` abre a home do site; `https://izcool.com.br/login` vai para `https://app.izcool.com.br/login`; `https://izcool.com.br/qualquer-coisa` mostra a página 404 do site; `https://izcool.com.br/robots.txt` permite tudo e cita o `sitemap.xml`; `https://app.izcool.com.br/` continua sendo a entrada do app; `https://app.izcool.com.br/alunos` responde 404.
+5. **Contato:** o formulário usa o envio de e-mail já configurado (`RESEND_API_KEY`, `EMAIL_FROM`) e entrega em `contato@izcool.com.br`. Mande uma mensagem de teste pelo formulário e confira a caixa de entrada (a resposta vai para o e-mail digitado).
+6. Opcional: cadastre `https://izcool.com.br` no Google Search Console e envie o `sitemap.xml`.
+
+Em produção, `MARKETING_SITE_URL` precisa ser https e ter hostname diferente do app e do admin; no demo (`DEMO_MODE=on`) fica vazia.
 
 ## 3. Verificação em duas etapas do super admin (D120)
 

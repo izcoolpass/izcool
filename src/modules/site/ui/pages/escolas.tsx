@@ -1,0 +1,91 @@
+import { BadgeCheck, Briefcase, Camera, GraduationCap, IdCard, Inbox, KeyRound, LayoutDashboard, Settings, Store, Ticket, type LucideIcon } from "lucide-react";
+import { Cta } from "../cta";
+import { SubHero } from "../hero";
+import { Check, Checks, Feature, Grid, Num, Pill, Section, SectionHead, Split } from "../parts";
+import { Checklist, PartnerList } from "../mocks-panel";
+
+const GAINS: readonly [LucideIcon, string, string][] = [
+  [IdCard, "Carteirinha com a sua marca", "A carteirinha leva o nome, o logo e a cor da escola. O Izcool pass aparece só no rodapé."],
+  [Store, "Você escolhe as lojas", "Só entram as lojas que a escola convida. A escola pode pausar, retomar ou encerrar cada parceria."],
+  [BadgeCheck, "Você aprova os benefícios", "A escola aprova ou recusa cada benefício, e a recusa leva um motivo que a loja lê."],
+  [LayoutDashboard, "Você acompanha o uso", "O painel mostra filas de foto, pedidos e benefícios para aprovar, e o uso nas lojas parceiras."],
+];
+
+const NETWORK: readonly [string, string][] = [
+  ["A escola convida", "A coordenação envia o convite com três campos: nome da loja, e-mail do responsável e categoria. O convite vale por 30 dias."],
+  ["A loja entra e se completa", "O responsável abre o convite, completa o perfil da loja, cadastra os endereços e os atendentes com PIN."],
+  ["O benefício chega ao aluno", "A loja cria os benefícios, a escola aprova ou recusa e os aprovados aparecem no catálogo da carteirinha."],
+];
+
+const PANEL: readonly [LucideIcon, string, string][] = [
+  [GraduationCap, "Alunos", "Cadastro individual ou importação por planilha CSV."],
+  [Briefcase, "Funcionários", "A equipe da escola também tem carteirinha."],
+  [Camera, "Fotos", "Fila para aprovar ou reprovar cada foto, com motivo."],
+  [Inbox, "Solicitações", "Pedidos de correção de dados feitos pelos alunos."],
+  [Store, "Lojas parceiras", "Convidar, pausar, retomar e encerrar parcerias."],
+  [Ticket, "Ofertas das lojas", "Aprovar ou recusar os benefícios criados pelas lojas."],
+  [KeyRound, "Códigos de ativação", "Gerar e imprimir os códigos que a escola entrega."],
+  [Settings, "Configurações", "Logo e cor da escola, que aparecem na carteirinha."],
+];
+
+export async function SchoolsPage() {
+  return (
+    <>
+      <SubHero
+        active="/escolas"
+        kicker="para escolas"
+        title={"Uma rede de benefícios\n{da sua escola}"}
+        lead="O Izcool pass entrega a carteirinha digital dos alunos e uma rede própria de lojas parceiras, com um painel para a escola cuidar de tudo."
+        actions={
+          <>
+            <Pill to="site:/contato" kind="mint">Quero levar para minha escola</Pill>
+            <Pill to="demo" kind="ghost">Ver demonstração</Pill>
+          </>
+        }
+        arch={<Checklist />}
+      />
+      <main id="conteudo">
+        <Section tone="background" to="night" labelledBy="ganhos">
+          <SectionHead id="ganhos" kicker="o que a escola ganha" title={"Mais controle e mais\n{presença} no bairro"} />
+          <Grid cols={4}>
+            {GAINS.map(([icon, title, body]) => (
+              <Feature key={title} icon={icon} title={title}>{body}</Feature>
+            ))}
+          </Grid>
+        </Section>
+        <Section tone="night" to="background" labelledBy="rede">
+          <SectionHead id="rede" on="dark" kicker="como a rede funciona" title={"A escola {convida}.\nA loja se completa."} lead="A escola nunca cadastra a loja por ela. Isso tira da escola o trabalho de preencher perfil, fotos e horários." />
+          <Grid cols={3}>
+            {NETWORK.map(([title, body], i) => (
+              <Feature key={title} tone="dark" title={title} top={<Num n={i + 1} className="bg-mint text-night" />}>
+                {body}
+              </Feature>
+            ))}
+          </Grid>
+        </Section>
+        <Section tone="background" to="brand-soft" labelledBy="parceiros">
+          <Split>
+            <div className="flex flex-col gap-5 md:w-130 md:gap-6">
+              <SectionHead id="parceiros" kicker="parceiros da escola" title={"As lojas são da\n{sua} escola"} lead="Cada parceria liga uma escola a uma loja. Sem parceria ativa, a loja não enxerga os alunos daquela escola." />
+              <Checks>
+                <Check>A loja aceita ou pausa a parceria. A escola pausa, retoma ou encerra.</Check>
+                <Check>Quem já tem conta no Izcool pass recebe o convite igual a quem ainda não tem.</Check>
+                <Check>Só a escola que enviou o convite pode reenviar. O reenvio recomeça os 30 dias.</Check>
+              </Checks>
+            </div>
+            <PartnerList />
+          </Split>
+        </Section>
+        <Section tone="brand-soft" to="background" labelledBy="painel">
+          <SectionHead id="painel" kicker="o painel da escola" title={"Tudo o que a escola\n{faz} no painel"} lead="Cada item abaixo é uma página do painel que a coordenação usa no dia a dia." />
+          <Grid cols={4}>
+            {PANEL.map(([icon, title, body]) => (
+              <Feature key={title} icon={icon} title={title} as="h3">{body}</Feature>
+            ))}
+          </Grid>
+        </Section>
+        <Cta title={"Vamos conversar sobre\na sua escola?"} />
+      </main>
+    </>
+  );
+}

@@ -34,6 +34,17 @@ describe("deliverNotice", () => {
     expect(body.to).toBe("ops@example.com");
   });
 
+  it("D124: sends reply_to only when the notice carries one", async () => {
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const contact = { kind: "site_contact", to: "contato@izcool.com.br", replyTo: "maria@escola.com.br", data: { name: "Maria", school: "Escola", city: "Cidade", email: "maria@escola.com.br", whatsapp: "11999990000", message: "" } };
+    await deliverNotice(contact, 50);
+    await deliverNotice(alert, 51);
+    const bodies = fetchMock.mock.calls.map((c) => JSON.parse(String(((c as unknown) as [string, RequestInit])[1].body)));
+    expect(bodies[0].reply_to).toBe("maria@escola.com.br");
+    expect(bodies[1]).not.toHaveProperty("reply_to");
+  });
+
   it("sends Idempotency-Key outbox-<row id>, so a retry of the same row is one mail", async () => {
     const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);

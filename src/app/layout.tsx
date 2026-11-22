@@ -40,7 +40,10 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   // Reading headers makes every render dynamic, so the per-request CSP nonce from src/proxy.ts applies.
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get("x-nonce") ?? undefined;
+  // D124: the marketing site is a plain public page: no app shell (demo banner, toasts, service worker, product metrics).
+  const isSite = requestHeaders.get("x-surface") === "site";
   return (
     <html lang="pt-BR" className={`${inter.variable} ${jetbrainsMono.variable} ${outfit.variable}`}>
       <head>
@@ -48,11 +51,15 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <meta name="csp-nonce" nonce={nonce} />
       </head>
       <body className="min-h-dvh">
-        {isDemoMode() ? <DemoBanner /> : null}
+        {!isSite && isDemoMode() ? <DemoBanner /> : null}
         {children}
-        <Toaster />
-        <ServiceWorker />
-        <Analytics />
+        {isSite ? null : (
+          <>
+            <Toaster />
+            <ServiceWorker />
+            <Analytics />
+          </>
+        )}
       </body>
     </html>
   );

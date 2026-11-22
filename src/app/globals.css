@@ -189,6 +189,14 @@
   color: var(--foreground);
 }
 
+/* D124: the marketing site is light only (the prototype has no dark site): `.surface-light` plus the gelo page. */
+.surface-site {
+  --background: #f6f8ff;
+  --card-ring: rgb(217 222 240 / 0.7);
+  --brand-text: #1a4bff;
+  background-color: var(--background);
+}
+
 @theme {
   /* Fixed ramps (for white-label fills on fixed steps, and the counter's saturated screens) */
   --color-neutral-50: #f5f5fa;
@@ -303,6 +311,7 @@
   --container-content: 64rem; /* panels: 1024px */
   --container-app: 28rem; /* student app column: 448px */
   --container-credential: 26.25rem; /* student card: 420px */
+  --container-site: 81rem; /* marketing site: 1200px of content + 48px margins (PRINCIPIOS-DE-DESIGN §8) */
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-outfit), var(--font-sans);
@@ -492,5 +501,94 @@
   }
   :root[data-theme="dark"] & {
     display: block;
+  }
+}
+
+/* Marketing site type (D124, PRINCIPIOS-DE-DESIGN §8): phone size first, desktop from md. H1 76/38, H2 48/30; body 18 desktop / 16 phone. */
+@utility site-display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-size: 2.375rem;
+  line-height: 2.6875rem;
+  @media (width >= 48rem) {
+    font-size: 4.75rem;
+    line-height: 5.125rem;
+  }
+}
+
+@utility site-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  @media (width >= 48rem) {
+    font-size: 3.5rem;
+    line-height: 3.875rem;
+  }
+}
+
+@utility site-h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  font-size: 1.875rem;
+  line-height: 2.125rem;
+  @media (width >= 48rem) {
+    font-size: 2.875rem;
+    line-height: 3.125rem;
+  }
+}
+
+@utility site-cta {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-size: 2rem;
+  line-height: 2.3125rem;
+  @media (width >= 48rem) {
+    font-size: 3.25rem;
+    line-height: 3.625rem;
+  }
+}
+
+@utility site-h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  font-size: 1.3125rem;
+  line-height: 1.625rem;
+  @media (width >= 48rem) {
+    font-size: 1.5rem;
+    line-height: 1.875rem;
+  }
+}
+
+@utility site-lead {
+  font-size: 1rem;
+  line-height: 1.5625rem;
+  @media (width >= 48rem) {
+    font-size: 1.1875rem;
+    line-height: 1.875rem;
+  }
+}
+
+@utility site-body {
+  font-size: 1rem;
+  line-height: 1.5625rem;
+  @media (width >= 48rem) {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+  }
+}
+
+/* The brand wave (web-app/divisor-onda-topo.svg) as a mask, so the band takes any token colour. */
+@utility site-wave {
+  height: 2rem;
+  -webkit-mask: url("/brand/divisor-onda-topo.svg") center / 100% 100% no-repeat;
+  mask: url("/brand/divisor-onda-topo.svg") center / 100% 100% no-repeat;
+  @media (width >= 48rem) {
+    height: 4rem;
   }
 }

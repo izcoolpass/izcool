@@ -2,6 +2,7 @@ import { readdirSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { NAV_BY_AREA } from "@/shared/config/navigation";
+import { APP_PATHS_ON_MARKETING } from "@/shared/config/hosts";
 import { ROUTE_ACCESS } from "@/shared/config/routes";
 import { AREAS, AREA_HOME, findRouteRule } from "@/shared/domain/access";
 
@@ -17,7 +18,7 @@ function servedRoutes(dir = APP_DIR): string[] {
     } else if (/^(page|route)\.tsx?$/.test(entry) || /^(robots|sitemap|manifest)\.ts$/.test(entry)) {
       const segments = relative(APP_DIR, dir).split(sep).filter((s) => s && !/^\(.*\)$/.test(s));
       const base = `/${segments.join("/")}`;
-      routes.push(entry.startsWith("robots") ? "/robots.txt" : entry.startsWith("manifest") ? "/manifest.webmanifest" : base);
+      routes.push(entry.startsWith("robots") ? "/robots.txt" : entry.startsWith("manifest") ? "/manifest.webmanifest" : entry.startsWith("sitemap") ? "/sitemap.xml" : base);
     }
   }
   return routes;
@@ -53,6 +54,14 @@ describe("route-access map (fail closed)", () => {
     for (const path of ["/api/health", "/monitoring", "/monitoring/envelope", "/ingest/e", "/ingest/static/array.js"]) {
       expect(findRouteRule(ROUTE_ACCESS, path)?.access.kind, path).toBe("public");
     }
+  });
+
+  it("D124: every app page is either sent to the app address from the marketing address, or deliberately not", () => {
+    // Served by the marketing address itself (site pages, files, health), shared infrastructure, or 404 there on purpose.
+    const handledElsewhere = ["/", "/site", "/api", "/admin", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/manutencao", "/design-system", "/sentry-tunnel"];
+    const top = new Set(servedRoutes().map((p) => `/${p.split("/")[1] ?? ""}`).filter((p) => p !== "/" || false));
+    const missing = [...top].filter((p) => !handledElsewhere.includes(p) && !APP_PATHS_ON_MARKETING.includes(p as (typeof APP_PATHS_ON_MARKETING)[number]));
+    expect(missing).toEqual([]);
   });
 
   it("maps every area home and nav entry to that area", () => {

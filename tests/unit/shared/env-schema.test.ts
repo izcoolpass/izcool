@@ -69,6 +69,15 @@ describe("parseServerEnv", () => {
     expect(() => parseServerEnv({ ...valid, ADMIN_SITE_URL: "http://localhost:3001" })).not.toThrow();
   });
 
+  it("D124: MARKETING_SITE_URL is optional, blank counts as unset and production needs https and its own hostname", () => {
+    expect(parseServerEnv(valid).MARKETING_SITE_URL).toBeUndefined();
+    expect(parseServerEnv({ ...valid, MARKETING_SITE_URL: "  " }).MARKETING_SITE_URL).toBeUndefined();
+    expect(parseServerEnv({ ...production, MARKETING_SITE_URL: "https://izcool.example" }).MARKETING_SITE_URL).toBe("https://izcool.example");
+    expect(() => parseServerEnv({ ...valid, MARKETING_SITE_URL: "not a url" })).toThrow(/MARKETING_SITE_URL/);
+    expect(() => parseServerEnv({ ...production, MARKETING_SITE_URL: "http://izcool.example" })).toThrow(/MARKETING_SITE_URL/);
+    expect(() => parseServerEnv({ ...production, MARKETING_SITE_URL: "https://www.app.izcool.app" })).toThrow(/MARKETING_SITE_URL/);
+  });
+
   it("keeps observability optional, treats blanks as unset and defaults the PostHog host to the EU region", () => {
     const env = parseServerEnv({ ...valid, SENTRY_DSN: "", NEXT_PUBLIC_SENTRY_DSN: "", NEXT_PUBLIC_POSTHOG_KEY: "", POSTHOG_HOST: "", NEXT_PUBLIC_APP_ENV: "" });
     expect(env.SENTRY_DSN).toBeUndefined();

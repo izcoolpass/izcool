@@ -42,6 +42,7 @@ export const EVENT_KIND_LABEL: Readonly<Record<string, string>> = {
   "rate_limit.network_report": "Limite: relatório da rede",
   "rate_limit.photo_view": "Limite: ver fotos",
   "rate_limit.recovery": "Limite: recuperação de senha",
+  "rate_limit.site_contact": "Limite: contato do site",
   "rate_limit.recovery_global": "Limite global: recuperação de senha",
   "rate_limit.school_settings": "Limite: ajustes da escola",
 };

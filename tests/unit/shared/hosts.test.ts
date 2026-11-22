@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminMfaRequired, classifyHost, demoDecision, hostDecision, normalizeHost, type HostConfig } from "@/shared/config/hosts";
+import { adminMfaRequired, APP_PATHS_ON_MARKETING, classifyHost, demoDecision, hostDecision, MARKETING_PATHS, normalizeHost, type HostConfig } from "@/shared/config/hosts";
 
 const config: HostConfig = { appUrl: "https://app.izcool.com.br", adminUrl: "https://admin.izcool.com.br", appEnv: "production" };
 
@@ -108,5 +108,87 @@ describe("demoDecision (D121)", () => {
 
   it("has no opinion about other paths", () => {
     for (const path of ["/", "/login", "/administrador", "/escola/admin"]) expect(demoDecision(true, path), path).toBeNull();
+  });
+});
+
+describe("marketing address (D124)", () => {
+  const withSite: HostConfig = { ...config, marketingUrl: "https://izcool.com.br" };
+  const APP = config.appUrl;
+  const SITE = "https://izcool.com.br";
+  const decide = (kind: Parameters<typeof hostDecision>[0], path: string, env: HostConfig["appEnv"] = "production", search = "", marketingUrl: string | null = SITE) =>
+    hostDecision(kind, path, env, config.adminUrl, search, marketingUrl ?? undefined, APP);
+
+  it("classifies the bare name and www, exact match only", () => {
+    expect(classifyHost("izcool.com.br", withSite)).toBe("marketing");
+    expect(classifyHost("WWW.izcool.com.br:443", withSite)).toBe("marketing");
+    expect(classifyHost("app.izcool.com.br", withSite)).toBe("app");
+    expect(classifyHost("admin.izcool.com.br", withSite)).toBe("admin");
+    for (const host of ["izcool.com.br.evil.com", "xizcool.com.br", "www.izcool.com.br.evil.com", "sub.izcool.com.br", "", null]) {
+      expect(classifyHost(host, withSite), String(host)).not.toBe("marketing");
+    }
+  });
+
+  it("treats a www marketing URL as the same site as the bare name", () => {
+    expect(classifyHost("izcool.com.br", { ...withSite, marketingUrl: "https://www.izcool.com.br" })).toBe("marketing");
+  });
+
+  it("without MARKETING_SITE_URL nothing is classified as marketing (safe deploy)", () => {
+    expect(classifyHost("izcool.com.br", config)).toBe("other");
+    expect(classifyHost("izcool.com.br", { ...config, adminUrl: undefined })).toBe("single");
+  });
+
+  it("marketing address serves the pages from /site, keeping the clean URL", () => {
+    expect(decide("marketing", "/")).toEqual({ action: "rewrite", to: "/site" });
+    for (const path of MARKETING_PATHS.filter((p) => p !== "/")) {
+      expect(decide("marketing", path), path).toEqual({ action: "rewrite", to: `/site${path}` });
+      expect(decide("marketing", `${path}/`), path).toEqual({ action: "rewrite", to: `/site${path}` });
+    }
+  });
+
+  it("marketing address sends app pages to the app address, keeping path and query", () => {
+    expect(decide("marketing", "/login")).toEqual({ action: "redirect", to: "https://app.izcool.com.br/login" });
+    expect(decide("marketing", "/ativar", "production", "?a=1")).toEqual({ action: "redirect", to: "https://app.izcool.com.br/ativar?a=1" });
+    expect(decide("marketing", "/escola/alunos")).toEqual({ action: "redirect", to: "https://app.izcool.com.br/escola/alunos" });
+    for (const path of APP_PATHS_ON_MARKETING) expect(decide("marketing", path), path).toMatchObject({ action: "redirect" });
+  });
+
+  it("marketing address never serves the admin or the app APIs, and 404s the rest with the site's own page", () => {
+    for (const path of ["/admin", "/admin/contas", "/api/fotos/1", "/api/cron/purge"]) expect(decide("marketing", path), path).toEqual({ action: "notFound" });
+    expect(decide("marketing", "/nao-existe")).toEqual({ action: "rewrite", to: "/site/nao-existe" });
+    // Look-alikes of app paths are not app paths.
+    expect(decide("marketing", "/loginx")).toEqual({ action: "rewrite", to: "/site/loginx" });
+    expect(decide("marketing", "/escolas/x")).toEqual({ action: "rewrite", to: "/site/escolas/x" });
+  });
+
+  it("marketing address leaves files, health and robots alone", () => {
+    for (const path of ["/brand/zeca.svg", "/icons/favicon-32.png", "/api/health", "/robots.txt", "/sitemap.xml", "/manutencao"]) expect(decide("marketing", path), path).toEqual({ action: "next" });
+  });
+
+  it("/site/** on the marketing address redirects to the clean address", () => {
+    expect(decide("marketing", "/site")).toEqual({ action: "redirect", to: "/" });
+    expect(decide("marketing", "/site/escolas", "production", "?x=1")).toEqual({ action: "redirect", to: "/escolas?x=1" });
+  });
+
+  it("/site/** on the app or admin address: redirect to the site when it exists, 404 in production without it, open elsewhere", () => {
+    expect(decide("app", "/site/lojas", "production", "?x=1")).toEqual({ action: "redirect", to: "https://izcool.com.br/lojas?x=1" });
+    expect(decide("app", "/site")).toEqual({ action: "redirect", to: "https://izcool.com.br/" });
+    expect(decide("single", "/site/lojas")).toEqual({ action: "redirect", to: "https://izcool.com.br/lojas" });
+    expect(decide("app", "/site/lojas", "production", "", null)).toEqual({ action: "notFound" });
+    expect(decide("single", "/site/lojas", "production", "", null)).toEqual({ action: "notFound" });
+    expect(decide("app", "/site/lojas", "test", "", null)).toEqual({ action: "next" });
+    expect(decide("single", "/site", "local", "", null)).toEqual({ action: "next" });
+    expect(decide("other", "/site/lojas", "test", "", null)).toEqual({ action: "next" });
+    expect(decide("admin", "/site/lojas")).toEqual({ action: "notFound" });
+  });
+
+  it("the app address keeps everything as before, marketing paths included (they are not app routes)", () => {
+    for (const path of ["/", "/login", "/escola", "/alunos", "/contato"]) expect(decide("app", path), path).toEqual({ action: "next" });
+    expect(decide("app", "/admin")).toEqual({ action: "redirect", to: "https://admin.izcool.com.br/admin" });
+  });
+
+  it("does not change any decision when no marketing address is set", () => {
+    for (const kind of ["app", "other", "single"] as const) {
+      for (const path of ["/", "/login", "/escola", "/alunos"]) expect(decide(kind, path, "production", "", null), `${kind} ${path}`).toEqual({ action: "next" });
+    }
   });
 });

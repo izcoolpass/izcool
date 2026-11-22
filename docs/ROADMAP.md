@@ -78,6 +78,9 @@ Revisão jurídica dos textos legais (D43) depois do piloto.
 3. **Feito (D119, D120):** `admin.izcool.com.br` com sessão própria e verificação em duas etapas.
 4. **Feito (D121):** demo para o comercial em `demo.izcool.com.br`, no ar desde 2026-11-22.
 5. **Marca v1.1 e o Zeca:** primeiro no protótipo, depois no app e na página de apresentação.
+6. **Feito no código (D124), falta ligar:** o site de apresentação (home, alunos, escolas, lojas, segurança, contato) está
+   no repositório; para abrir em `izcool.com.br` o dono adiciona o domínio na Vercel e define `MARKETING_SITE_URL`
+   (passo a passo em [SUBDOMINIOS.md](SUBDOMINIOS.md) §2b).
 
 ## Depois do piloto, nesta ordem
 

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { demoDecision, hostDecision } from "@/shared/config/hosts";
+import { demoDecision, hostDecision, isSitePath, type HostKind } from "@/shared/config/hosts";
 import { ROUTE_ACCESS } from "@/shared/config/routes";
 import { findRouteRule } from "@/shared/domain/access";
 import { serverEnv } from "@/shared/infrastructure/env";
@@ -15,7 +15,7 @@ import { hasAuthCookie, refreshAuthCookies } from "@/shared/infrastructure/supab
 /** Private files that set their own `private` browser lifetime (D90, D91). */
 const PRIVATE_FILE_PREFIXES = ["/api/fotos/", "/api/logos/"];
 /** Set here and only here: a client-sent copy must never reach the app (M3). */
-const INTERNAL_REQUEST_HEADERS = ["x-nonce", "x-pathname", "content-security-policy"];
+const INTERNAL_REQUEST_HEADERS = ["x-nonce", "x-pathname", "x-surface", "content-security-policy"];
 
 /** Router prefetches: same gate and headers, but no Auth round trip (they are speculative). */
 function isPrefetch(headers: Headers): boolean {
@@ -35,19 +35,24 @@ export async function proxy(request: NextRequest) {
   const kind = requestHostKind(request.headers, env, request.nextUrl.hostname);
   const { pathname, search } = request.nextUrl;
   const demo = env.DEMO_MODE === "on";
-  const decision = demoDecision(demo, pathname) ?? hostDecision(kind, pathname, env.APP_ENV, env.ADMIN_SITE_URL, search);
+  const decision = demoDecision(demo, pathname) ?? hostDecision(kind, pathname, env.APP_ENV, env.ADMIN_SITE_URL, search, env.MARKETING_SITE_URL, env.NEXT_PUBLIC_SITE_URL);
   let response: NextResponse;
   if (decision.action === "notFound") response = new NextResponse(null, { status: 404 });
   else if (decision.action === "redirect") response = NextResponse.redirect(new URL(decision.to, request.url), 307);
-  else response = await pipeline(request, env);
+  else response = await pipeline(request, env, kind, decision.action === "rewrite" ? decision.to : null);
   // D121: the demo is never indexed, whatever the path.
   if (kind === "admin" || demo) response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 
-async function pipeline(request: NextRequest, env: ReturnType<typeof serverEnv>) {
+/**
+ * `rewriteTo` (D124) is the internal path a marketing address maps to (`/alunos` → `/site/alunos`): the
+ * route-access rule and the "site" surface follow it, while `x-pathname` keeps what the visitor typed.
+ */
+async function pipeline(request: NextRequest, env: ReturnType<typeof serverEnv>, kind: HostKind, rewriteTo: string | null) {
   const isProduction = env.APP_ENV === "production";
   const { pathname, search } = request.nextUrl;
+  const servedPath = rewriteTo ?? pathname;
 
   const maintenance = decideMaintenance({
     enabled: env.MAINTENANCE_MODE === "on",
@@ -70,7 +75,7 @@ async function pipeline(request: NextRequest, env: ReturnType<typeof serverEnv>)
   }
 
   const signedIn = hasAuthCookie(request.cookies.getAll().map((c) => c.name));
-  const rule = findRouteRule(ROUTE_ACCESS, pathname);
+  const rule = findRouteRule(ROUTE_ACCESS, servedPath);
   if (maintenance.kind !== "block" && rule?.access.kind !== "public" && !signedIn) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", `${pathname}${search}`);
@@ -90,6 +95,7 @@ async function pipeline(request: NextRequest, env: ReturnType<typeof serverEnv>)
   for (const name of INTERNAL_REQUEST_HEADERS) requestHeaders.delete(name);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("x-pathname", `${pathname}${search}`.slice(0, 300));
+  if (isSitePath(servedPath)) requestHeaders.set("x-surface", "site");
   requestHeaders.set("Content-Security-Policy", csp);
 
   const response =
@@ -99,12 +105,14 @@ async function pipeline(request: NextRequest, env: ReturnType<typeof serverEnv>)
           request: { headers: requestHeaders },
           headers: { "Retry-After": String(maintenance.retryAfterSeconds) },
         })
-      : NextResponse.next({ request: { headers: requestHeaders } });
+      : rewriteTo
+        ? NextResponse.rewrite(new URL(rewriteTo, request.url), { request: { headers: requestHeaders } })
+        : NextResponse.next({ request: { headers: requestHeaders } });
 
   for (const { name, value, options } of refreshed) response.cookies.set(name, value, options);
   response.headers.set("Content-Security-Policy", csp);
-  // Only the public landing page may be indexed (SPECKS V21).
-  if (pathname !== "/") response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  // Only the public landing page may be indexed (SPECKS V21), and D124: the marketing address, which is a site meant to be found.
+  if (pathname !== "/" && kind !== "marketing") response.headers.set("X-Robots-Tag", "noindex, nofollow");
   // Pages that render per-user data must never be stored by shared caches.
   if (signedIn && !PRIVATE_FILE_PREFIXES.some((p) => pathname.startsWith(p))) response.headers.set("Cache-Control", "private, no-store");
   return response;
