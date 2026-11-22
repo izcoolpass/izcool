@@ -46,7 +46,7 @@ function fakeDeps(overrides: Overrides = {}) {
     },
     adminAuth: { deleteAllFactors: track("deleteFactors", true), ...overrides.adminAuth },
     store: {
-      unusedCodeCount: vi.fn(async () => 7),
+      codeSummary: vi.fn(async () => ({ unused: 7, generatedAt: "2026-11-22 10:15:00+00" })),
       enable: track("enable", undefined),
       regenerate: track("regenerate", undefined),
       consumeRecoveryCode: track("consume", true),
@@ -268,7 +268,7 @@ describe("recoverAccess (lost phone)", () => {
 describe("readMfaStatus", () => {
   it("reports the factor's date and the unused codes", async () => {
     const { deps } = fakeDeps();
-    expect(await readMfaStatus(deps, actor)).toEqual({ enabled: true, enabledSince: new Date("2026-11-22T12:00:00Z"), unusedCodes: 7 });
+    expect(await readMfaStatus(deps, actor)).toEqual({ enabled: true, enabledSince: new Date("2026-11-22T12:00:00Z"), unusedCodes: 7, codesGeneratedAt: new Date("2026-11-22T10:15:00Z") });
   });
 
   it("claims nothing when Auth cannot be reached", async () => {
