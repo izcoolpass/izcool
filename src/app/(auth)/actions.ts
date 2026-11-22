@@ -9,6 +9,7 @@ import {
   changePassword,
   completeActivation,
   confirmEmailLink,
+  demoLogin,
   endSession,
   identityDeps,
   login,
@@ -49,6 +50,13 @@ export async function loginAction(_: FormState, data: FormData): Promise<FormSta
     { identifier: formText(data, "identifier"), password: formText(data, "password"), remember: formChecked(data, "remember"), next: formText(data, "next") || fallback },
     await requestContext(),
   );
+  if (!result.success) return result;
+  redirect(result.data.redirectTo as Route);
+}
+
+/** D121: one-click demo sign-in. Only the persona key is read; the use case refuses when demo mode is off. */
+export async function demoLoginAction(_: FormState, data: FormData): Promise<FormState> {
+  const result = await demoLogin(identityDeps(), { persona: formText(data, "persona") }, await requestContext());
   if (!result.success) return result;
   redirect(result.data.redirectTo as Route);
 }

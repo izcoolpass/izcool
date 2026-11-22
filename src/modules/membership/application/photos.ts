@@ -1,4 +1,5 @@
 import { formatWait, RATE_LIMITS } from "@/modules/security";
+import { DEMO_NO_UPLOAD } from "@/shared/domain/demo";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { PHOTO_BROWSER_CACHE_SECONDS, PHOTO_MAX_BYTES, photoFileInput, photoPath, photoReviewInput, sniffImageType, submitPhotoInput } from "../domain/photo";
 import type { DraftOutcome, MemberCard, MemberSelf, MembershipActor, MembershipDeps, PhotoViewer } from "./ports";
@@ -20,6 +21,7 @@ function cardOf(self: MemberSelf): MemberCard | null {
  * re-encodes it (4:5 around the face, no metadata) and it waits as a draft until confirmed.
  */
 export async function uploadPhoto(deps: MembershipDeps, self: MemberSelf, bytes: Uint8Array): Promise<Result<{ photoId: string }>> {
+  if (deps.demo) return photoError(DEMO_NO_UPLOAD); // D121: refused before the limiter, the sniffing and any storage (the action has already read the file)
   const card = cardOf(self);
   if (!card) return fail("FORBIDDEN");
   const limited = await throttle(deps, card, UPLOAD_RULES, "photo_upload");

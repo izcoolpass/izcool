@@ -13,6 +13,6 @@ const COPY = {
 } as const;
 
 /** D91 — the school logo (the card shows it on a white tile). */
-export function LogoForm({ logoUrl, upload, remove, disabled }: { logoUrl: string | null; upload: Action; remove: Action; disabled: boolean }) {
-  return <LogoUpload logoUrl={logoUrl} upload={upload} remove={remove} disabled={disabled} copy={COPY} />;
+export function LogoForm({ logoUrl, upload, remove, disabled, note }: { logoUrl: string | null; upload: Action; remove: Action; disabled: boolean; note?: string }) {
+  return <LogoUpload logoUrl={logoUrl} upload={upload} remove={remove} disabled={disabled} copy={COPY} note={note} />;
 }

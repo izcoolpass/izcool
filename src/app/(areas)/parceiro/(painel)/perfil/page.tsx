@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireActor } from "@/modules/identity";
 import { PartnerProfileForm, partnerActor, partnerCategories, partnerProfile } from "@/modules/partners";
+import { DEMO_NO_UPLOAD } from "@/shared/domain/demo";
+import { isDemoMode } from "@/shared/infrastructure/env";
 import { LogoUpload } from "@/shared/ui/logo-upload";
 import { PageHeader } from "@/shared/ui/navigation";
 import { removeLogoAction, updateProfileAction, uploadLogoAction } from "../actions";
@@ -28,7 +30,7 @@ export default async function StoreProfilePage() {
         profile={profile}
         categories={categories}
         action={updateProfileAction}
-        logo={<LogoUpload logoUrl={profile.logoUrl} upload={uploadLogoAction} remove={removeLogoAction} disabled={false} copy={LOGO_COPY} />}
+        logo={<LogoUpload logoUrl={profile.logoUrl} upload={uploadLogoAction} remove={removeLogoAction} disabled={isDemoMode()} copy={LOGO_COPY} note={isDemoMode() ? DEMO_NO_UPLOAD : undefined} />}
       />
     </div>
   );

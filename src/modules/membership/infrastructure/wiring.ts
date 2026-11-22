@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { Actor } from "@/modules/identity";
 import { rateLimiter, securityEvents } from "@/modules/security";
 import { analytics } from "@/shared/infrastructure/analytics";
-import { serverEnv } from "@/shared/infrastructure/env";
+import { isDemoMode, serverEnv } from "@/shared/infrastructure/env";
 import type { ErasureActor, ErasureDeps, MemberSelf, MembershipActor, MembershipDeps, PhotoViewer } from "../application/ports";
 import { activationCodeCrypto, activationCodeStore } from "./activation-code-store";
 import { changeRequestStore } from "./change-request-store";
@@ -20,7 +20,7 @@ export function membershipDeps(): MembershipDeps {
     store: memberStore, cpf: cpfProtector, limiter: rateLimiter, events: securityEvents, analytics: analytics(),
     imports: importStore, tokens: importTokens, codes: activationCodeStore, codeCrypto: activationCodeCrypto,
     requests: changeRequestStore, requestedValue: requestedValueSealer, photos: photoStore, photoFiles, images: photoProcessor,
-    newId: () => randomUUID(), hash: sha256Hex, now: () => Date.now(),
+    demo: isDemoMode(), newId: () => randomUUID(), hash: sha256Hex, now: () => Date.now(),
   };
 }
 

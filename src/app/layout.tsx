@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { brand } from "@/shared/config/brand";
+import { isDemoMode } from "@/shared/infrastructure/env";
+import { DemoBanner } from "@/shared/ui/demo-banner";
 import { Toaster } from "@/shared/ui/toaster";
 import { Analytics } from "./_shell/analytics";
 import { ServiceWorker } from "./_shell/service-worker";
@@ -35,6 +37,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <meta name="csp-nonce" nonce={nonce} />
       </head>
       <body className="min-h-dvh">
+        {isDemoMode() ? <DemoBanner /> : null}
         {children}
         <Toaster />
         <ServiceWorker />

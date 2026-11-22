@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { RATE_LIMITS, type RateCheck } from "@/modules/security";
+import { DEMO_NO_EMAIL, DEMO_NO_PASSWORD_CHANGE } from "@/shared/domain/demo";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { newPasswordSchema, parseLoginIdentifier } from "../domain/credentials";
 import { recentLinkLogin } from "../domain/link-login";
@@ -17,6 +18,8 @@ export const LINK_EXPIRED_MESSAGE = "Este link expirou. Peça um novo para conti
  * one budget (D98); the global ceiling bounds the emails actually sent (M7).
  */
 export async function requestRecovery(deps: IdentityDeps, raw: { identifier: string }, request: RequestInfo): Promise<Result<{ sent: true }>> {
+  // D121: no e-mail leaves the demo, and saying so reveals nothing (every account is fictional).
+  if (deps.demo) return fail("UNAVAILABLE", { message: DEMO_NO_EMAIL });
   const startedAt = deps.now();
   const identifier = parseLoginIdentifier(raw.identifier ?? "");
   if (!identifier) return fail("VALIDATION_FAILED", { fields: { identifier: ["Informe um e-mail ou um CPF válido."] } });
@@ -81,6 +84,8 @@ export async function changePassword(
   actor: { accountId: string; email: string },
   request: RequestInfo,
 ): Promise<Result<{ changed: true }>> {
+  // D121: a changed demo password would break the one-click login until the nightly reset.
+  if (deps.demo) return fail("UNAVAILABLE", { message: DEMO_NO_PASSWORD_CHANGE });
   const parsed = changeInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
 

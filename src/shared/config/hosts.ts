@@ -101,3 +101,11 @@ export function hostDecision(kind: HostKind, pathname: string, appEnv: AppEnv, a
 export function adminMfaRequired({ appEnv, hostKind }: { appEnv: AppEnv; hostKind: HostKind }): boolean {
   return appEnv === "production" || hostKind === "admin";
 }
+
+/**
+ * D121: the demo has no super admin. With demo mode on, `/admin` and everything under it answer 404 on
+ * any address (there is no admin address either). Null = the demo has no opinion about this path.
+ */
+export function demoDecision(demo: boolean, pathname: string): HostDecision | null {
+  return demo && isAdminPath(pathname) ? { action: "notFound" } : null;
+}

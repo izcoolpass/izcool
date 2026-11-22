@@ -78,3 +78,26 @@ describe("ALERT_EMAIL_TO is a lenient list (a typo never crashes a request)", ()
     warn.mockRestore();
   });
 });
+
+describe("demo mode (D121)", () => {
+  const secret = "s".repeat(32);
+
+  it("is off by default and when left blank", () => {
+    expect(parseServerEnv(valid).DEMO_MODE).toBe("off");
+    expect(parseServerEnv({ ...valid, DEMO_MODE: "", DEMO_LOGIN_SECRET: "" })).toMatchObject({ DEMO_MODE: "off", DEMO_LOGIN_SECRET: undefined });
+  });
+
+  it("needs a login secret of 32+ characters when on", () => {
+    expect(() => parseServerEnv({ ...valid, DEMO_MODE: "on" })).toThrow("DEMO_LOGIN_SECRET");
+    expect(() => parseServerEnv({ ...valid, DEMO_MODE: "on", DEMO_LOGIN_SECRET: "short" })).toThrow("at least 32");
+    expect(parseServerEnv({ ...valid, DEMO_MODE: "on", DEMO_LOGIN_SECRET: secret }).DEMO_MODE).toBe("on");
+  });
+
+  it("refuses an admin address when on", () => {
+    expect(() => parseServerEnv({ ...valid, DEMO_MODE: "on", DEMO_LOGIN_SECRET: secret, ADMIN_SITE_URL: "https://admin.demo.example.com" })).toThrow("ADMIN_SITE_URL");
+  });
+
+  it("a short secret is fine while demo mode is off", () => {
+    expect(parseServerEnv({ ...valid, DEMO_LOGIN_SECRET: "short" }).DEMO_MODE).toBe("off");
+  });
+});

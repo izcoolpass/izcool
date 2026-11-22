@@ -4,6 +4,11 @@ import { canonicalEmail } from "@/shared/domain/email";
 import type { LoginIdentifier } from "../domain/credentials";
 import type { AuthDirectory, AuthMailer, AuthSession, IdentityStore } from "./ports";
 
+/** The demo's derived passwords and the e-mail/password locks. Never reaches the client. */
+export interface DemoDeps {
+  passwordFor(email: string): string;
+}
+
 export type DigestDomain = "cpf" | "activation_code" | "subject";
 
 /** Everything the identity use cases touch, injected so they are unit-testable with fakes. */
@@ -16,6 +21,8 @@ export interface IdentityDeps {
   events: SecurityEventSink;
   /** Product metrics (anonymous, no personal data). Optional so tests can omit it. */
   analytics?: Analytics;
+  /** D121: set only when DEMO_MODE is on. Null/absent = normal behavior everywhere. */
+  demo?: DemoDeps | null;
   digest: (value: string, domain: DigestDomain) => string;
   now: () => number;
   sleep: (ms: number) => Promise<void>;

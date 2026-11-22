@@ -18,7 +18,7 @@ export interface LogoUploadCopy {
 }
 
 /** D91 — the logo goes through the server pipeline; shown whole on a white tile. Used by schools and stores. */
-export function LogoUpload({ logoUrl, upload, remove, disabled, copy }: { logoUrl: string | null; upload: Action; remove: Action; disabled: boolean; copy: LogoUploadCopy }) {
+export function LogoUpload({ logoUrl, upload, remove, disabled, copy, note }: { logoUrl: string | null; upload: Action; remove: Action; disabled: boolean; copy: LogoUploadCopy; note?: string }) {
   const [sent, send, sending] = useActionState(upload, null);
   const [removed, drop, dropping] = useActionState(withSuccessToast(remove, "Logo removido."), null);
   const problem = fieldErrors(sent, "logo");
@@ -35,7 +35,9 @@ export function LogoUpload({ logoUrl, upload, remove, disabled, copy }: { logoUr
             <span className="text-label-sm text-subtle-foreground">Sem logo</span>
           )}
         </span>
-        {disabled ? null : (
+        {disabled ? (
+          note ? <p className="text-[13px] leading-[18px] text-muted-foreground">{note}</p> : null
+        ) : (
           <div className="flex flex-wrap gap-2">
             <Form action={send} className="flex flex-wrap items-center gap-2">
               <label className="sr-only" htmlFor="logo-file">Arquivo do logo</label>

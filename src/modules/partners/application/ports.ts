@@ -99,4 +99,6 @@ export interface PartnersDeps {
   newId(): string;
   limiter: RateLimiter;
   events: SecurityEventSink;
+  /** D121: demo mode refuses logo uploads. */
+  demo?: boolean;
 }

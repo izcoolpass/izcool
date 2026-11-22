@@ -1,5 +1,6 @@
 import { RATE_LIMITS } from "@/modules/security";
 import { sniffImageType } from "@/shared/domain/image";
+import { DEMO_NO_UPLOAD } from "@/shared/domain/demo";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { PARTNER_LOGO_MAX_BYTES, partnerLogoFileInput, partnerLogoPath, partnerProfileInput } from "../domain/profile";
 import { overBudget, ownerOf } from "./guards";
@@ -21,6 +22,7 @@ export async function updatePartnerProfile(deps: PartnersDeps, actor: PartnerAct
 
 /** The logo goes through the server pipeline: bytes sniffed, re-encoded to WebP, no metadata (V16). */
 export async function uploadPartnerLogo(deps: PartnersDeps, actor: PartnerActor, bytes: Uint8Array): Promise<Result<{ saved: true }>> {
+  if (deps.demo) return logoError(DEMO_NO_UPLOAD); // D121: refused before the limiter, the sniffing and any storage (the action has already read the file)
   const who = await ownerOf(deps, actor);
   if (!who.success) return who;
   if (bytes.length === 0) return logoError("Escolha o arquivo do logo.");

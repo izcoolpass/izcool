@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next/server", () => ({ after: mocks.after }));
 vi.mock("@/shared/infrastructure/privileged-outbox-worker", () => ({ runOutbox: mocks.runOutbox }));
 vi.mock("@/shared/infrastructure/email/resend-sender", () => ({ deliverNotice: mocks.deliverNotice }));
-vi.mock("@/shared/infrastructure/env", () => ({ serverEnv: () => mocks.env }));
+vi.mock("@/shared/infrastructure/env", () => ({ serverEnv: () => mocks.env, isDemoMode: () => false }));
 vi.mock("@/shared/infrastructure/logger", () => ({ log: mocks.log }));
 vi.mock("@/shared/infrastructure/db/privileged", () => ({
   withSystemTransaction: async (_context: unknown, work: (tx: { execute: typeof mocks.execute }) => unknown) => work({ execute: mocks.execute }),

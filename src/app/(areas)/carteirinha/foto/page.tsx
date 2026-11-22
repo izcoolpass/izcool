@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { requireActor } from "@/modules/identity";
 import { memberSelf, OwnPhotoStatus, ownPhotos, PhotoGuide, PhotoUploader } from "@/modules/membership";
+import { DEMO_NO_UPLOAD } from "@/shared/domain/demo";
+import { isDemoMode } from "@/shared/infrastructure/env";
 import { Alert } from "@/shared/ui/alert";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { PageHeader } from "@/shared/ui/navigation";
@@ -19,7 +21,9 @@ export default async function MyPhotoPage() {
     <div className="flex flex-col gap-6">
       <PageHeader title="Minha foto" description="A foto é o que o atendente confere no balcão. Sem foto aprovada pela escola, os descontos ficam bloqueados." />
       {photos ? <OwnPhotoStatus photos={photos} /> : null}
-      {photos?.cardActive ? (
+      {isDemoMode() ? (
+        <Alert tone="info" title="Envio de foto desligado">{DEMO_NO_UPLOAD}</Alert>
+      ) : photos?.cardActive ? (
         <Card aria-labelledby="enviar">
           <CardHeader id="enviar" title={hasPhoto ? "Trocar a foto" : "Enviar sua foto"} />
           <div className="mt-4 flex flex-col gap-6">

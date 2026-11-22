@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](AGENTS.md) first (production passphrase, forbidden actions, commit identity).
 Source of truth: `SPECKS/` (architecture, data, security findings V01–V34) → `docs/DECISIONS.md`
-(D01–D112) → `docs/PRD.md`. Visual source of truth: `docs/design-system/izcool-pass-design-system.html`
+(D01–D121) → `docs/PRD.md`. Visual source of truth: `docs/design-system/izcool-pass-design-system.html`
 (the live `:root` block) + `docs/design-system/DESIGN-SYSTEM-IA.md`; Stitch screens are layout only (D69).
 UI copy is **pt-BR** ("você", no "!"); code, comments and identifiers are English.
 
@@ -81,12 +81,14 @@ supabase/migrations/ SQL-first migrations = source of truth (D75). Never edit an
 **Start of every session**
 - Read `docs/ROADMAP.md` (status, next steps), `git status`, `gh pr list`. Do not redo merged work.
 - Default target is the TEST environment (`izcoolpass/izcool-teste` repo, `izcool-teste` Supabase on the
-  old Supabase account, https://izcool-teste.vercel.app (confirm in Vercel)). Production rules: AGENTS.md.
+  old Supabase account, https://izcool-teste-alpha.vercel.app). Production rules: AGENTS.md.
 
 **Models and agents**
 - Main session: Opus 5.5 at medium reasoning; it plans, decides and reviews. Coding agents: Sonnet 5.5 at
   medium effort. Fable 5.2 only when it is available (rate limits); if a Fable agent stops on a limit,
   resume it later or hand the rest to Opus/Sonnet.
+- Haiku 5.5 only for very well-structured, predictable routines (fixed checklists, mechanical renames,
+  listing or counting). Anything that needs judgment or planning goes to Opus; code goes to Sonnet.
 - Larger rounds get an Opus review (read-only agent) before asking the owner about the PR.
 - Parallel agents each get an explicit list of files they own and a list they must not touch. No agent
   runs state-changing git, builds, migrations or the seed.

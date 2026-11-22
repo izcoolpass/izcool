@@ -31,20 +31,19 @@ AUTORIZO ENVIAR PARA IZCOOL PRODUCAO
 
 ## 2. Lista do que falta
 
-- [ ] 3. Domínio comprado e conta no Resend com o domínio verificado **(você)**
-- [ ] 4. Arquivo `.env.producao` no seu computador **(você, com ajuda)**
-- [ ] 5. Supabase de produção configurado (login, e-mail, endereços) **(você)**
-- [ ] 6. Projeto de produção na Vercel com as variáveis **(você)**
-- [ ] 7. Banco de produção criado pelas migrations **(você, no terminal)**
-- [ ] 8. Primeiro envio do código para produção (você digita o push)
-- [ ] 9. Primeiro super admin **(você, no terminal)**
+- [x] 3. Domínio comprado e conta no Resend com o domínio verificado **(você)**
+- [x] 4. Arquivo `.env.producao` no seu computador **(você, com ajuda)**
+- [x] 5. Supabase de produção configurado (login, e-mail, endereços) **(você)**
+- [x] 6. Projeto de produção na Vercel com as variáveis **(você)**
+- [x] 7. Banco de produção criado pelas migrations **(você, no terminal)**
+- [x] 8. Primeiro envio do código para produção (você digita o push)
+- [x] 9. Primeiro super admin **(você, no terminal)**
 - [ ] 11. Escola, alunos e loja do piloto cadastrados
 - [ ] 12. Roteiro de aceite com os 16 itens ✅
 
 ## 3. Domínio e e-mail (você)
 
-Sem isto, convite, ativação e "esqueci minha senha" **não chegam** a alunos e lojas: o e-mail embutido
-do Supabase só entrega para a equipe do projeto.
+Sem isto, convite, ativação e "esqueci minha senha" **não chegam** a alunos e lojas: o e-mail embutido do Supabase só entrega para a equipe do projeto.
 
 O domínio é `izcool.com.br` (registro.br). O sistema fica em `app.izcool.com.br`; o DNS é cuidado pela
 Cloudflare (grátis).
@@ -302,3 +301,73 @@ Siga o [ACEITE.md](ACEITE.md) inteiro, em produção, e anote o resultado de cad
 - Em **Settings → General** do `izcool-teste`, troque a **Default branch** para `main`.
 - Rulesets em repositório privado exigem o GitHub Pro numa conta pessoal gratuita. Se a página
   **Rulesets** pedir upgrade, pule este passo até você decidir.
+
+## Demonstração (demo.izcool.com.br) — configuração
+
+Passos únicos, só seus. A demonstração (D121) usa o projeto Supabase `izcool-demo` (conta
+`izcoolpass`), o repositório `izcool` e um projeto Vercel próprio, `izcool-demo`. Ela só tem dados
+inventados e é recriada toda noite. Operação do dia a dia: [OPERACAO.md](OPERACAO.md), seção 11.
+
+1. **Chaves novas.** No terminal, na pasta do projeto, rode `node scripts/gen-keys.mjs`. A saída traz
+   `COOKIE_KEYS`, `COOKIE_ACTIVE_KID`, `PII_KEYS`, `PII_ACTIVE_KID`, `PII_HMAC_KEY`, `CRON_SECRET` e
+   `MAINTENANCE_BYPASS_TOKEN`. **Gere um conjunto só para a demonstração: nunca reutilize o de
+   produção nem o de testes.** Gere também o segredo dos botões de login: `node -e
+   "console.log(require('crypto').randomBytes(32).toString('base64url'))"` (o resultado é o
+   `DEMO_LOGIN_SECRET`, com 43 caracteres; o mínimo é 32). Guarde tudo no gerenciador de senhas.
+2. **Supabase `izcool-demo`.** Em **Connect**, copie a URL do **Session pooler** (porta `5432`, usuário
+   `postgres.<ref>`; é a que o GitHub consegue usar, porque ele não tem IPv6) e a do **Transaction
+   pooler** (porta `6543`, para a Vercel). Em **Project Settings → API**, copie o **Project URL**, a
+   **publishable key** e a **secret key**. O `<ref>` são as 20 letras do Project URL.
+3. **Autenticação do `izcool-demo`.** Deixe o **SMTP personalizado desligado**, nenhum e-mail sai da
+   demonstração. **Confirm email** pode ficar como está (o script cria as contas já confirmadas). Em
+   **Authentication → URL Configuration**, **Site URL** = `https://demo.izcool.com.br` e, em **Redirect
+   URLs**, só `https://demo.izcool.com.br/**`. Deixe **Allow new users to sign up** desligado e o
+   schema `app` fora de **Exposed schemas** (D63).
+4. **Segredos do GitHub.** No repositório `izcool`: **Settings → Secrets and variables → Actions → New
+   repository secret**. Crie estes oito:
+
+   | Segredo | Valor |
+   | --- | --- |
+   | `DEMO_DATABASE_URL` | URL do **Session pooler** (porta `5432`) |
+   | `DEMO_SUPABASE_URL` | Project URL |
+   | `DEMO_SUPABASE_SECRET_KEY` | secret key (`sb_secret_...`) |
+   | `DEMO_PROJECT_REF` | o `<ref>` de 20 letras |
+   | `DEMO_PII_HMAC_KEY` | o `PII_HMAC_KEY` do passo 1 |
+   | `DEMO_PII_KEYS` | o `PII_KEYS` do passo 1, só o JSON (sem as aspas de fora) |
+   | `DEMO_PII_ACTIVE_KID` | o `PII_ACTIVE_KID` do passo 1 |
+   | `DEMO_LOGIN_SECRET` | o segredo dos botões de login |
+
+5. **Projeto Vercel.** Em [vercel.com](https://vercel.com): **Add New → Project → Import** o
+   repositório `izcool` e dê o nome `izcool-demo`. Em **Settings → Environments → Production → Branch
+   Tracking**, deixe `main`. Em **Environment Variables**, marque **Production** e cadastre:
+
+   | Variável | Valor |
+   | --- | --- |
+   | `APP_ENV` / `NEXT_PUBLIC_APP_ENV` | `production` / `production` |
+   | `DEMO_MODE` | `on` |
+   | `DEMO_LOGIN_SECRET` | o mesmo segredo do GitHub |
+   | `NEXT_PUBLIC_SITE_URL` | `https://demo.izcool.com.br` |
+   | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` / `SUPABASE_SECRET_KEY` | os do `izcool-demo` |
+   | `DATABASE_URL` | **Transaction pooler**, porta `6543` (não cadastre `DIRECT_DATABASE_URL`) |
+   | `PII_KEYS` / `PII_ACTIVE_KID` / `PII_HMAC_KEY` | **os mesmos** dos segredos `DEMO_PII_*` do GitHub |
+   | `COOKIE_KEYS` / `COOKIE_ACTIVE_KID` | os do passo 1 |
+   | `CRON_SECRET` / `MAINTENANCE_BYPASS_TOKEN` | os do passo 1 |
+   | `TRUSTED_IP_HEADER` | `x-vercel-forwarded-for` (como na produção, §4) |
+
+   **Não cadastre** `ADMIN_SITE_URL` (sem ele `/admin` responde 404), `RESEND_API_KEY` nem a chave do
+   Sentry. As chaves `PII_*` da Vercel e as do GitHub precisam ser idênticas: o banco é montado pelo
+   GitHub e lido pela Vercel.
+6. **Domínio.** Na Vercel, **Settings → Domains → Add**: `demo.izcool.com.br`. Copie o registro CNAME
+   que ela mostrar para o Cloudflare (**DNS → Records**), como no `app`, com a nuvem **cinza** ("DNS
+   only"). Espere **Valid Configuration**.
+7. **Marca do banco (uma vez, antes da primeira recriação).** No **SQL Editor** do `izcool-demo`, rode
+   `comment on database postgres is 'izcool-demo';`. A marca sobrevive à recriação e o script de reset
+   recusa qualquer banco que não a tenha, mesmo com os segredos certos. Nunca rode isso no `izcool-live`.
+8. **Primeira recriação.** No GitHub, repositório `izcool`: **Actions → Demo reset → Run workflow** (branch
+   `main`). Deve terminar verde em alguns minutos. Publique de novo o projeto `izcool-demo` na Vercel se
+   você cadastrou as variáveis depois do primeiro deploy.
+9. **Conferir.** Abra `https://demo.izcool.com.br/login` numa janela anônima: a faixa "Demonstração:
+   dados fictícios, recriados toda noite." aparece e cada botão (aluno, coordenação, secretaria, loja,
+   rede) entra sem senha. Na loja, para mostrar o balcão, abra **Atendentes**, escolha um atendente e
+   defina um PIN novo (os PINs da demonstração são sorteados e ninguém os conhece), depois abra o balcão
+   com esse PIN. O PIN some na recriação da noite.

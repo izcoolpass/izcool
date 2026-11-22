@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEMO_EMAIL_ONLY, isDemoEmail } from "@/shared/domain/demo";
 import { canonicalEmail } from "@/shared/domain/email";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { createSchoolInput, SCHOOL_STATUSES, SCHOOL_TRANSITIONS } from "../domain/school";
@@ -15,6 +16,7 @@ export async function createSchool(deps: TenancyDeps, actor: TenancyActor, raw: 
   const parsed = createSchoolInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
   const input = parsed.data;
+  if (deps.demo && !isDemoEmail(input.coordinatorEmail)) return fail("VALIDATION_FAILED", { message: DEMO_EMAIL_ONLY, fields: { coordinatorEmail: [DEMO_EMAIL_ONLY] } }); // D121
 
   const conflicts = await deps.store.findConflicts(input);
   if (Object.keys(conflicts).length > 0) return fail("CONFLICT", { message: "Alguns dados já estão em uso por outra escola.", fields: conflicts });
@@ -86,6 +88,7 @@ export async function correctCoordinatorEmail(deps: TenancyDeps, actor: TenancyA
   const parsed = correctEmailInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
   const { schoolId, accountId, email } = parsed.data;
+  if (deps.demo && !isDemoEmail(email)) return fail("VALIDATION_FAILED", { message: DEMO_EMAIL_ONLY, fields: { email: [DEMO_EMAIL_ONLY] } }); // D121
 
   const target = await deps.store.invitedCoordinator(schoolId, accountId);
   if (target === "not_invited") return fail("PRECONDITION_FAILED", { message: "Só é possível corrigir o e-mail antes de a pessoa ativar a conta." });

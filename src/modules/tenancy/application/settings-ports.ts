@@ -44,4 +44,6 @@ export interface SettingsDeps {
   limiter: RateLimiter;
   events: SecurityEventSink;
   newId(): string;
+  /** D121: demo mode refuses logo uploads. */
+  demo?: boolean;
 }

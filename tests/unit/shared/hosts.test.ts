@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminMfaRequired, classifyHost, hostDecision, normalizeHost, type HostConfig } from "@/shared/config/hosts";
+import { adminMfaRequired, classifyHost, demoDecision, hostDecision, normalizeHost, type HostConfig } from "@/shared/config/hosts";
 
 const config: HostConfig = { appUrl: "https://app.izcool.com.br", adminUrl: "https://admin.izcool.com.br", appEnv: "production" };
 
@@ -95,5 +95,18 @@ describe("adminMfaRequired (D120)", () => {
     expect(adminMfaRequired({ appEnv: "test", hostKind: "single" })).toBe(false);
     expect(adminMfaRequired({ appEnv: "test", hostKind: "app" })).toBe(false);
     expect(adminMfaRequired({ appEnv: "local", hostKind: "single" })).toBe(false);
+  });
+});
+
+describe("demoDecision (D121)", () => {
+  it("answers 404 for /admin and below only in demo mode", () => {
+    for (const path of ["/admin", "/admin/", "/admin/escolas", "/admin/a/b"]) {
+      expect(demoDecision(true, path), path).toEqual({ action: "notFound" });
+      expect(demoDecision(false, path), path).toBeNull();
+    }
+  });
+
+  it("has no opinion about other paths", () => {
+    for (const path of ["/", "/login", "/administrador", "/escola/admin"]) expect(demoDecision(true, path), path).toBeNull();
   });
 });

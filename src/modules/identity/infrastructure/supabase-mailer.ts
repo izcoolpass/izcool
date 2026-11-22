@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
-import { serverEnv } from "@/shared/infrastructure/env";
+import { isDemoMode, serverEnv } from "@/shared/infrastructure/env";
 import { log } from "@/shared/infrastructure/logger";
 import type { AuthMailer } from "../application/ports";
 
@@ -34,6 +34,7 @@ export async function confirmPassword(email: string, password: string): Promise<
  */
 export const supabaseMailer: AuthMailer = {
   async changePasswordWithCurrent(email, current, next) {
+    if (isDemoMode()) return "rejected"; // D121 (the use case already refuses; defense in depth)
     const client = statelessClient();
     const { data, error } = await client.auth.signInWithPassword({ email, password: current });
     if (error || !data.session) return "wrong_current";
@@ -45,6 +46,7 @@ export const supabaseMailer: AuthMailer = {
   },
 
   async requestEmailChange(email, current, next) {
+    if (isDemoMode()) return "failed"; // D121: no Auth mail leaves the demo
     const client = statelessClient();
     const { data, error } = await client.auth.signInWithPassword({ email, password: current });
     if (error?.status === 429 || error?.code === "over_request_rate_limit") return "rate_limited";
@@ -61,11 +63,13 @@ export const supabaseMailer: AuthMailer = {
   },
 
   async sendRecovery(email) {
+    if (isDemoMode()) return; // D121
     const { error } = await statelessClient().auth.resetPasswordForEmail(email, { redirectTo: `${serverEnv().NEXT_PUBLIC_SITE_URL}/redefinir-senha` });
     if (error) log.warn("recovery email not sent", { code: error.code ?? "unknown", status: error.status });
   },
 
   async sendLoginLink(email) {
+    if (isDemoMode()) return; // D121
     const { error } = await statelessClient().auth.signInWithOtp({
       email,
       options: { shouldCreateUser: false, emailRedirectTo: `${serverEnv().NEXT_PUBLIC_SITE_URL}/ativar/concluir` },

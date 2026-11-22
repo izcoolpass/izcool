@@ -77,7 +77,7 @@ Revisão jurídica dos textos legais (D43) depois do piloto.
    `post-deploy.yml`; configuração em [OPERACAO.md](OPERACAO.md) §2 e §4.
 2. **Saúde e observabilidade:** `/api/health`, Sentry e PostHog sem dado pessoal (D111).
 3. **Separação por endereço:** `admin.izcool.com.br` com sessão própria.
-4. **Demo** para o comercial em `demo.izcool.com.br`, com dados fictícios recriados toda noite.
+4. **Demo** para o comercial em `demo.izcool.com.br` (D121): código pronto (botões por perfil, faixa, sem e-mail, sem envio de foto, sem admin, reset às 3h pelo GitHub Actions). Falta o dono configurar o Supabase `izcool-demo`, os secrets do GitHub e o projeto Vercel `izcool-demo` (PILOTO, seção "Demonstração") e rodar o reset uma vez.
 5. **Marca v1.1 e o Zeca:** primeiro no protótipo, depois no app e na página de apresentação.
 
 ## Depois do piloto, nesta ordem

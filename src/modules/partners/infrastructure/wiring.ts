@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { deliverOutbox, type Actor } from "@/modules/identity";
 import { rateLimiter, securityEvents } from "@/modules/security";
 import { digest } from "@/shared/infrastructure/crypto/pii";
-import { serverEnv } from "@/shared/infrastructure/env";
+import { isDemoMode, serverEnv } from "@/shared/infrastructure/env";
 import { log } from "@/shared/infrastructure/logger";
 import type { PartnerActor, PartnersDeps, SchoolPartnersActor } from "../application/ports";
 import { privilegedInviteStore } from "./privileged-invite-store";
@@ -29,6 +29,7 @@ export function partnersDeps(): PartnersDeps {
     newId: () => randomUUID(),
     limiter: rateLimiter,
     events: securityEvents,
+    demo: isDemoMode(),
   };
 }
 

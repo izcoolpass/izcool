@@ -2,7 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { after } from "next/server";
 import { deliverNotice } from "@/shared/infrastructure/email/resend-sender";
-import { serverEnv } from "@/shared/infrastructure/env";
+import { isDemoMode, serverEnv } from "@/shared/infrastructure/env";
 import { sha256Hex } from "@/shared/infrastructure/crypto/timing-safe";
 import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
 import { log } from "@/shared/infrastructure/logger";
@@ -19,6 +19,7 @@ const uuidOrNull = (v: string | null | undefined) => (v && UUID.test(v) ? v : nu
  * (`email.not_configured`): the sink folds repeats of the same fingerprint, so it shows once an hour.
  */
 export const deliverNoticeRow: OutboxHandler = async (payload, row) => {
+  if (isDemoMode()) return { kind: "sent" }; // D121: the demo sends no mail; the row is settled
   const outcome = await deliverNotice(payload, row.id);
   if (outcome.kind === "failed" && outcome.code === "not_configured") {
     await dbSecurityEvents.record({ kind: "email.not_configured", severity: "warning", message: "RESEND_API_KEY não configurada: os avisos por e-mail não são enviados." });

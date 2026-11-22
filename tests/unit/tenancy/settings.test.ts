@@ -148,3 +148,13 @@ describe("logo pipeline", () => {
     expect(await toLogoWebp(new Uint8Array(huge), spec)).toBe("unreadable");
   });
 });
+
+describe("demo mode (D121)", () => {
+  it("refuses a logo before the pipeline runs", async () => {
+    const d = { ...deps(), demo: true };
+    const r = await uploadSchoolLogo(d, COORDINATOR, PNG);
+    expect(r).toMatchObject({ success: false, error: { message: "Na demonstração, o envio de fotos e logos está desligado." } });
+    expect(d.images.logo).not.toHaveBeenCalled();
+    expect(d.settings.setLogo).not.toHaveBeenCalled();
+  });
+});

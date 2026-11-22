@@ -10,3 +10,8 @@ export function serverEnv(): ServerEnv {
 }
 
 export type { ServerEnv } from "./schema";
+
+/** D121: true only on the demo deployment. Adapters that send e-mail or take uploads refuse in it. */
+export function isDemoMode(): boolean {
+  return serverEnv().DEMO_MODE === "on";
+}

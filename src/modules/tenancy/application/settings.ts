@@ -1,5 +1,6 @@
 import { formatWait, RATE_LIMITS } from "@/modules/security";
 import { sniffImageType } from "@/shared/domain/image";
+import { DEMO_NO_UPLOAD } from "@/shared/domain/demo";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { LOGO_MAX_BYTES, logoFileInput, logoPath, schoolSettingsInput } from "../domain/settings";
 import type { SettingsActor, SettingsDeps, SettingsEditor } from "./settings-ports";
@@ -35,6 +36,7 @@ export async function updateSchoolSettings(deps: SettingsDeps, actor: SettingsAc
 
 /** D91 — the logo goes through the server pipeline: bytes sniffed, re-encoded to WebP, no metadata. */
 export async function uploadSchoolLogo(deps: SettingsDeps, actor: SettingsActor, bytes: Uint8Array): Promise<Result<{ saved: true }>> {
+  if (deps.demo) return logoError(DEMO_NO_UPLOAD); // D121: refused before the limiter, the sniffing and any storage (the action has already read the file)
   const who = await editor(deps, actor);
   if (!who.success) return who;
   if (bytes.length === 0) return logoError("Escolha o arquivo do logo.");
