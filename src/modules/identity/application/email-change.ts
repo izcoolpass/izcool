@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { RATE_LIMITS } from "@/modules/security";
+import { DEMO_NO_EMAIL } from "@/shared/domain/demo";
 import { canonicalEmail } from "@/shared/domain/email";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { formatEmailChangeDate, nextEmailChangeAt } from "../domain/email-change";
@@ -32,6 +33,7 @@ export interface EmailChangeActor {
  * changes until it is opened (the confirm step applies it to the app rows).
  */
 export async function requestEmailChange(deps: IdentityDeps, actor: EmailChangeActor, raw: { email: string; currentPassword: string }): Promise<Result<{ sentTo: string }>> {
+  if (deps.demo) return fail("UNAVAILABLE", { message: DEMO_NO_EMAIL }); // D121
   const parsed = changeInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
   const { email, currentPassword } = parsed.data;

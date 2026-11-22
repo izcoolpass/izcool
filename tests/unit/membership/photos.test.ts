@@ -217,3 +217,13 @@ describe("card state (US4.1, D89)", () => {
     expect(cardState({ status: "active", expired: false, photo })).toBe("photo_missing");
   });
 });
+
+describe("demo mode (D121)", () => {
+  it("refuses a photo before the pipeline runs", async () => {
+    const d = { ...deps(), demo: true };
+    const r = await uploadPhoto(d, SELF, JPEG);
+    expect(r).toMatchObject({ success: false, error: { message: "Na demonstração, o envio de fotos e logos está desligado." } });
+    expect(d.images.portrait).not.toHaveBeenCalled();
+    expect(d.photos.createDraft).not.toHaveBeenCalled();
+  });
+});

@@ -56,6 +56,15 @@ describe("inviteStore (US6.1, V04, V12)", () => {
     expect(d.invites.ownerLookup).not.toHaveBeenCalled();
   });
 
+  it("in the demo, an e-mail outside @demo.izcool.com.br is refused on the field and creates nothing", async () => {
+    const d = deps();
+    d.demo = true;
+    expect(await inviteStore(d, coordinator, invite)).toMatchObject({ success: false, error: { code: "VALIDATION_FAILED", fields: { ownerEmail: ["Na demonstração, use um e-mail @demo.izcool.com.br."] } } });
+    expect(d.authUsers.ensureUser).not.toHaveBeenCalled();
+    expect(await inviteStore(d, coordinator, { ...invite, ownerEmail: "Dono@Demo.Izcool.com.br" })).toEqual({ success: true, data: { invited: true } });
+    expect(d.authUsers.ensureUser).toHaveBeenCalledTimes(1);
+  });
+
   it("a new e-mail creates the store, the account and the invite, then kicks the outbox", async () => {
     const d = deps();
     expect(await inviteStore(d, coordinator, invite)).toEqual({ success: true, data: { invited: true } });
@@ -162,6 +171,17 @@ describe("store owner writes (US6.3 to US6.5)", () => {
     const html = new TextEncoder().encode("<html><script>alert(1)</script></html>");
     expect(await uploadPartnerLogo(d, owner, html)).toMatchObject({ success: false, error: { fields: { logo: [expect.stringContaining("Formato")] } } });
     expect(await uploadPartnerLogo(d, owner, new Uint8Array(0))).toMatchObject({ success: false, error: { code: "VALIDATION_FAILED" } });
+    expect(d.profile.setLogo).not.toHaveBeenCalled();
+  });
+});
+
+describe("demo mode (D121)", () => {
+  it("refuses a partner logo before the pipeline runs", async () => {
+    const d = deps();
+    d.demo = true;
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
+    expect(await uploadPartnerLogo(d, owner, png)).toMatchObject({ success: false, error: { message: "Na demonstração, o envio de fotos e logos está desligado." } });
+    expect(d.images.logo).not.toHaveBeenCalled();
     expect(d.profile.setLogo).not.toHaveBeenCalled();
   });
 });

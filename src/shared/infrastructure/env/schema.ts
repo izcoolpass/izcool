@@ -84,6 +84,11 @@ const rawSchema = z.object({
 
   CSP_REPORT_URI: optionalString,
 
+  /** D121: the sales demo. "on" = one-click personas, banner, no e-mail, no uploads, no /admin. Off everywhere else. */
+  DEMO_MODE: z.preprocess(blankIsUnset, z.enum(["on", "off"]).default("off")),
+  /** D121: derives the fictional accounts' passwords (HMAC); never leaves the server. */
+  DEMO_LOGIN_SECRET: optionalString,
+
   // Observability (R1). All optional: without a DSN / key the SDKs are inert. SENTRY_AUTH_TOKEN (and
   // SENTRY_ORG / SENTRY_PROJECT) are read by next.config.ts at BUILD time only, so they are not here.
   SENTRY_DSN: optionalString,
@@ -121,6 +126,12 @@ export const serverEnvSchema = rawSchema.superRefine((env, ctx) => {
     issue("MAINTENANCE_BYPASS_TOKEN", "must be at least 24 characters");
   }
   if (env.CRON_SECRET && env.CRON_SECRET.length < 32) issue("CRON_SECRET", "must be at least 32 characters");
+
+  if (env.DEMO_MODE === "on") {
+    if (!env.DEMO_LOGIN_SECRET) issue("DEMO_LOGIN_SECRET", "is required when DEMO_MODE is on");
+    else if (env.DEMO_LOGIN_SECRET.length < 32) issue("DEMO_LOGIN_SECRET", "must be at least 32 characters");
+    if (env.ADMIN_SITE_URL) issue("ADMIN_SITE_URL", "must be unset when DEMO_MODE is on");
+  }
 
   if (env.APP_ENV === "production") {
     if (!env.NEXT_PUBLIC_SITE_URL.startsWith("https://")) issue("NEXT_PUBLIC_SITE_URL", "must be https in production");

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { RATE_LIMITS, type RateCheck } from "@/modules/security";
+import { DEMO_EMAIL_ONLY, isDemoEmail } from "@/shared/domain/demo";
 import { parseActivationCode } from "@/shared/domain/activation-code";
 import { parseCpf } from "@/shared/domain/cpf";
 import { parseBirthDate } from "@/shared/domain/date";
@@ -43,7 +44,9 @@ export async function startActivation(deps: IdentityDeps, raw: z.input<typeof st
   if (!code) fields.code = ["O código tem 8 letras e números, como no papel da escola."];
   if (!cpf) fields.cpf = ["Informe um CPF válido."];
   if (!birthDate) fields.birthDate = ["Informe a data no formato dd/mm/aaaa."];
-  if (!code || !cpf || !birthDate) return fail("VALIDATION_FAILED", { fields });
+  // D121: only fictitious accounts may exist in the demo, or the nightly reset would refuse the database.
+  if (deps.demo && !isDemoEmail(parsed.data.email)) fields.email = [DEMO_EMAIL_ONLY];
+  if (!code || !cpf || !birthDate || fields.email) return fail("VALIDATION_FAILED", { fields });
 
   const checks: RateCheck[] = [{ rule: RATE_LIMITS.activationCpf, key: cpf }];
   if (request.ip) checks.push({ rule: RATE_LIMITS.activationIp, key: request.ip });

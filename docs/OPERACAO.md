@@ -334,6 +334,41 @@ física offline).
 deixam de ser encontrados e os códigos e PINs deixam de valer. Só se faz com um plano escrito que
 recalcule todos os registros.
 
+## 11. Demonstração (demo.izcool.com.br)
+
+**O que é.** Uma cópia do sistema, com um banco separado (Supabase `izcool-demo`) e só dados
+inventados (escolas, alunos, lojas e usos de mentira). O comercial entra pelos botões da tela de login
+(aluno, coordenação, secretaria, loja e rede) e mostra o produto sem tocar em dado de aluno de verdade.
+Nenhum e-mail sai dela. Como montar: [PILOTO.md](PILOTO.md), seção "Demonstração".
+
+**Quando recria.** Todo dia às 3h da manhã (Brasília), e também depois de cada publicação que mude
+migrations ou os scripts da demonstração. A recriação apaga **tudo** do banco da demo e monta de novo,
+com o histórico dos últimos 60 dias. Quem mexer na demo durante o dia perde a mudança na madrugada.
+
+**Rodar na hora (você).** No GitHub, repositório `izcool`: **Actions → Demo reset → Run workflow**
+(branch `main`) e **Run workflow**. Leva alguns minutos; deve terminar verde.
+
+Se um perfil estragou durante o dia (carteirinha cancelada, escola suspensa), **Run workflow** em **Actions → Demo reset** restaura a demonstração na hora.
+
+**Se falhar.**
+
+1. Abra a execução vermelha em **Actions → Demo reset** e veja qual passo ficou vermelho
+   (`Reset, migrate and seed`). A falha da madrugada também abre um aviso em **Issues**.
+2. Se a mensagem disser `Missing secret for ...`, falta um segredo do GitHub: confira a lista no
+   [PILOTO.md](PILOTO.md), seção "Demonstração".
+3. Se disser `Refused: this database is not marked as the demo`, o banco não tem a marca da demonstração:
+   ou é o projeto errado (confira `DEMO_DATABASE_URL`) ou a marca nunca foi feita. Só no `izcool-demo`,
+   rode no SQL Editor `comment on database postgres is 'izcool-demo';` (PILOTO.md, seção "Demonstração").
+   Se disser `Refused: ... real accounts`, o banco tem uma conta que não é `@demo.izcool.com.br`.
+   **Não force**: o projeto Supabase configurado nos segredos pode ser o errado. Confira que
+   `DEMO_DATABASE_URL` é do `izcool-demo` e não do `izcool-live`.
+4. Se disser `Refused: ... DEMO_PROJECT_REF`, o endereço do banco, o endereço da API e o código do projeto
+   dos segredos não são do mesmo projeto. Corrija os segredos.
+5. Se for outro erro, rode de novo uma vez. Se repetir, mande o texto do erro ao assistente. Enquanto
+   isso a demonstração pode ficar vazia; o resto do sistema não é afetado.
+
+Nada disso mexe na produção: os scripts recusam qualquer banco que não seja o projeto da demonstração.
+
 ## Registro dos testes de restauração
 
 | Data | Backup usado | Quem fez | Resultado |

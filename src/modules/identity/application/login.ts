@@ -29,6 +29,8 @@ export function throttledMessage(seconds: number): string {
  *    burns their own budget, not the owner's (M4).
  */
 export async function login(deps: IdentityDeps, raw: LoginInput, request: RequestInfo): Promise<Result<{ redirectTo: string }>> {
+  // D121: the demo signs in through demoLogin only; this form must not let anyone burn a persona's limits.
+  if (deps.demo) return fail("NOT_FOUND");
   const startedAt = deps.now();
   const parsed = loginInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);

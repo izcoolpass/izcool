@@ -14,6 +14,8 @@ export async function deliverNotice(raw: unknown, outboxId: number): Promise<Not
   const payload = noticePayload.safeParse(raw);
   if (!payload.success) return { kind: "failed", error: "payload inválido" };
   const env = serverEnv();
+  // D121: the demo sends no mail. Report "sent" like deliverNoticeRow does, so the outbox row settles instead of piling up as a failure.
+  if (env.DEMO_MODE === "on") return { kind: "sent" };
   if (!env.RESEND_API_KEY) return { kind: "failed", error: "Envio de avisos não configurado (RESEND_API_KEY).", code: "not_configured" };
   const mail = buildNotice(payload.data, adminSiteUrl(env));
   if (!mail) return { kind: "failed", error: "payload inválido" };

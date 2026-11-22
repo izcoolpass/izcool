@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireActor } from "@/modules/identity";
 import { LogoForm, schoolSettings, SettingsForm, settingsActor } from "@/modules/tenancy";
+import { DEMO_NO_UPLOAD } from "@/shared/domain/demo";
+import { isDemoMode } from "@/shared/infrastructure/env";
 import { Alert } from "@/shared/ui/alert";
 import { PageHeader } from "@/shared/ui/navigation";
 import { removeLogoAction, updateSettingsAction, uploadLogoAction } from "../actions";
@@ -29,7 +31,7 @@ export default async function SchoolSettingsPage() {
         initial={{ brandColor: settings.brandColor, valueCaptureMode: settings.valueCaptureMode, whatsapp: settings.whatsapp }}
         action={updateSettingsAction}
         readOnly={readOnly}
-        logo={<LogoForm logoUrl={settings.logoUrl} upload={uploadLogoAction} remove={removeLogoAction} disabled={readOnly} />}
+        logo={<LogoForm logoUrl={settings.logoUrl} upload={uploadLogoAction} remove={removeLogoAction} disabled={readOnly || isDemoMode()} note={isDemoMode() ? DEMO_NO_UPLOAD : undefined} />}
       />
     </div>
   );

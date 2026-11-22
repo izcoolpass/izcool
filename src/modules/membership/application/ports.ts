@@ -195,6 +195,8 @@ export interface MembershipDeps {
   photos: PhotoStore;
   photoFiles: PhotoFiles;
   images: PhotoProcessor;
+  /** D121: demo mode refuses photo uploads. */
+  demo?: boolean;
   /** A fresh random UUID (photo file names). */
   newId(): string;
   /** SHA-256 hex of the uploaded bytes. */

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { deliverOutbox, type Actor } from "@/modules/identity";
 import { rateLimiter, securityEvents } from "@/modules/security";
+import { isDemoMode } from "@/shared/infrastructure/env";
 import { log } from "@/shared/infrastructure/logger";
 import type { NetworkReportDeps } from "../application/network-report";
 import type { TenancyActor, TenancyDeps } from "../application/ports";
@@ -18,6 +19,7 @@ export function tenancyDeps(): TenancyDeps {
   return {
     store: { ...privilegedSchoolStore, ...schoolStatusStore },
     authUsers: privilegedAuthUsers,
+    demo: isDemoMode(),
     // After the response is sent: the operator never waits on Auth's email API.
     outbox: { deliverSoon: () => after(() => deliverOutbox(5).catch((e: unknown) => log.error("outbox kick failed", {}, e))) },
   };
@@ -41,7 +43,7 @@ export function networkReportDeps(): NetworkReportDeps {
 }
 
 export function settingsDeps(): SettingsDeps {
-  return { settings: schoolSettingsStore, logoFiles, images: logoProcessor, limiter: rateLimiter, events: securityEvents, newId: () => randomUUID() };
+  return { settings: schoolSettingsStore, logoFiles, images: logoProcessor, limiter: rateLimiter, events: securityEvents, newId: () => randomUUID(), demo: isDemoMode() };
 }
 
 /** Staff of the active school; only the coordination (school_admin) may change its configuration. */

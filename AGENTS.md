@@ -63,3 +63,13 @@ digitado pelo dono é a autorização.
 - Mexeu em dependência? Regenere o lockfile no formato do CI antes de commitar:
   `npx npm@11 install --package-lock-only` (o npm 12 recusa os pacotes wasm do Tailwind com
   `EALLOWREMOTE`; o `npm install` local sozinho apaga entradas que o `npm ci` do CI exige).
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

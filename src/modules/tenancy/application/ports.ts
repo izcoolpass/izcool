@@ -48,4 +48,6 @@ export interface TenancyDeps {
   store: TenancyStore;
   authUsers: AuthUsers;
   outbox: OutboxKick;
+  /** D121: demo mode only accepts @demo.izcool.com.br addresses. */
+  demo?: boolean;
 }

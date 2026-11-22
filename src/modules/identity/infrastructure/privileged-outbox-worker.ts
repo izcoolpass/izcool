@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { canonicalEmail } from "@/shared/domain/email";
-import { serverEnv } from "@/shared/infrastructure/env";
+import { isDemoMode, serverEnv } from "@/shared/infrastructure/env";
 import { authAdmin } from "@/shared/infrastructure/supabase/privileged-admin";
 import { runOutbox, type OutboxHandler, type OutboxOptions, type OutboxOutcome, type OutboxRow } from "@/shared/infrastructure/privileged-outbox-worker";
 import { deliverNoticeRow } from "@/modules/security";
@@ -52,12 +52,17 @@ function explain(code: string | undefined, status: number | undefined): string {
   return `Falha no envio (${code ?? status ?? "desconhecida"}). Uma nova tentativa acontece automaticamente.`;
 }
 
+/** D121: the demo sends nothing; the row is settled as sent so no operator screen shows a failure. */
+const demoHandled: OutboxHandler = async () => ({ kind: "sent" });
+
 const HANDLERS: Record<string, OutboxHandler> = {
   "auth.invite": deliverInvite,
   "email.notice": deliverNoticeRow,
 };
 
+const DEMO_HANDLERS: Record<string, OutboxHandler> = { "auth.invite": demoHandled, "email.notice": demoHandled };
+
 /** Delivers due outbox rows (invites and notices). See `runOutbox` for leasing, backoff and the dead state. */
 export function deliverOutbox(limit = 10, options: Omit<OutboxOptions, "limit"> = {}): Promise<{ sent: number; retried: number; failed: number }> {
-  return runOutbox(HANDLERS, { ...options, limit });
+  return runOutbox(isDemoMode() ? DEMO_HANDLERS : HANDLERS, { ...options, limit });
 }

@@ -1,0 +1,91 @@
+name: Demo reset
+
+# Recreates the DEMO database every night (D121, docs/OPERACAO.md "Demonstração"): wipe, apply every
+# migration, seed fictitious data. Only the production repository runs it (it holds the DEMO_* secrets);
+# the test repository skips the job. The scripts refuse any database that is not the demo project.
+
+on:
+  schedule:
+    # Every day at 06:00 UTC = 03:00 in Brasília.
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - "scripts/seed-demo.mjs"
+      - "scripts/reset-demo.mjs"
+      - "scripts/lib/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-reset
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  reset:
+    name: Wipe, migrate and seed the demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.repository == 'izcoolpass/izcool'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Reset, migrate and seed
+        env:
+          # APP_ENV=test is what the scripts' guard expects. The demo Vercel project itself runs
+          # with APP_ENV=production; these two values never meet.
+          APP_ENV: test
+          # Must be the Supabase SESSION pooler URL (port 5432, user postgres.<ref>): GitHub runners
+          # have no IPv6, so the direct host db.<ref>.supabase.co does not work from here.
+          DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.DEMO_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.DEMO_SUPABASE_SECRET_KEY }}
+          DEMO_PROJECT_REF: ${{ secrets.DEMO_PROJECT_REF }}
+          ALLOWED_TEST_PROJECT_REFS: ${{ secrets.DEMO_PROJECT_REF }}
+          PII_HMAC_KEY: ${{ secrets.DEMO_PII_HMAC_KEY }}
+          PII_KEYS: ${{ secrets.DEMO_PII_KEYS }}
+          PII_ACTIVE_KID: ${{ secrets.DEMO_PII_ACTIVE_KID }}
+          DEMO_LOGIN_SECRET: ${{ secrets.DEMO_LOGIN_SECRET }}
+          DEMO_RESET_CONFIRM: apagar-dados-da-demo
+        run: |
+          set -euo pipefail
+          for v in DATABASE_URL NEXT_PUBLIC_SUPABASE_URL SUPABASE_SECRET_KEY DEMO_PROJECT_REF PII_HMAC_KEY PII_KEYS PII_ACTIVE_KID DEMO_LOGIN_SECRET; do
+            if [ -z "${!v}" ]; then echo "Missing secret for $v (see docs/PILOTO.md, Demonstração)"; exit 1; fi
+          done
+          node scripts/reset-demo.mjs
+          node scripts/migrate.mjs
+          node scripts/seed-demo.mjs
+
+  notify:
+    name: Open an issue when the reset fails
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: reset
+    # Only the nightly run: a failed push or manual run is already in front of someone.
+    if: ${{ always() && needs.reset.result == 'failure' && github.event_name == 'schedule' }}
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Open issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          today="$(date -u +%Y-%m-%d)"
+          printf 'A recriação noturna da demonstração falhou.\n\nExecução: %s\n\nAbra o link, veja qual comando ficou vermelho e consulte docs/OPERACAO.md, seção "Demonstração".\nA demonstração pode estar vazia ou desatualizada até o próximo sucesso.\n' "$RUN_URL" > "$RUNNER_TEMP/issue.md"
+          gh issue create --repo "$REPO" --title "Demonstração não foi recriada em $today" --body-file "$RUNNER_TEMP/issue.md"

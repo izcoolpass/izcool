@@ -8,6 +8,7 @@ export { accountIpKey, normaliseIp, subjectTag, type DigestDomain, type Identity
 export { confirmEmailLink } from "./application/email-link";
 export { acceptInvite } from "./application/invite";
 export { login } from "./application/login";
+export { demoLogin } from "./application/demo-login";
 export { changePassword, requestRecovery, resetPassword } from "./application/passwords";
 export { requestEmailChange } from "./application/email-change";
 export { nextEmailChangeAt, formatEmailChangeDate } from "./domain/email-change";
@@ -27,6 +28,7 @@ export { AccountEmail } from "./ui/account-email";
 export { ActivationForm } from "./ui/activation-form";
 export { AuthFrame, AuthHeading } from "./ui/auth-frame";
 export type { FormState } from "@/shared/ui/form-status";
+export { DemoLoginForm } from "./ui/demo-login-form";
 export { LoginForm } from "./ui/login-form";
 export { NewPasswordForm } from "./ui/new-password-form";
 export { ProfilePicker } from "./ui/profile-picker";

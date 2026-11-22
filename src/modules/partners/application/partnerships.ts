@@ -1,4 +1,5 @@
 import { RATE_LIMITS } from "@/modules/security";
+import { DEMO_EMAIL_ONLY, isDemoEmail } from "@/shared/domain/demo";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { inviteStoreInput, partnershipActionInput, transitionFor, type Side } from "../domain/invite";
 import { coordinatorOf, overBudget } from "./guards";
@@ -20,6 +21,8 @@ export async function inviteStore(deps: PartnersDeps, actor: SchoolPartnersActor
   const parsed = inviteStoreInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
   const input = parsed.data;
+  // D121: the demo only holds fictitious accounts, or the nightly reset would refuse the database.
+  if (deps.demo && !isDemoEmail(input.ownerEmail)) return fail("VALIDATION_FAILED", { message: DEMO_EMAIL_ONLY, fields: { ownerEmail: [DEMO_EMAIL_ONLY] } });
 
   const existing = await deps.invites.ownerLookup(input.ownerEmail);
   if (existing && (existing.status === "suspended" || existing.otherRoles || existing.partnerIds.length > 1)) {
