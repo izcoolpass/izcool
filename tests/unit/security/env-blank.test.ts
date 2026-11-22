@@ -23,7 +23,7 @@ describe("optional variables left blank count as unset", () => {
     const env = parseServerEnv({ ...valid, RESEND_API_KEY: "", EMAIL_FROM: "", ALERT_EMAIL_TO: "" });
     expect(env.RESEND_API_KEY).toBeUndefined();
     expect(env.ALERT_EMAIL_TO).toBeUndefined();
-    expect(env.EMAIL_FROM).toBe("izcool pass <nao-responda@izcool.com.br>");
+    expect(env.EMAIL_FROM).toBe("Izcool pass <nao-responda@izcool.com.br>");
   });
 
   it("the enum that once crashed production, and the other defaulted or constrained options", () => {

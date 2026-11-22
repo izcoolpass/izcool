@@ -22,7 +22,8 @@ describe("email.notice payload", () => {
 describe("buildNotice", () => {
   it("alert: pt-BR subject with the path and a link by code", () => {
     const mail = buildNotice({ kind: "alert", to: "a@b.co", data: { kind: "app.error", label: "Erro do servidor", severity: "warning", path: "/escola/x", message: "Erro", digest: "abc123" } }, SITE)!;
-    expect(mail.subject).toBe("[izcool pass] Erro do servidor: /escola/x");
+    expect(mail.subject).toBe("[Izcool pass] Erro do servidor: /escola/x");
+    expect(mail.html).toContain('src="https://app.izcool.com.br/brand/email-logo-600.png"');
     expect(mail.html).toContain('href="https://app.izcool.com.br/admin/seguranca?code=abc123"');
     expect(mail.text).toContain("https://app.izcool.com.br/admin/seguranca?code=abc123");
   });
@@ -30,12 +31,12 @@ describe("buildNotice", () => {
   it("alert without a digest links by kind", () => {
     const mail = buildNotice({ kind: "alert", to: "a@b.co", data: { kind: "counter.pin_lockout", severity: "critical", path: "", message: "" } }, SITE)!;
     expect(mail.text).toContain("/admin/seguranca?kind=counter.pin_lockout");
-    expect(mail.subject).toBe("[izcool pass] counter.pin_lockout");
+    expect(mail.subject).toBe("[Izcool pass] counter.pin_lockout");
   });
 
   it("alert uses the label the producer resolved, falling back to the raw kind", () => {
     const mail = buildNotice({ kind: "alert", to: "a@b.co", data: { kind: "counter.pin_lockout", label: "Balcão bloqueado por PIN", severity: "critical" } }, SITE)!;
-    expect(mail.subject).toBe("[izcool pass] Balcão bloqueado por PIN");
+    expect(mail.subject).toBe("[Izcool pass] Balcão bloqueado por PIN");
     expect(mail.text).toContain("Tipo: Balcão bloqueado por PIN");
   });
 
@@ -53,7 +54,7 @@ describe("buildNotice", () => {
 
   it("support_email_changed: fixed subject, masked address, contact", () => {
     const mail = buildNotice({ kind: "support_email_changed", to: "a@b.co", data: { newEmailMasked: "j***@gmail.com" } }, SITE)!;
-    expect(mail.subject).toBe("Seu e-mail do izcool pass foi alterado pelo suporte");
+    expect(mail.subject).toBe("Seu e-mail do Izcool pass foi alterado pelo suporte");
     expect(mail.text).toContain("j***@gmail.com");
     expect(mail.text).toContain("contato@izcool.com.br");
   });
@@ -65,9 +66,9 @@ describe("buildNotice", () => {
 
 describe("account notices (D117)", () => {
   it.each([
-    ["support_account_suspended", "Sua conta do izcool pass foi suspensa", "suspendeu a sua conta"],
-    ["support_account_reactivated", "Sua conta do izcool pass foi reativada", "reativou a sua conta"],
-    ["support_signed_out", "Você foi desconectado do izcool pass", "encerrou as suas sessões"],
+    ["support_account_suspended", "Sua conta do Izcool pass foi suspensa", "suspendeu a sua conta"],
+    ["support_account_reactivated", "Sua conta do Izcool pass foi reativada", "reativou a sua conta"],
+    ["support_signed_out", "Você foi desconectado do Izcool pass", "encerrou as suas sessões"],
   ] as const)("%s: pt-BR subject, what happened, and who to call", (kind, subject, what) => {
     const mail = buildNotice({ kind, to: "a@b.co", data: {} }, SITE)!;
     expect(mail.subject).toBe(subject);

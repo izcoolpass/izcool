@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -18 340 382" width="340" height="382" role="img" aria-label="izcool monograma">
+<title>izcool monograma</title>
+<g fill="#FFFFFF">
+  <path id="i-z" d="M20 105 L71 112 L54 270 Q53 283 67 281 L197 172 L109 161 Q105 160 106 155 L110 118 Q111 114 117 115 L267 132 Q273 133 273 139 L269 163 Q268 172 260 178 L103 318 C86 335 56 339 35 328 C14 317 3 299 2 275 Z"/>
+  <path id="onda" d="M127 318 C150 285 165 281 178 282 C195 283 205 293 222 295 C245 298 262 288 278 273 L305 305 C306 308 305 309 303 311 C280 340 250 348 222 340 C190 332 160 318 127 320 Z"/>
+  <circle id="ponto-i" cx="52" cy="53" r="32"/>
+</g>
+<path id="arco-i" d="M44 -1 A52 52 0 0 1 102 52" fill="none" stroke="#2EC4B6" stroke-width="12" stroke-linecap="round"/>
+</svg>
