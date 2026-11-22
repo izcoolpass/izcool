@@ -1,6 +1,6 @@
 import "server-only";
 import { serverEnv } from "@/shared/infrastructure/env";
-import { buildNotice, noticePayload, outcomeFromStatus, type NoticeOutcome } from "./notice-email";
+import { adminSiteUrl, buildNotice, noticePayload, outcomeFromStatus, type NoticeOutcome } from "./notice-email";
 
 const RESEND_URL = "https://api.resend.com/emails";
 const TIMEOUT_MS = 10_000;
@@ -15,7 +15,7 @@ export async function deliverNotice(raw: unknown, outboxId: number): Promise<Not
   if (!payload.success) return { kind: "failed", error: "payload inválido" };
   const env = serverEnv();
   if (!env.RESEND_API_KEY) return { kind: "failed", error: "Envio de avisos não configurado (RESEND_API_KEY).", code: "not_configured" };
-  const mail = buildNotice(payload.data, env.NEXT_PUBLIC_SITE_URL);
+  const mail = buildNotice(payload.data, adminSiteUrl(env));
   if (!mail) return { kind: "failed", error: "payload inválido" };
 
   let response: Response;

@@ -17,12 +17,11 @@ export interface CookieWriteOptions {
 /**
  * Rewrites whatever @supabase/ssr proposes (it forces httpOnly:false and 400 days) into our policy:
  * HttpOnly, Secure outside plain-http local dev, SameSite=Lax, 30 days — or no expiry at all for a
- * session-only login. Deletions (maxAge 0) are kept as deletions.
+ * session-only login. Never a `domain` (D119): cookies stay host-only so the app and admin addresses keep separate sessions. Deletions (maxAge 0) are kept as deletions.
  */
 export function hardenAuthCookie(options: CookieWriteOptions, { sessionOnly, secure }: { sessionOnly: boolean; secure: boolean }): CookieWriteOptions {
   const deleting = options.maxAge === 0 || (options.expires !== undefined && options.expires.getTime() <= Date.now());
   const base: CookieWriteOptions = { path: options.path ?? "/", httpOnly: true, secure, sameSite: "lax" };
-  if (options.domain) base.domain = options.domain;
   if (deleting) return { ...base, maxAge: 0 };
   return sessionOnly ? base : { ...base, maxAge: SESSION_MAX_AGE_SECONDS };
 }

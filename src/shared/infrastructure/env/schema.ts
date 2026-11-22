@@ -55,6 +55,8 @@ const optionalString = z
 const rawSchema = z.object({
   APP_ENV: z.enum(["local", "test", "production"]),
   NEXT_PUBLIC_SITE_URL: z.url(),
+  /** D119: the super admin's own address. Unset (or blank) = single-address mode, everything behaves as before. */
+  ADMIN_SITE_URL: z.preprocess(blankIsUnset, z.url().optional()),
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(20),
   SUPABASE_SECRET_KEY: z.string().min(20),
@@ -123,6 +125,12 @@ export const serverEnvSchema = rawSchema.superRefine((env, ctx) => {
   if (env.APP_ENV === "production") {
     if (!env.NEXT_PUBLIC_SITE_URL.startsWith("https://")) issue("NEXT_PUBLIC_SITE_URL", "must be https in production");
     if (/localhost|127\.0\.0\.1/.test(env.NEXT_PUBLIC_SITE_URL)) issue("NEXT_PUBLIC_SITE_URL", "cannot be localhost in production");
+    if (env.ADMIN_SITE_URL) {
+      if (!env.ADMIN_SITE_URL.startsWith("https://")) issue("ADMIN_SITE_URL", "must be https in production");
+      if (new URL(env.ADMIN_SITE_URL).hostname.toLowerCase() === new URL(env.NEXT_PUBLIC_SITE_URL).hostname.toLowerCase()) {
+        issue("ADMIN_SITE_URL", "must have a different hostname than NEXT_PUBLIC_SITE_URL");
+      }
+    }
     if (!env.TRUSTED_IP_HEADER) issue("TRUSTED_IP_HEADER", "is required in production");
     if (!env.CRON_SECRET) issue("CRON_SECRET", "is required in production");
   }

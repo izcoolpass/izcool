@@ -16,6 +16,13 @@ describe("auth cookie policy (V02)", () => {
     expect(out).toEqual({ path: "/", httpOnly: true, secure: true, sameSite: "lax", maxAge: SESSION_MAX_AGE_SECONDS });
   });
 
+  it("D119: never sets a cookie domain, so app and admin sessions stay separate", () => {
+    for (const sessionOnly of [true, false]) {
+      expect(hardenAuthCookie({ domain: ".izcool.com.br", maxAge: 60 }, { sessionOnly, secure: true })).not.toHaveProperty("domain");
+      expect(hardenAuthCookie({ domain: ".izcool.com.br", maxAge: 0 }, { sessionOnly, secure: true })).not.toHaveProperty("domain");
+    }
+  });
+
   it("drops the expiry for session-only logins and keeps deletions as deletions", () => {
     expect(hardenAuthCookie({ maxAge: 400 * 86400 }, { sessionOnly: true, secure: true }).maxAge).toBeUndefined();
     expect(hardenAuthCookie({ maxAge: 0 }, { sessionOnly: false, secure: true }).maxAge).toBe(0);

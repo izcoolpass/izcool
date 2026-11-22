@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as ProxySession from "@/shared/infrastructure/supabase/proxy-session";
 
-const env = { APP_ENV: "test", MAINTENANCE_MODE: "off", MAINTENANCE_RETRY_AFTER: 600, MAINTENANCE_BYPASS_TOKEN: undefined, CSP_REPORT_URI: undefined };
+const env = { APP_ENV: "test", MAINTENANCE_MODE: "off", MAINTENANCE_RETRY_AFTER: 600, MAINTENANCE_BYPASS_TOKEN: undefined, CSP_REPORT_URI: undefined, NEXT_PUBLIC_SITE_URL: "https://app.test", ADMIN_SITE_URL: undefined as string | undefined };
 const refresh = vi.fn(async () => []);
 
 vi.mock("@/shared/infrastructure/env", () => ({ serverEnv: () => env }));
@@ -21,6 +21,8 @@ function request(path: string, headers: Record<string, string> = {}) {
 describe("proxy (M3)", () => {
   beforeEach(() => {
     env.MAINTENANCE_MODE = "off";
+    env.ADMIN_SITE_URL = undefined;
+    env.APP_ENV = "test";
     refresh.mockClear();
   });
 
@@ -56,5 +58,44 @@ describe("proxy (M3)", () => {
     const response = await proxy(request("/escola", PREFETCH));
     expect(response.status).toBe(503);
     expect(response.headers.get("Retry-After")).toBe("600");
+  });
+
+  describe("host policy (D119)", () => {
+    const hostRequest = (host: string, path: string, headers: Record<string, string> = {}) =>
+      new NextRequest(`https://${host}${path}`, { headers: { host, cookie: "sb-abc-auth-token=x", ...headers } });
+
+    beforeEach(() => {
+      env.ADMIN_SITE_URL = "https://admin.test";
+    });
+
+    it("404s non-admin routes on the admin host and marks every response noindex", async () => {
+      const blocked = await proxy(hostRequest("admin.test", "/escola"));
+      expect(blocked.status).toBe(404);
+      expect(blocked.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+      const root = await proxy(hostRequest("admin.test", "/"));
+      expect(root.status).toBe(307);
+      expect(root.headers.get("location")).toBe("https://admin.test/admin");
+      expect(root.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+      const allowed = await proxy(hostRequest("admin.test", "/admin/contas"));
+      expect(allowed.headers.get("Content-Security-Policy")).toContain("'nonce-");
+      expect(allowed.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    });
+
+    it("redirects /admin on the app host to the admin host, keeping the query", async () => {
+      const response = await proxy(hostRequest("app.test", "/admin/seguranca?code=1"));
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe("https://admin.test/admin/seguranca?code=1");
+    });
+
+    it("ignores X-Forwarded-Host", async () => {
+      const response = await proxy(hostRequest("app.test", "/escola", { "x-forwarded-host": "admin.test" }));
+      expect(response.status).not.toBe(404);
+    });
+
+    it("opens everything on preview hosts outside production and hides the admin in production", async () => {
+      expect((await proxy(hostRequest("preview.vercel.app", "/admin"))).headers.get("location")).toBeNull();
+      env.APP_ENV = "production";
+      expect((await proxy(hostRequest("preview.vercel.app", "/admin"))).status).toBe(404);
+    });
   });
 });

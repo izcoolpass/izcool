@@ -19,6 +19,11 @@ export interface NoticeMail {
   text: string;
 }
 
+/** D119: links to admin pages (the only links these mails carry) use the admin address when there is one. */
+export function adminSiteUrl(env: { ADMIN_SITE_URL?: string | undefined; NEXT_PUBLIC_SITE_URL: string }): string {
+  return env.ADMIN_SITE_URL ?? env.NEXT_PUBLIC_SITE_URL;
+}
+
 export const SUPPORT_CONTACT = "contato@izcool.com.br";
 
 export function escapeHtml(value: string): string {
