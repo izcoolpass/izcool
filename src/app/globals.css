@@ -2,9 +2,11 @@
 
 /* =====================================================================
    izcool pass design tokens — brand identity v1.3 (cobalto / noite / menta / gelo).
-   Source: izcool-final-design/brand.json (product) + PRINCIPIOS-DE-DESIGN.md §9; mirrored token by token in
-   the FigCraft prototype (design/prototype/lib/tokens.mjs). Semantic tokens live in :root so dark mode and the
-   light islands swap values without `dark:` pairs in components. Tailwind reads them via @theme inline.
+   Source: docs/design-system/DESIGN-SYSTEM-IA.md (in this repo; the live :root of
+   docs/design-system/izcool-pass-design-system.html mirrors it). Upstream only: the owner's brand folder
+   (izcool-final-design/brand.json `product` + PRINCIPIOS-DE-DESIGN.md section 9) and the FigCraft prototype tokens.
+   Semantic tokens live in :root so dark mode and the light islands swap values without `dark:` pairs in
+   components. Tailwind reads them via @theme inline.
    Menta is an accent for SHAPES only (seal, dots, fills): never a text colour on white, gelo or cobalto.
    ===================================================================== */
 
@@ -49,13 +51,13 @@
   --cobalt: #1a4bff;
   --cobalt-deep: #0f2fb8;
 
-  /* Status — always color + icon + text. Approved = menta (fill) + noite (text). */
-  --approved: #0d0b26;
+  /* Status — always color + icon + text. Approved = menta (fill + noite text on the fill); success text/icon = dark teal #0b6e72. */
+  --approved: #0b6e72;
   --approved-bg: #e0f7f4;
   --approved-fill: #2ec4b6;
   --denied: #b60005;
   --denied-bg: #fff2f0;
-  --denied-fill: #ff3b30;
+  --denied-fill: #db1714;
   --warning: #8b4f00;
   --warning-bg: #fff3e9;
   --warning-dot: #ff9500;
@@ -103,7 +105,7 @@
     --brand-soft-fg: #c9d4ff;
     --focus: #8fa8ff;
     --mint-soft: #0f3b44;
-    --approved: #e0f7f4;
+    --approved: #7de3d6;
     --approved-bg: #0f3b44;
     --denied: #ff7969;
     --denied-bg: #4a0001;
@@ -143,7 +145,7 @@
   --brand-soft-fg: #c9d4ff;
   --focus: #8fa8ff;
   --mint-soft: #0f3b44;
-  --approved: #e0f7f4;
+  --approved: #7de3d6;
   --approved-bg: #0f3b44;
   --denied: #ff7969;
   --denied-bg: #4a0001;
@@ -175,7 +177,7 @@
   --brand-soft-fg: #0f2fb8;
   --focus: #1a4bff;
   --mint-soft: #e0f7f4;
-  --approved: #0d0b26;
+  --approved: #0b6e72;
   --approved-bg: #e0f7f4;
   --denied: #db1714;
   --denied-bg: #fff2f0;
@@ -202,17 +204,17 @@
   --color-neutral-850: #38383a;
   --color-neutral-900: #333335;
   --color-neutral-950: #0d0b26;
-  --color-blue-50: #f0f6ff;
-  --color-blue-100: #ddebff;
-  --color-blue-200: #bed9ff;
-  --color-blue-300: #98c3ff;
-  --color-blue-400: #6ca9ff;
+  --color-blue-50: #f6f8ff;
+  --color-blue-100: #eef2ff;
+  --color-blue-200: #d9e1ff;
+  --color-blue-300: #b3c4ff;
+  --color-blue-400: #8fa8ff;
   --color-blue-500: #1a4bff;
   --color-blue-600: #1640e3;
   --color-blue-700: #0f2fb8;
-  --color-blue-800: #004597;
-  --color-blue-900: #003271;
-  --color-blue-950: #00214f;
+  --color-blue-800: #0b2596;
+  --color-blue-900: #101a6e;
+  --color-blue-950: #0d0b26;
   --color-green-50: #e1ffe3;
   --color-green-100: #b7ffbf;
   --color-green-200: #7bf690;
@@ -419,18 +421,40 @@
   }
 }
 
-/* Outfit on the display styles only (headings, numbers, buttons); every other style stays Inter. */
-@layer utilities {
-  .text-headline-lg,
-  .text-headline-md,
-  .text-headline-sm,
-  .text-title-md,
-  .text-label-md,
-  .text-code-lg,
-  .text-stat,
-  .text-highlight {
-    font-family: var(--font-display);
-  }
+/* Outfit on the display styles only (headings, numbers, buttons); every other style stays Inter.
+   Tailwind v4 has no `--text-*--font-family` theme key, so each display style also registers a
+   font-family through @utility (a plain `@layer utilities` rule is not a utility: no variants, no ordering).
+   Elements whose type style gets swapped (e.g. a large button) use `font-display` directly. */
+@utility text-headline-lg {
+  font-family: var(--font-display);
+}
+
+@utility text-headline-md {
+  font-family: var(--font-display);
+}
+
+@utility text-headline-sm {
+  font-family: var(--font-display);
+}
+
+@utility text-title-md {
+  font-family: var(--font-display);
+}
+
+@utility text-label-md {
+  font-family: var(--font-display);
+}
+
+@utility text-code-lg {
+  font-family: var(--font-display);
+}
+
+@utility text-stat {
+  font-family: var(--font-display);
+}
+
+@utility text-highlight {
+  font-family: var(--font-display);
 }
 
 @utility tabular {

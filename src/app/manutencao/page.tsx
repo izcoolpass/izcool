@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Em manutenção", robots: { index: f
 export default function MaintenancePage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-3 px-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Estamos em manutenção</h1>
+      <h1 className="font-display text-2xl font-semibold tracking-tight">Estamos em manutenção</h1>
       <p>Voltamos em alguns minutos. Seus dados estão seguros e nada foi perdido.</p>
     </main>
   );

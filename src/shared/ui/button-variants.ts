@@ -7,7 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 export const buttonVariants = cva(
   [
     "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control border border-transparent",
-    "text-label-md select-none no-underline cursor-pointer",
+    "font-display text-label-md select-none no-underline cursor-pointer",
     "transition-colors duration-[120ms] ease-enter",
     "outline-none data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-focus",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",

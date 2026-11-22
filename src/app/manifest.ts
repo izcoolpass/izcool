@@ -15,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
     prefer_related_applications: false,
     categories: ["education", "lifestyle"],
     orientation: "portrait",
-    background_color: "#ffffff",
+    background_color: "#f6f8ff",
     theme_color: brand.themeColor,
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

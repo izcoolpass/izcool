@@ -31,6 +31,7 @@ const TEXT_PAIRS: Array<[fg: string, bg: string]> = [
   ["brand-text", "card"],
   ["brand-soft-fg", "brand-soft"],
   ["approved", "approved-bg"],
+  ["approved", "card"],
   ["denied", "denied-bg"],
   ["warning", "warning-bg"],
   ["inverse-fg", "inverse-bg"],

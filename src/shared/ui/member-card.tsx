@@ -75,7 +75,7 @@ export function MemberCard({ school, member, photoUrl, photoDate, title = "Carte
             <UserRound aria-hidden className="-mb-3.5 size-28 stroke-1" />
           )}
         </div>
-        <h2 className="text-lg leading-6 font-bold tracking-[-0.01em] text-neutral-950">{member.fullName}</h2>
+        <h2 className="font-display text-lg leading-6 font-bold tracking-[-0.01em] text-neutral-950">{member.fullName}</h2>
         <p className="text-xs text-neutral-600">
           {member.roleLabel} · {school.name}
         </p>

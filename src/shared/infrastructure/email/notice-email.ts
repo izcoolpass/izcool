@@ -37,7 +37,7 @@ function page(title: string, paragraphs: readonly string[], link?: { url: string
   const body = paragraphs.map((p) => `<p style="margin:0 0 12px">${escapeHtml(p)}</p>`).join("");
   const anchor = link ? `<p style="margin:0 0 12px"><a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a></p>` : "";
   return {
-    html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><h1 style="font-size:18px;margin:0 0 16px">${escapeHtml(title)}</h1>${body}${anchor}</div>`,
+    html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#0d0b26"><h1 style="font-size:18px;margin:0 0 16px">${escapeHtml(title)}</h1>${body}${anchor}</div>`,
     text: [title, ...paragraphs, ...(link ? [`${link.label}: ${link.url}`] : [])].join("\n\n"),
   };
 }

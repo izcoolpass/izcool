@@ -10,7 +10,7 @@ export function StatCard({ label, value, hint, icon, trend }: { label: string; v
         {label}
         {icon ? <span className="grid size-8 place-items-center rounded-control bg-brand-soft text-brand-soft-foreground [&_svg]:size-4">{icon}</span> : null}
       </dt>
-      <dd className="tabular text-headline-sm font-bold tracking-[-0.02em] sm:text-stat">{value}</dd>
+      <dd className="tabular font-display text-headline-sm font-bold tracking-[-0.02em] sm:text-stat">{value}</dd>
       {trend || hint ? (
         <dd className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           {trend ? (
@@ -47,7 +47,7 @@ export function HighlightCard({ label, value, description, children }: { label: 
   return (
     <section className="flex flex-wrap items-end justify-between gap-5 rounded-sheet bg-linear-135 from-blue-600 to-blue-700 p-7 text-white">
       <div>
-        <h2 className="text-xs font-semibold tracking-[0.06em] uppercase opacity-90">{label}</h2>
+        <h2 className="text-xs font-semibold opacity-90">{label}</h2>
         <p className="tabular mt-1.5 text-highlight tracking-[-0.03em]">{value}</p>
         {description ? <p className="mt-2 max-w-[52ch] text-body-md">{description}</p> : null}
       </div>

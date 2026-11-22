@@ -30,7 +30,7 @@ function QueueCard({ photo }: { photo: QueuedPhoto }) {
     <li className="flex flex-col gap-3 rounded-card bg-card p-4 ring-1 ring-card-ring">
       <PhotoReview photoId={photo.id} memberName={photo.fullName} action={reviewPhotoAction} photos={{ url: photo.url, currentUrl: photo.currentUrl }} thumbnails={thumbnails}>
         <div className="flex flex-col">
-          <h2 className="font-semibold">{photo.fullName}</h2>
+          <h2 className="font-display font-semibold">{photo.fullName}</h2>
           <p className="tabular text-label-sm text-muted-foreground">
             {KIND_LABEL[photo.kind]} · {photo.memberCode}
             {photo.detail ? ` · ${photo.detail}` : ""}

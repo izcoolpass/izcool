@@ -35,7 +35,7 @@ export function MobileMenu({ title, groups, footer, mark }: { title: ReactNode; 
             <nav aria-label="Menu completo" className="flex flex-col gap-4">
               {groups.map((group, i) => (
                 <div key={group.title ?? i} className="flex flex-col gap-0.5">
-                  {group.title ? <p className="px-3 pb-1 text-xs font-semibold tracking-[0.06em] text-subtle-foreground uppercase">{group.title}</p> : null}
+                  {group.title ? <p className="px-3 pb-1 text-xs font-semibold text-subtle-foreground">{group.title}</p> : null}
                   {group.items.map((item) => (
                     <SidebarLink key={item.href} item={item} onNavigate={close} />
                   ))}

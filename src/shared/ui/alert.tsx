@@ -6,7 +6,7 @@ export type AlertTone = "info" | "success" | "warning" | "danger" | "neutral";
 
 const TONE: Record<AlertTone, string> = {
   info: "bg-brand-soft text-brand-soft-foreground border-brand/30",
-  success: "bg-approved-bg text-approved border-green-700/30",
+  success: "bg-approved-bg text-approved border-approved-fill/40",
   warning: "bg-warning-bg text-warning border-orange-400/50",
   danger: "bg-denied-bg text-denied border-red-500/60",
   neutral: "bg-subtle text-subtle-foreground border-border",
