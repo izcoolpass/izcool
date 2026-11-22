@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 /**
  * Runs the REAL public/sw.js in a fake worker scope (D92). The rule under test: the cache only ever
- * holds the static offline.html, offline.css and offline.js, fetched without cookies — never a signed-in page.
+ * holds the static offline.html, offline.css, offline.js and three brand images, fetched without cookies — never a signed-in page.
  */
 const ORIGIN = "https://app.test";
 const OFFLINE_HTML = "<html><body>Você está sem internet</body></html>";
@@ -29,7 +29,7 @@ function worker(network: (request: Request) => Promise<Response>) {
   };
   const caches = {
     open: vi.fn(async () => cache),
-    keys: vi.fn(async () => ["izcool-offline-v1", "izcool-offline-v2"]),
+    keys: vi.fn(async () => ["izcool-offline-v2", "izcool-offline-v3"]),
     delete: vi.fn(async () => true),
     match: vi.fn(async (key: string) => store.get(key)?.clone()),
   };
@@ -83,7 +83,7 @@ describe("service worker (D92)", () => {
   it("installs only the static offline page and its own files, fetched without cookies", async () => {
     const sw = worker(online);
     await sw.install();
-    expect(sw.writes).toEqual(["/offline.html", "/offline.css", "/offline.js"]);
+    expect(sw.writes).toEqual(["/offline.html", "/offline.css", "/offline.js", "/brand/izcool-pass-logo.svg", "/brand/izcool-pass-logo-negativo.svg", "/brand/zeca.svg"]);
     expect(sw.fetched.every((r) => r.credentials === "omit")).toBe(true);
   });
 
@@ -119,7 +119,7 @@ describe("service worker (D92)", () => {
   it("drops caches of older versions on activate", async () => {
     const sw = worker(online);
     await sw.activate();
-    expect(sw.caches.delete).toHaveBeenCalledWith("izcool-offline-v1");
-    expect(sw.caches.delete).not.toHaveBeenCalledWith("izcool-offline-v2");
+    expect(sw.caches.delete).toHaveBeenCalledWith("izcool-offline-v2");
+    expect(sw.caches.delete).not.toHaveBeenCalledWith("izcool-offline-v3");
   });
 });

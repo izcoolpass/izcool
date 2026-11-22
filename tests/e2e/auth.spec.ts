@@ -13,13 +13,13 @@ async function signIn(page: Page, email: string, password: string, next?: string
   await page.goto(next ? `/login?next=${encodeURIComponent(next)}` : "/login");
   await page.getByLabel("E-mail ou CPF").fill(email);
   await page.getByLabel("Senha", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Entrar no izcool pass" }).click();
+  await page.getByRole("button", { name: "Entrar no Izcool pass" }).click();
 }
 
 test("protected areas redirect anonymous visitors to login with `next`", async ({ page }) => {
   await page.goto("/escola");
   await expect(page).toHaveURL(/\/login\?next=%2Fescola/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Boas-vindas ao izcool pass");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Boas-vindas ao Izcool pass");
 });
 
 test("wrong credentials get one generic message", async ({ page }) => {

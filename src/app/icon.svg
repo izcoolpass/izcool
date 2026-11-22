@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Izcool pass">
+<title>Izcool pass</title>
+<rect width="512" height="512" rx="112.6" fill="#1A4BFF"/><g transform="translate(103.246 89.359) scale(0.99191)"><g fill="#FFFFFF">
+  <path d="M20 105 L71 112 L54 270 Q53 283 67 281 L197 172 L109 161 Q105 160 106 155 L110 118 Q111 114 117 115 L267 132 Q273 133 273 139 L269 163 Q268 172 260 178 L103 318 C86 335 56 339 35 328 C14 317 3 299 2 275 Z"/>
+  <path d="M127 318 C150 285 165 281 178 282 C195 283 205 293 222 295 C245 298 262 288 278 273 L305 305 C306 308 305 309 303 311 C280 340 250 348 222 340 C190 332 160 318 127 320 Z"/>
+  <circle cx="52" cy="53" r="32"/>
+</g>
+<path d="M44 -1 A52 52 0 0 1 102 52" fill="none" stroke="#2EC4B6" stroke-width="12" stroke-linecap="round"/></g>
+</svg>

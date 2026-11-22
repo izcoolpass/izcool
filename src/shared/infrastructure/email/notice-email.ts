@@ -33,11 +33,15 @@ export function escapeHtml(value: string): string {
 /** A header-safe single line: no breaks, so a value can never inject a header or a second line. */
 const oneLine = (value: string | undefined, max = 200) => (value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 
-function page(title: string, paragraphs: readonly string[], link?: { url: string; label: string }): { html: string; text: string } {
+/** Brand kit v1.3: the colour logo, hosted from /brand/ (an e-mail needs an absolute URL). 300 px wide shows it sharp on retina. */
+const LOGO_PATH = "/brand/email-logo-600.png";
+
+function page(siteUrl: string, title: string, paragraphs: readonly string[], link?: { url: string; label: string }): { html: string; text: string } {
+  const logo = `<p style="margin:0 0 20px"><img src="${escapeHtml(`${siteUrl.replace(/\/+$/, "")}${LOGO_PATH}`)}" alt="Izcool pass" width="150" style="display:block;border:0;height:auto;width:150px" /></p>`;
   const body = paragraphs.map((p) => `<p style="margin:0 0 12px">${escapeHtml(p)}</p>`).join("");
   const anchor = link ? `<p style="margin:0 0 12px"><a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a></p>` : "";
   return {
-    html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#0d0b26"><h1 style="font-size:18px;margin:0 0 16px">${escapeHtml(title)}</h1>${body}${anchor}</div>`,
+    html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#0d0b26">${logo}<h1 style="font-size:18px;margin:0 0 16px">${escapeHtml(title)}</h1>${body}${anchor}</div>`,
     text: [title, ...paragraphs, ...(link ? [`${link.label}: ${link.url}`] : [])].join("\n\n"),
   };
 }
@@ -56,29 +60,29 @@ function alertMail(data: Record<string, string>, siteUrl: string): NoticeMail {
     `Mensagem: ${oneLine(data.message, 300) || "—"}`,
     ...(digest ? [`Código: ${digest}`] : []),
   ];
-  const { html, text } = page("Aviso de segurança do izcool pass", lines, { url: `${siteUrl}/admin/seguranca?${filter}`, label: "Abrir no painel" });
-  return { subject: `[izcool pass] ${label}${where ? `: ${where}` : ""}`, html, text };
+  const { html, text } = page(siteUrl, "Aviso de segurança do Izcool pass", lines, { url: `${siteUrl}/admin/seguranca?${filter}`, label: "Abrir no painel" });
+  return { subject: `[Izcool pass] ${label}${where ? `: ${where}` : ""}`, html, text };
 }
 
 const NOT_YOU = `Se não reconhece essa ação, fale com ${SUPPORT_CONTACT}.`;
 
-function supportEmailChangedMail(data: Record<string, string>): NoticeMail {
+function supportEmailChangedMail(data: Record<string, string>, siteUrl: string): NoticeMail {
   const masked = oneLine(data.newEmailMasked, 120);
-  const lines = [`O e-mail de login da sua conta no izcool pass foi alterado pelo suporte para ${masked}.`, `Se você não pediu essa alteração, fale com ${SUPPORT_CONTACT}.`];
-  const { html, text } = page("Seu e-mail do izcool pass foi alterado", lines);
-  return { subject: "Seu e-mail do izcool pass foi alterado pelo suporte", html, text };
+  const lines = [`O e-mail de login da sua conta no Izcool pass foi alterado pelo suporte para ${masked}.`, `Se você não pediu essa alteração, fale com ${SUPPORT_CONTACT}.`];
+  const { html, text } = page(siteUrl, "Seu e-mail do Izcool pass foi alterado", lines);
+  return { subject: "Seu e-mail do Izcool pass foi alterado pelo suporte", html, text };
 }
 
 /** The account notices that carry no data: a fixed title, one sentence of what happened, and who to call. */
 const ACCOUNT_NOTICES = {
-  support_account_suspended: { title: "Sua conta do izcool pass foi suspensa", what: "O suporte do izcool pass suspendeu a sua conta. Você não consegue entrar enquanto ela estiver suspensa." },
-  support_account_reactivated: { title: "Sua conta do izcool pass foi reativada", what: "O suporte do izcool pass reativou a sua conta. Você já pode entrar de novo com a sua senha." },
-  support_signed_out: { title: "Você foi desconectado do izcool pass", what: "O suporte do izcool pass encerrou as suas sessões. Você precisa entrar de novo em cada aparelho." },
+  support_account_suspended: { title: "Sua conta do Izcool pass foi suspensa", what: "O suporte do Izcool pass suspendeu a sua conta. Você não consegue entrar enquanto ela estiver suspensa." },
+  support_account_reactivated: { title: "Sua conta do Izcool pass foi reativada", what: "O suporte do Izcool pass reativou a sua conta. Você já pode entrar de novo com a sua senha." },
+  support_signed_out: { title: "Você foi desconectado do Izcool pass", what: "O suporte do Izcool pass encerrou as suas sessões. Você precisa entrar de novo em cada aparelho." },
 } as const;
 
-function accountNotice(kind: keyof typeof ACCOUNT_NOTICES): NoticeMail {
+function accountNotice(kind: keyof typeof ACCOUNT_NOTICES, siteUrl: string): NoticeMail {
   const { title, what } = ACCOUNT_NOTICES[kind];
-  const { html, text } = page(title, [what, NOT_YOU]);
+  const { html, text } = page(siteUrl, title, [what, NOT_YOU]);
   return { subject: title, html, text };
 }
 
@@ -89,11 +93,11 @@ const MFA_WHAT: Readonly<Record<string, string>> = {
   reset: "redefinida pelo suporte",
 };
 
-function mfaChangedMail(data: Record<string, string>): NoticeMail | null {
+function mfaChangedMail(data: Record<string, string>, siteUrl: string): NoticeMail | null {
   const what = MFA_WHAT[data.what ?? ""];
   if (!what) return null;
   const title = "A verificação em duas etapas da sua conta mudou";
-  const { html, text } = page(title, [`A verificação em duas etapas da sua conta foi ${what}.`, `Se não foi você, fale com ${SUPPORT_CONTACT}.`]);
+  const { html, text } = page(siteUrl, title, [`A verificação em duas etapas da sua conta foi ${what}.`, `Se não foi você, fale com ${SUPPORT_CONTACT}.`]);
   return { subject: title, html, text };
 }
 
@@ -103,11 +107,11 @@ export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail
     case "alert":
       return alertMail(payload.data, siteUrl.replace(/\/+$/, ""));
     case "support_email_changed":
-      return payload.data.newEmailMasked ? supportEmailChangedMail(payload.data) : null;
+      return payload.data.newEmailMasked ? supportEmailChangedMail(payload.data, siteUrl) : null;
     case "mfa_changed":
-      return mfaChangedMail(payload.data);
+      return mfaChangedMail(payload.data, siteUrl);
     default:
-      return accountNotice(payload.kind);
+      return accountNotice(payload.kind, siteUrl);
   }
 }
 

@@ -3,7 +3,7 @@ import { log } from "@/shared/infrastructure/logger";
 import { authClient } from "@/shared/infrastructure/supabase/server-auth";
 import type { EnrollmentStart, MfaFactor, MfaSession, VerifyOutcome } from "../application/ports";
 
-const FRIENDLY_NAME = "izcool pass";
+const FRIENDLY_NAME = "Izcool pass";
 const SVG_PREFIX = "data:image/svg+xml;utf-8,";
 
 /**

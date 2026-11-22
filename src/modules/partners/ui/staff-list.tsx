@@ -19,7 +19,7 @@ export function StaffList({ staff, locations, actions }: { staff: readonly Staff
         action={<StaffDialog staff={null} locations={locations} action={actions.save} />}
       />
       {staff.length === 0 ? (
-        <EmptyState icon={<UserRound />} title="Nenhum atendente ainda" reason="Cadastre quem vai registrar descontos no balcão." />
+        <EmptyState zeca icon={<UserRound />} title="Nenhum atendente ainda" reason="Cadastre quem vai registrar descontos no balcão." />
       ) : (
         <ul className="mt-3 flex flex-col divide-y divide-border">
           {staff.map((s) => (
