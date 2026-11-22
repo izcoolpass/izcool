@@ -20,7 +20,7 @@ export function SiteFooter() {
         <div className="flex flex-col gap-8 md:flex-row md:justify-between md:gap-10">
           <div className="flex flex-col gap-4 md:w-90">
             <A to="site:/" className="inline-flex w-fit">
-              <Image src="/brand/izcool-pass-logo-negativo.svg" alt="izcool pass, página inicial" width={148} height={69} className="h-auto w-33 md:w-37" />
+              <Image src="/brand/izcool-pass-logo-negativo.svg" alt="Izcool pass, página inicial" width={148} height={69} className="h-auto w-33 md:w-37" />
             </A>
             <p className="text-base text-white/90">{TAGLINE}</p>
             <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex min-h-11 items-center text-[15px] font-semibold text-white no-underline hover:underline">

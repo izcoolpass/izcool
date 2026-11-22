@@ -103,7 +103,7 @@ describe("site_contact notice", () => {
 
   it("builds a pt-BR mail with every value escaped and the message line by line", () => {
     const mail = buildNotice(payload, "https://app.izcool.com.br")!;
-    expect(mail.subject).toBe("[izcool pass] Contato pelo site: Colégio <b>Aurora</b>");
+    expect(mail.subject).toBe("[Izcool pass] Contato pelo site: Colégio <b>Aurora</b>");
     expect(mail.html).toContain("Colégio &lt;b&gt;Aurora&lt;/b&gt;");
     expect(mail.html).not.toContain("<b>Aurora</b>");
     expect(mail.text).toContain("Mensagem:\n\nLinha 1\n\nLinha 2");

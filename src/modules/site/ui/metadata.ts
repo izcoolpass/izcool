@@ -19,7 +19,7 @@ export function pageMetadata(page: SitePage): Metadata {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
-    openGraph: { type: "website", locale: "pt_BR", siteName: "izcool pass", title, description, url, images: [OG_IMAGE] },
+    openGraph: { type: "website", locale: "pt_BR", siteName: "Izcool pass", title, description, url, images: [OG_IMAGE] },
     twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
   };
 }

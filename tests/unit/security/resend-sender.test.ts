@@ -8,7 +8,7 @@ const { deliverNotice } = await import("@/shared/infrastructure/email/resend-sen
 const alert = { kind: "alert", to: "ops@example.com", data: { kind: "app.error", severity: "warning", path: "/x", message: "m", digest: "d" } };
 
 beforeEach(() => {
-  env = { RESEND_API_KEY: "re_test", EMAIL_FROM: "izcool pass <nao-responda@izcool.com.br>", NEXT_PUBLIC_SITE_URL: "https://app.izcool.com.br" };
+  env = { RESEND_API_KEY: "re_test", EMAIL_FROM: "Izcool pass <nao-responda@izcool.com.br>", NEXT_PUBLIC_SITE_URL: "https://app.izcool.com.br" };
 });
 afterEach(() => vi.unstubAllGlobals());
 

@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  izcool pass · offline page (D92, D93). Static on purpose: no data in the file itself. The service
+  Izcool pass · offline page (D92, D93). Static on purpose: no data in the file itself. The service
   worker keeps only this page, offline.css and offline.js, and shows it when a page cannot load;
   offline.js adds the member's carteirinha salva when this phone has one.
 -->
@@ -9,17 +9,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Sem internet · izcool pass</title>
+    <title>Sem internet · Izcool pass</title>
     <link rel="stylesheet" href="/offline.css" />
     <script src="/offline.js" defer></script>
   </head>
   <body>
     <main id="conteudo">
-      <span class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20h.01" /><path d="M8.5 16.43a5 5 0 0 1 7 0" /><path d="M5 12.86a10 10 0 0 1 5.17-2.69" /><path d="M19 12.86a10 10 0 0 0-2-1.43" /><path d="M2 8.82a15 15 0 0 1 4.18-2.65" /><path d="M22 8.82a15 15 0 0 0-11.29-3.76" /><path d="m2 2 20 20" />
-        </svg>
-      </span>
+      <img class="logo logo-light" src="/brand/izcool-pass-logo.svg" alt="Izcool pass" width="112" height="52" />
+      <img class="logo logo-dark" src="/brand/izcool-pass-logo-negativo.svg" alt="" width="112" height="52" />
+      <span class="zeca" aria-hidden="true"><img src="/brand/zeca.svg" alt="" width="77" height="77" /></span>
       <h1>Você está sem internet</h1>
       <p id="offline-help">A carteirinha e as outras telas precisam de conexão para mostrar dados atualizados. Confira o Wi-Fi ou os dados móveis e tente de novo.</p>
       <section id="saved-card" class="saved" hidden></section>

@@ -14,7 +14,7 @@ async function signIn(page: Page, email: string, password: string) {
   await page.goto("/login");
   await page.getByLabel("E-mail ou CPF").fill(email);
   await page.getByLabel("Senha", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Entrar no izcool pass" }).click();
+  await page.getByRole("button", { name: "Entrar no Izcool pass" }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"));
 }
 

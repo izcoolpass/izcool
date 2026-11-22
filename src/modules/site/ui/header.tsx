@@ -24,7 +24,7 @@ export async function SiteHeader({ active }: { active?: SitePage }) {
   return (
     <div className="relative z-10 mx-auto flex h-18 w-full max-w-(--container-site) items-center justify-between px-5 md:h-24 md:px-12">
       <A to="site:/" className="inline-flex min-h-11 items-center" aria-current={active === "/" ? "page" : undefined}>
-        <Image src="/brand/izcool-pass-logo-branco.svg" alt="izcool pass, página inicial" width={148} height={69} priority className="h-auto w-29 md:w-37" />
+        <Image src="/brand/izcool-pass-logo-branco.svg" alt="Izcool pass, página inicial" width={148} height={69} priority className="h-auto w-29 md:w-37" />
       </A>
       <nav aria-label="Principal" className="hidden items-center gap-9 md:flex">
         {NAV.map((n) => (

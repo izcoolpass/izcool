@@ -122,5 +122,5 @@ export const config = {
   // No `missing` clause on purpose (M3): a client could send the prefetch headers to skip the proxy.
   // `monitoring` + `sentry-tunnel` (Sentry tunnel) and `ingest` (PostHog proxy) are pure pass-throughs to third parties: no session
   // refresh, no cookies, no Cache-Control from this pipeline. Both are public in ROUTE_ACCESS as well.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|brand/|sw.js|offline.html|offline.css|offline.js|manifest.webmanifest|robots.txt|monitoring(?:/|$)|sentry-tunnel(?:/|$)|ingest(?:/|$)).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|brand/|icon.svg|apple-icon.png|opengraph-image|twitter-image|sw.js|offline.html|offline.css|offline.js|manifest.webmanifest|robots.txt|monitoring(?:/|$)|sentry-tunnel(?:/|$)|ingest(?:/|$)).*)"],
 };

@@ -36,7 +36,7 @@ export function isDemoEmail(email: string): boolean {
 }
 
 export const DEMO_BANNER_TEXT = "Demonstração: dados fictícios, recriados toda noite.";
-export const DEMO_LOGIN_HINT = "Escolha um perfil para conhecer o izcool pass.";
+export const DEMO_LOGIN_HINT = "Escolha um perfil para conhecer o Izcool pass.";
 export const DEMO_LOGIN_FAILED = "Não foi possível entrar na demonstração agora. Tente de novo em alguns minutos.";
 export const DEMO_NO_EMAIL = "Na demonstração, e-mails não são enviados.";
 export const DEMO_NO_PASSWORD_CHANGE = "Na demonstração, a senha não pode ser trocada.";

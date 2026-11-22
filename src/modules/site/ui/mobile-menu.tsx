@@ -48,7 +48,7 @@ export function MobileMenu({ items, home, demo, login, contact }: { items: MenuI
       {open ? createPortal(
         <div role="dialog" aria-modal="true" aria-label="Menu do site" className="fixed inset-0 z-(--z-modal) flex flex-col overflow-y-auto bg-linear-160 from-cobalt to-cobalt-deep text-white">
           <div className="flex h-18 shrink-0 items-center justify-between px-5">
-            <Image src="/brand/izcool-pass-logo-branco.svg" alt="izcool pass" width={116} height={54} priority />
+            <Image src="/brand/izcool-pass-logo-branco.svg" alt="Izcool pass" width={116} height={54} priority />
             <button ref={closer} type="button" aria-label="Fechar o menu" onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-full bg-white/15">
               <X aria-hidden className="size-6" />
             </button>

@@ -3,12 +3,16 @@
  * repeats the few design tokens it needs, with the same values as src/app/globals.css.
  */
 :root {
-  --background: #f0f0f2;
-  --foreground: #1d1d1f;
-  --subtle: #f5f5f7;
-  --subtle-fg: #5f5f61;
-  --muted-fg: #5f5f61;
-  --focus: #007aff;
+  --background: #f6f8ff;
+  --foreground: #0d0b26;
+  --subtle: #eef2ff;
+  --subtle-fg: #545678;
+  --muted-fg: #545678;
+  --brand: #1a4bff;
+  --brand-fg: #ffffff;
+  --brand-hover: #1640e3;
+  --focus: #1a4bff;
+  --night: #0d0b26;
   --warning-bg: #fff3e9;
   --warning-fg: #8b4f00;
   --warning-border: #ff9500;
@@ -16,15 +20,25 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #000000;
-    --foreground: #f5f5f7;
-    --subtle: #1d1d1f;
-    --subtle-fg: #aaaaaa;
-    --muted-fg: #aaaaaa;
+    --background: #0d0b26;
+    --foreground: #f5f5fa;
+    --subtle: #100d30;
+    --subtle-fg: #b5b3d6;
+    --muted-fg: #b5b3d6;
+    --brand: #1a4bff;
+    --brand-fg: #ffffff;
+    --brand-hover: #2a58ff;
+    --focus: #8fa8ff;
     --warning-bg: #371b00;
     --warning-fg: #ff9500;
     --warning-border: #8b4f00;
   }
+}
+/* Logo: colour version on light, negative on dark (brand kit v1.3). */
+.logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .logo-light { display: none; }
+  .logo-dark { display: block; }
 }
 * { box-sizing: border-box; }
 body {
@@ -44,29 +58,32 @@ main {
   margin: 0 auto;
   padding: 48px 20px;
 }
-.icon {
+.logo { display: block; width: 112px; height: auto; margin: 0 auto 8px; }
+.zeca {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: var(--subtle);
-  color: var(--subtle-fg);
+  width: 96px;
+  height: 96px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--night);
 }
-h1 { margin: 0; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.01em; }
-p { margin: 0; font-size: 17px; line-height: 24px; color: var(--muted-fg); }
+.zeca img { width: 77px; height: 77px; }
+h1 { margin: 0; font-family: Outfit, Inter, system-ui, sans-serif; font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.015em; text-align: center; }
+p { margin: 0; font-size: 17px; line-height: 24px; color: var(--muted-fg); text-align: center; }
 .button {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   min-height: 48px;
   padding: 0 20px;
-  border-radius: 12px;
-  background: var(--subtle);
-  color: var(--foreground);
-  font-weight: 600;
+  border-radius: 8px;
+  background: var(--brand);
+  color: var(--brand-fg);
+  font-weight: 700;
   text-decoration: none;
 }
+.button:hover { background: var(--brand-hover); }
 .button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* Carteirinha salva (D93): the card is a document — always the light island, like the real one. */
@@ -87,14 +104,14 @@ p { margin: 0; font-size: 17px; line-height: 24px; color: var(--muted-fg); }
   overflow: hidden;
   border-radius: 20px;
   background: #ffffff;
-  color: #1d1d1f;
+  color: #0d0b26;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
 }
 .card header { display: flex; flex-direction: column; padding: 14px 16px; background: var(--school); color: #ffffff; }
 .card .school { font-size: 17px; font-weight: 800; }
 .card .kind { font-size: 11px; font-weight: 500; opacity: 0.9; }
 .card .body { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 16px; text-align: center; }
-.card .name { margin: 0; font-size: 18px; font-weight: 700; color: #1d1d1f; }
+.card .name { margin: 0; font-size: 18px; font-weight: 700; color: #0d0b26; }
 .card .code {
   margin: 0;
   font-family: "JetBrains Mono", ui-monospace, monospace;
@@ -103,11 +120,11 @@ p { margin: 0; font-size: 17px; line-height: 24px; color: var(--muted-fg); }
   letter-spacing: 0.08em;
   color: var(--school);
 }
-.card .meta { margin: 0; font-size: 13px; color: #5f5f61; }
+.card .meta { margin: 0; font-size: 13px; color: #545678; }
 .card .status { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 0; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
 .card .status svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.status.success { background: #e1ffe3; color: #007429; }
+.status.success { background: #e0f7f4; color: #0b6e72; }
 .status.warning { background: #fff3e9; color: #8b4f00; }
 .status.danger { background: #fff2f0; color: #b60005; }
-.status.neutral, .status.info { background: #f0f0f2; color: #5f5f61; }
+.status.neutral, .status.info { background: #eef2ff; color: #545678; }
 

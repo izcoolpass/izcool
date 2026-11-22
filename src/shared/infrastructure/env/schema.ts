@@ -111,7 +111,7 @@ const rawSchema = z.object({
   /** Resend HTTP API key: delivers the outbox `email.notice` mails (alerts, support notices). Without it they fail with a clear reason. */
   RESEND_API_KEY: optionalString,
   /** Sender of those mails. */
-  EMAIL_FROM: optionalString.transform((v) => v ?? "izcool pass <nao-responda@izcool.com.br>"),
+  EMAIL_FROM: optionalString.transform((v) => v ?? "Izcool pass <nao-responda@izcool.com.br>"),
   /** D118: who receives the alert mails (new server error, critical event): one address or a comma-separated list. Change it in the dashboard, no code. Unset = no alerts. */
   ALERT_EMAIL_TO: z.preprocess(alertRecipients, z.array(z.string()).optional()),
   ASAAS_API_KEY: optionalString,
