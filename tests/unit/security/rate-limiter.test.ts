@@ -54,7 +54,7 @@ describe("dbRateLimiter", () => {
 
   it("peek honours failClosed like hit, and fails open by default", async () => {
     broken = true;
-    expect(await dbRateLimiter.peek(checks, { failClosed: true })).toEqual({ allowed: false, retryAfterSeconds: 60 });
+    expect(await dbRateLimiter.peek(checks, { failClosed: true })).toEqual({ allowed: false, retryAfterSeconds: 60, unavailable: true });
     expect(await dbRateLimiter.peek(checks)).toEqual({ allowed: true, retryAfterSeconds: 0 });
   });
 

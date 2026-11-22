@@ -25,7 +25,8 @@
     "db:seed": "node --env-file=.env.local scripts/seed-test.mjs",
     "db:seed-volume": "node --env-file=.env.local scripts/seed-volume.mjs",
     "perf": "node --env-file=.env.local scripts/perf-pages.mjs",
-    "admin:create": "node --env-file=.env.local scripts/create-super-admin.mjs"
+    "admin:create": "node --env-file=.env.local scripts/create-super-admin.mjs",
+    "admin:reset-mfa": "node --env-file=.env.local scripts/reset-mfa.mjs"
   },
   "dependencies": {
     "@internationalized/date": "3.12.4",

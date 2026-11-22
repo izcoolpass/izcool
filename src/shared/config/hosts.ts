@@ -93,3 +93,11 @@ export function hostDecision(kind: HostKind, pathname: string, appEnv: AppEnv, a
   }
   return { action: "next" };
 }
+
+/**
+ * D120: the super admin area asks for the second step (AAL2) in production and on the admin address
+ * (also the test one). Test previews, single mode in local/test and CI do not, so PRs can be checked.
+ */
+export function adminMfaRequired({ appEnv, hostKind }: { appEnv: AppEnv; hostKind: HostKind }): boolean {
+  return appEnv === "production" || hostKind === "admin";
+}

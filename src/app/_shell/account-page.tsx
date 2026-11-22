@@ -14,9 +14,9 @@ import { changePasswordAction, requestEmailChangeAction, updateAccountProfileAct
 
 /**
  * "Minha conta" for any area, drawn inside that area's own shell: the person's data, the profiles
- * they can act as, and the password. One component, mounted at `<area>/conta` by each area.
+ * they can act as, and the password. One component, mounted at `<area>/conta` by each area; `after` is an area-specific section (D120).
  */
-export async function AccountPage({ area, emailOutcome }: { area: Area; emailOutcome?: string | string[] }) {
+export async function AccountPage({ area, emailOutcome, after }: { area: Area; emailOutcome?: string | string[]; after?: ReactNode }) {
   const actor = await requireActor(area);
   const account = await readAccountProfile(accountProfileDeps(), actor.accountId);
   if (!account) notFound();
@@ -63,6 +63,7 @@ export async function AccountPage({ area, emailOutcome }: { area: Area; emailOut
             </ButtonLink>
           ) : null}
         </Section>
+        {after}
         <InstallAppPrompt variant="inline" />
       </div>
     </div>
@@ -86,7 +87,7 @@ function EmailOutcomeAlert({ outcome }: { outcome?: string | string[] }) {
 }
 
 /** Narrow container: title above the form. Wide container: title and help beside it, form kept readable. */
-function Section({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
+export function Section({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
   return (
     <Card as="section" aria-labelledby={id} className="grid gap-4 @[720px]:grid-cols-[minmax(0,15rem)_minmax(0,28rem)] @[720px]:gap-10">
       <div className="flex min-w-0 flex-col gap-1">

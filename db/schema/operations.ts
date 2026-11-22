@@ -168,3 +168,12 @@ export const webhookEvents = app.table("webhook_events", {
   receivedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   processedAt: timestamp({ withTimezone: true }),
 });
+
+/** D120 — keyed digests of an account's recovery codes; no session policy, privileged connection only. */
+export const mfaRecoveryCodes = app.table("mfa_recovery_codes", {
+  id: uuid().primaryKey().defaultRandom(),
+  accountId: uuid().notNull(),
+  codeDigest: text().notNull(),
+  createdAt: createdAt(),
+  usedAt: timestamp({ withTimezone: true }),
+});

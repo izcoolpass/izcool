@@ -34,7 +34,7 @@ async function evaluate(fn: "app.rate_limit_hit" | "app.rate_limit_peek", checks
   } catch (error) {
     const failClosed = options?.failClosed === true;
     log.error(`rate limiter unavailable; failing ${failClosed ? "closed" : "open"}`, { buckets: checks.map((c) => c.rule.bucket) }, error);
-    return failClosed ? { allowed: false, retryAfterSeconds: 60 } : { allowed: true, retryAfterSeconds: 0 };
+    return failClosed ? { allowed: false, retryAfterSeconds: 60, unavailable: true } : { allowed: true, retryAfterSeconds: 0 };
   }
 }
 

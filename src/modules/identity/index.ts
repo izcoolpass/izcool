@@ -14,7 +14,7 @@ export { nextEmailChangeAt, formatEmailChangeDate } from "./domain/email-change"
 export { PHONE_HELP, readAccountProfile, updateAccountProfile, type AccountProfile, type AccountProfileDeps } from "./application/account-profile";
 
 // Request-bound infrastructure
-export { requireActor, requireSession, sessionState, type Actor, type SessionState } from "./infrastructure/guard";
+export { ADMIN_VERIFICATION_PATH, requireActor, requireSession, sessionState, type Actor, type SessionState } from "./infrastructure/guard";
 export { endSession, homeFor, selectProfile } from "./infrastructure/profile-session";
 export { identityDeps } from "./infrastructure/wiring";
 export { confirmPassword, supabaseMailer } from "./infrastructure/supabase-mailer";
