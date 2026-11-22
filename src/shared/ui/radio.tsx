@@ -62,7 +62,7 @@ export function RadioCard({ title, description, emphasis, tone = "brand", icon, 
         "data-hovered:border-border-strong data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-focus",
         tone === "brand"
           ? "data-selected:border-[1.5px] data-selected:border-brand data-selected:bg-brand-soft data-selected:p-[15.5px]"
-          : "data-selected:border-[1.5px] data-selected:border-green-400 data-selected:bg-green-400/10 data-selected:p-[15.5px]",
+          : "data-selected:border-[1.5px] data-selected:border-approved-fill data-selected:bg-approved-fill/10 data-selected:p-[15.5px]",
         "data-disabled:cursor-not-allowed data-disabled:opacity-60",
         className,
       )}

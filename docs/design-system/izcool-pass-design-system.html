@@ -7,23 +7,23 @@
 <meta name="description" content="Manual do Design System izcool pass (Academic Pass System): tokens, diretrizes, componentes e padrões para o app do aluno, os painéis e o balcão.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <style>
 /* =====================================================================
-   izcool pass Design System — manual v2.0 (26/09/2026)
+   izcool pass Design System — manual v3.0 (22/11/2026, identidade izcool pass v1.3)
    Os tokens abaixo são os mesmos de src/app/globals.css. O manual é
    construído com eles: o que se vê aqui é o que o produto renderiza.
    ===================================================================== */
 :root{
   color-scheme: light;
   /* Rampa neutra */
-  --neutral-50:#f5f5f7; --neutral-100:#eaeaec; --neutral-200:#d7d7d9; --neutral-300:#c0c0c2;
+  --neutral-50:#f5f5fa; --neutral-100:#eaeaec; --neutral-200:#d7d7d9; --neutral-300:#c0c0c2;
   --neutral-75:#f0f0f2; /* fundo da página no claro (26/09) */
   --neutral-400:#aaaaaa; --neutral-500:#8e8e90; --neutral-600:#767678; --neutral-700:#5f5f61;
-  --neutral-800:#494a4c; --neutral-850:#38383a; --neutral-900:#333335; --neutral-950:#1d1d1f;
+  --neutral-800:#494a4c; --neutral-850:#38383a; --neutral-900:#333335; --neutral-950:#0d0b26;
   /* Azul (marca) */
-  --blue-50:#f0f6ff; --blue-100:#ddebff; --blue-200:#bed9ff; --blue-300:#98c3ff; --blue-400:#6ca9ff;
-  --blue-500:#007aff; --blue-600:#0070eb; --blue-700:#005ac0; --blue-800:#004597; --blue-900:#003271; --blue-950:#00214f;
+  --blue-50:#f6f8ff; --blue-100:#eef2ff; --blue-200:#d9e1ff; --blue-300:#b3c4ff; --blue-400:#8fa8ff;
+  --blue-500:#1a4bff; --blue-600:#1640e3; --blue-700:#0f2fb8; --blue-800:#0b2596; --blue-900:#101a6e; --blue-950:#0d0b26;
   /* Verde (aprovado) */
   --green-50:#e1ffe3; --green-100:#b7ffbf; --green-200:#7bf690; --green-300:#5be075; --green-400:#34c759;
   --green-500:#0cab42; --green-600:#008f35; --green-700:#007429; --green-800:#005a1e; --green-900:#004214; --green-950:#002c0a;
@@ -34,50 +34,50 @@
   --orange-50:#fff3e9; --orange-100:#ffe4ce; --orange-200:#ffcb9e; --orange-300:#ffab5a; --orange-400:#ff9500;
   --orange-500:#cc7600; --orange-600:#ab6200; --orange-700:#8b4f00; --orange-800:#6d3c00; --orange-900:#502b00; --orange-950:#371b00;
 
-  /* Camadas (60-30-10) */
-  /* 26/09: página cinza-clara, cartões brancos. */
-  --background:var(--neutral-75);
-  --foreground:var(--neutral-950);
+  /* Camadas (60-30-10): página gelo, cartões brancos */
+  --background:#f6f8ff;
+  --foreground:#0d0b26;
   --card:#ffffff;
-  --card-ring:rgb(215 215 217 / .7);
-  --subtle:var(--neutral-50);
-  --subtle-fg:var(--neutral-700);
-  --muted:var(--neutral-100);
-  /* #767678 sobre o novo fundo #F0F0F2 dá 3,97:1 e reprova AA; o 700 dá 5,59:1. */
-  --muted-fg:var(--neutral-700);
-  --border:var(--neutral-200);
-  --border-strong:var(--neutral-300);
-  --placeholder:var(--neutral-400);
+  --card-ring:rgb(217 222 240 / .7);
+  --subtle:#eef2ff;
+  --subtle-fg:#545678;
+  --muted:#e6eaf8;
+  --muted-fg:#545678;
+  --border:#d9def0;
+  --border-strong:#bfc6e4;
+  --placeholder:#8a8daa;
   --glass:rgb(255 255 255 / .85);
-  --inverse-bg:var(--neutral-950);
-  --inverse-fg:var(--neutral-50);
-  --btn-inverse:var(--neutral-950); --btn-inverse-fg:#ffffff; --btn-inverse-hover:var(--neutral-800);
+  --inverse-bg:#0d0b26;
+  --inverse-fg:#f5f5fa;
+  --btn-inverse:#0d0b26; --btn-inverse-fg:#ffffff; --btn-inverse-hover:#241f6b;
 
-  /* Marca */
-  --brand:var(--blue-500);          /* preenchimento, rótulo branco em negrito */
+  /* Marca: cobalto */
+  --brand:#1a4bff;          /* preenchimento, rótulo branco */
   --brand-fg:#ffffff;
-  --brand-hover:var(--blue-600);
-  --brand-pressed:var(--blue-700);
-  --brand-text:var(--blue-700);     /* link e texto azul: 700 no claro desde a página cinza */
-  --brand-soft:var(--blue-50);
-  --brand-soft-fg:var(--blue-700);
-  --focus:var(--blue-500);
+  --brand-hover:#1640e3;
+  --brand-pressed:#1135c6;
+  --brand-text:#1a4bff;     /* link e texto de marca */
+  --brand-soft:#eef2ff;
+  --brand-soft-fg:#0f2fb8;
+  --focus:#1a4bff;
+  /* Marca fixa */
+  --mint:#2ec4b6; --mint-soft:#e0f7f4; --night:#0d0b26; --night-2:#1b1760; --ice:#eef2ff; --cobalt:#1a4bff; --cobalt-deep:#0f2fb8;
 
-  /* Status */
-  --approved:var(--green-700);  --approved-bg:var(--green-50);  --approved-fill:var(--green-400);
-  --denied:var(--red-700);      --denied-bg:var(--red-50);      --denied-fill:var(--red-500);
-  --warning:var(--orange-700);  --warning-bg:var(--orange-50);  --warning-dot:var(--orange-400);
+  /* Status: sucesso = menta (forma) + verde-azulado (texto). Sem verde iOS. */
+  --approved:#0b6e72;  --approved-bg:#e0f7f4;  --approved-fill:#2ec4b6;
+  --denied:#b60005;    --denied-bg:#fff2f0;    --denied-fill:#db1714;
+  --warning:#8b4f00;   --warning-bg:#fff3e9;   --warning-dot:#ff9500;
   --institution:#c8102e;
   --school-accent:var(--institution);
 
-  /* Elevação */
-  --shadow-sm:0 1px 3px 0 rgb(29 29 31 / .08);
-  --shadow-md:0 4px 12px 0 rgb(29 29 31 / .10);
-  --shadow-lg:0 12px 32px 0 rgb(29 29 31 / .14);
-  --shadow-credential:0 4px 12px 0 rgb(29 29 31 / .06);
-  --backdrop:rgb(29 29 31 / .45);
+  /* Elevação (cor noite) */
+  --shadow-sm:0 1px 3px 0 rgb(13 11 38 / .08);
+  --shadow-md:0 4px 12px 0 rgb(13 11 38 / .10);
+  --shadow-lg:0 12px 32px 0 rgb(13 11 38 / .14);
+  --shadow-credential:0 4px 12px 0 rgb(13 11 38 / .06);
+  --backdrop:rgb(13 11 38 / .45);
 
-  /* Forma */
+  /* Forma: controle e botão 8 · card 12 · folha 16 */
   --r-sm:8px; --r-md:12px; --r-lg:16px; --r-full:999px;
 
   /* Movimento */
@@ -85,48 +85,51 @@
   --ease-out:cubic-bezier(.2,0,0,1); --ease-in:cubic-bezier(.4,0,1,1);
 
   --font:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display:"Outfit", var(--font);
   --mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme: dark;
-    --background:#000000; --foreground:var(--neutral-50); --card:var(--neutral-950); --card-ring:var(--neutral-850);
-    --subtle:var(--neutral-950); --subtle-fg:var(--neutral-400); --muted:var(--neutral-900); --muted-fg:var(--neutral-400);
-    --border:var(--neutral-850); --border-strong:var(--neutral-800); --placeholder:var(--neutral-500);
-    --glass:rgb(29 29 31 / .85); --inverse-bg:var(--neutral-900); --inverse-fg:var(--neutral-50); --btn-inverse:var(--neutral-50); --btn-inverse-fg:var(--neutral-950); --btn-inverse-hover:var(--neutral-200);
-    --brand-text:var(--blue-400); --brand-soft:var(--blue-950); --brand-soft-fg:var(--blue-200); --focus:var(--blue-400);
-    --approved:var(--green-400); --approved-bg:var(--green-950);
-    --denied:var(--red-400); --denied-bg:var(--red-950);
-    --warning:var(--orange-400); --warning-bg:var(--orange-950);
-    --school-accent:var(--blue-400); --backdrop:rgb(0 0 0 / .6);
+    --background:#0d0b26; --foreground:#f5f5fa; --card:#141036; --card-ring:#2a2578;
+    --subtle:#100d30; --subtle-fg:#b5b3d6; --muted:#241f6b; --muted-fg:#b5b3d6;
+    --border:#2a2578; --border-strong:#3d3894; --placeholder:#8e8cb8;
+    --glass:rgb(13 11 38 / .85); --inverse-bg:#241f6b; --inverse-fg:#f5f5fa; --btn-inverse:#eef2ff; --btn-inverse-fg:#0d0b26; --btn-inverse-hover:#d9def0;
+    --brand-hover:#2a58ff; --brand-pressed:#3d68ff; --brand-text:#8fa8ff; --brand-soft:#1b2a7a; --brand-soft-fg:#c9d4ff; --focus:#8fa8ff;
+    --mint-soft:#0f3b44;
+    --approved:#7de3d6; --approved-bg:#0f3b44;
+    --denied:#ff7969; --denied-bg:#4a0001;
+    --warning:#ff9500; --warning-bg:#371b00;
+    --school-accent:#8fa8ff; --backdrop:rgb(0 0 0 / .6);
     --shadow-sm:none; --shadow-md:0 4px 12px 0 rgb(0 0 0 / .5); --shadow-lg:0 12px 32px 0 rgb(0 0 0 / .6);
   }
 }
 :root[data-theme="dark"]{
   color-scheme: dark;
-  --background:#000000; --foreground:var(--neutral-50); --card:var(--neutral-950); --card-ring:var(--neutral-850);
-  --subtle:var(--neutral-950); --subtle-fg:var(--neutral-400); --muted:var(--neutral-900); --muted-fg:var(--neutral-400);
-  --border:var(--neutral-850); --border-strong:var(--neutral-800); --placeholder:var(--neutral-500);
-  --glass:rgb(29 29 31 / .85); --inverse-bg:var(--neutral-900); --inverse-fg:var(--neutral-50); --btn-inverse:var(--neutral-50); --btn-inverse-fg:var(--neutral-950); --btn-inverse-hover:var(--neutral-200);
-  --brand-text:var(--blue-400); --brand-soft:var(--blue-950); --brand-soft-fg:var(--blue-200); --focus:var(--blue-400);
-  --approved:var(--green-400); --approved-bg:var(--green-950);
-  --denied:var(--red-400); --denied-bg:var(--red-950);
-  --warning:var(--orange-400); --warning-bg:var(--orange-950);
-  --school-accent:var(--blue-400); --backdrop:rgb(0 0 0 / .6);
+  --background:#0d0b26; --foreground:#f5f5fa; --card:#141036; --card-ring:#2a2578;
+  --subtle:#100d30; --subtle-fg:#b5b3d6; --muted:#241f6b; --muted-fg:#b5b3d6;
+  --border:#2a2578; --border-strong:#3d3894; --placeholder:#8e8cb8;
+  --glass:rgb(13 11 38 / .85); --inverse-bg:#241f6b; --inverse-fg:#f5f5fa; --btn-inverse:#eef2ff; --btn-inverse-fg:#0d0b26; --btn-inverse-hover:#d9def0;
+  --brand-hover:#2a58ff; --brand-pressed:#3d68ff; --brand-text:#8fa8ff; --brand-soft:#1b2a7a; --brand-soft-fg:#c9d4ff; --focus:#8fa8ff;
+  --mint-soft:#0f3b44;
+  --approved:#7de3d6; --approved-bg:#0f3b44;
+  --denied:#ff7969; --denied-bg:#4a0001;
+  --warning:#ff9500; --warning-bg:#371b00;
+  --school-accent:#8fa8ff; --backdrop:rgb(0 0 0 / .6);
   --shadow-sm:none; --shadow-md:0 4px 12px 0 rgb(0 0 0 / .5); --shadow-lg:0 12px 32px 0 rgb(0 0 0 / .6);
 }
-/* As duas ilhas que não invertem: carteirinha e balcão */
+/* A ilha clara que não inverte: a carteirinha (D68). O balcão acompanha o tema; só a tela cheia e a barra são fixas. */
 .surface-light{
   color-scheme: light;
-  --background:#ffffff; --foreground:var(--neutral-950); --card:#ffffff; --card-ring:transparent;
-  --subtle:var(--neutral-50); --subtle-fg:var(--neutral-700); --muted:var(--neutral-100); --muted-fg:var(--neutral-600);
-  --border:var(--neutral-200); --border-strong:var(--neutral-300); --placeholder:var(--neutral-400);
-  --brand-text:var(--blue-600); --brand-soft:var(--blue-50); --brand-soft-fg:var(--blue-700); --focus:var(--blue-500);
-  --approved:var(--green-700); --approved-bg:var(--green-50);
-  --denied:var(--red-600); --denied-bg:var(--red-50);
-  --warning:var(--orange-700); --warning-bg:var(--orange-50);
+  --background:#ffffff; --foreground:#0d0b26; --card:#ffffff; --card-ring:transparent;
+  --subtle:#eef2ff; --subtle-fg:#545678; --muted:#e6eaf8; --muted-fg:#545678;
+  --border:#d9def0; --border-strong:#bfc6e4; --placeholder:#8a8daa;
+  --brand-text:#1640e3; --brand-soft:#eef2ff; --brand-soft-fg:#0f2fb8; --focus:#1a4bff;
+  --approved:#0b6e72; --approved-bg:#e0f7f4;
+  --denied:#db1714; --denied-bg:#fff2f0;
+  --warning:#8b4f00; --warning-bg:#fff3e9;
   --school-accent:var(--institution);
-  --shadow-sm:0 1px 3px 0 rgb(29 29 31 / .08); --shadow-md:0 4px 12px 0 rgb(29 29 31 / .10);
+  --shadow-sm:0 1px 3px 0 rgb(13 11 38 / .08); --shadow-md:0 4px 12px 0 rgb(13 11 38 / .10);
   color:var(--foreground);
 }
 
@@ -148,15 +151,15 @@ svg.i.s16{width:16px;height:16px;stroke-width:2}
 svg.i.s24{width:24px;height:24px}
 
 /* Escala tipográfica (DESIGN.md) */
-.t-headline-lg{font-size:30px;line-height:36px;font-weight:600;letter-spacing:-.03em}
-.t-headline-md{font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.02em}
-.t-headline-sm{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.015em}
-.t-title-md{font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.01em}
+.t-headline-lg{font-size:30px;line-height:36px;font-family:var(--display);font-weight:700;letter-spacing:-.03em}
+.t-headline-md{font-size:24px;line-height:30px;font-family:var(--display);font-weight:700;letter-spacing:-.02em}
+.t-headline-sm{font-size:20px;line-height:26px;font-family:var(--display);font-weight:700;letter-spacing:-.015em}
+.t-title-md{font-size:17px;line-height:22px;font-family:var(--display);font-weight:700;letter-spacing:-.01em}
 .t-body-lg{font-size:16px;line-height:22px;letter-spacing:-.005em}
 .t-body-md{font-size:14px;line-height:20px}
-.t-label-md{font-size:14px;line-height:18px;font-weight:600;letter-spacing:-.005em}
+.t-label-md{font-family:var(--display);font-size:14px;line-height:18px;font-weight:600;letter-spacing:-.005em}
 .t-label-sm{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.01em}
-.t-code-lg{font-size:22px;line-height:28px;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.t-code-lg{font-family:var(--display);font-size:22px;line-height:28px;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
 .muted{color:var(--muted-fg)}
 
 /* ---------- Casca do manual (usa o próprio padrão de barra lateral) ---------- */
@@ -168,7 +171,7 @@ svg.i.s24{width:24px;height:24px}
 .logo-sub{display:block;font-size:12px;font-weight:500;color:var(--subtle-fg);letter-spacing:0}
 .nav{display:flex;flex-direction:column;gap:16px}
 .nav-grp{display:flex;flex-direction:column;gap:2px}
-.nav-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--subtle-fg);padding:0 12px 4px}
+.nav-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:none;color:var(--subtle-fg);padding:0 12px 4px}
 .nav a{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 12px;border-radius:var(--r-sm);text-decoration:none;color:var(--foreground);font-size:14px}
 .nav a:hover{background:var(--muted)}
 .nav a.on{background:var(--brand-soft);color:var(--brand-soft-fg);font-weight:600}
@@ -186,7 +189,7 @@ svg.i.s24{width:24px;height:24px}
 
 /* ---------- Página ---------- */
 .pagehead{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:32px}
-.eyebrow{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--brand-text)}
+.eyebrow{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:none;color:var(--brand-text)}
 .lede{font-size:17px;line-height:26px;color:var(--muted-fg);max-width:64ch}
 .sec{padding-block:64px 8px;border-top:1px solid var(--border);scroll-margin-top:72px;display:flex;flex-direction:column;gap:24px}
 .sec-head{display:flex;flex-direction:column;gap:8px}
@@ -245,7 +248,7 @@ table.spec-t{width:100%;border-collapse:collapse;font-size:14px;line-height:20px
 
 /* ---------- Componentes do sistema ---------- */
 /* Botão */
-.btn{--h:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--h);padding:0 16px;border-radius:var(--r-sm);border:1px solid transparent;font:inherit;font-size:14px;font-weight:600;letter-spacing:-.005em;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast),opacity var(--dur-fast);user-select:none}
+.btn{--h:44px;font-family:var(--display);display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--h);padding:0 16px;border-radius:var(--r-sm);border:1px solid transparent;font-size:14px;font-weight:600;letter-spacing:-.005em;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast),opacity var(--dur-fast);user-select:none}
 .btn svg.i{width:16px;height:16px;stroke-width:2}
 .btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .btn-primary{background:var(--brand);color:var(--brand-fg)}
@@ -259,8 +262,8 @@ table.spec-t{width:100%;border-collapse:collapse;font-size:14px;line-height:20px
 .btn-ghost:hover{background:var(--subtle)}
 .btn-danger{background:var(--red-600);color:#fff}
 .btn-danger:hover{background:var(--red-700)}
-.btn-approved{background:var(--green-700);color:#fff}
-.btn-approved:hover{background:var(--green-800)}
+.btn-approved{background:var(--approved-fill);color:var(--night)}
+.btn-approved:hover{filter:brightness(.95)}
 .btn-danger-ghost{background:transparent;color:var(--denied)}
 .btn-danger-ghost:hover{background:var(--denied-bg)}
 .btn-danger-outline{background:transparent;color:var(--denied);border-color:var(--denied)}
@@ -314,11 +317,11 @@ select.input{appearance:none;padding-right:40px;background-image:url("data:image
 .switch{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:0;font:inherit;font-size:15px;color:var(--foreground);cursor:pointer;min-height:44px}
 .switch .track{width:44px;height:26px;border-radius:var(--r-full);background:var(--border-strong);position:relative;transition:background-color var(--dur-base) var(--ease-out);flex-shrink:0}
 .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .2);transition:transform var(--dur-base) var(--ease-out)}
-.switch[aria-checked="true"] .track{background:var(--green-400)}
+.switch[aria-checked="true"] .track{background:var(--approved-fill)}
 .switch[aria-checked="true"] .track::after{transform:translateX(18px)}
 .radiocard{display:flex;gap:12px;align-items:flex-start;padding:16px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--card);cursor:pointer;transition:border-color var(--dur-fast),background-color var(--dur-fast)}
 .radiocard:has(input:checked){border:1.5px solid var(--brand);background:var(--brand-soft);padding:15.5px}
-.radiocard.green:has(input:checked){border-color:var(--green-400);background:rgb(52 199 89 / .10)}
+.radiocard.green:has(input:checked){border-color:var(--approved-fill);background:rgb(46 196 182 / .12)}
 .radiocard .rc-body{flex:1;display:flex;flex-direction:column;gap:2px}
 .radiocard .rc-val{font-weight:700;color:var(--brand-text);font-variant-numeric:tabular-nums}
 .seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--muted);gap:2px}
@@ -404,7 +407,7 @@ select.input{appearance:none;padding-right:40px;background-image:url("data:image
 
 /* Modal */
 dialog.modal{border:0;padding:0;border-radius:var(--r-lg);background:var(--card);color:var(--foreground);box-shadow:var(--shadow-lg),0 0 0 1px var(--card-ring);width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 64px)}
-dialog.modal::backdrop{background:rgb(29 29 31 / .45)}
+dialog.modal::backdrop{background:rgb(13 11 38 / .45)}
 dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
 @keyframes modal-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 .m-static{position:relative;border-radius:var(--r-lg);background:var(--card);box-shadow:var(--shadow-lg),0 0 0 1px var(--card-ring);width:min(440px,100%)}
@@ -462,8 +465,8 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
 .pager .pg a,.pager .pg span{display:inline-grid;place-items:center;min-width:36px;height:36px;padding:0 8px;border-radius:var(--r-sm);text-decoration:none;color:var(--foreground);font-variant-numeric:tabular-nums}
 .pager .pg a:hover{background:var(--subtle)}
 .pager .pg [aria-current]{background:var(--brand-soft);color:var(--brand-soft-fg);font-weight:600}
-.counterbar{display:flex;align-items:center;gap:16px;height:64px;padding:0 20px;background:#1d1d1f;color:#f5f5f7;font-size:15px;border-radius:var(--r-md) var(--r-md) 0 0;flex-wrap:wrap}
-.counterbar .cb-link{color:#f5f5f7;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:500;opacity:.75}
+.counterbar{display:flex;align-items:center;gap:16px;height:64px;padding:0 20px;background:#0d0b26;color:#f5f5fa;font-size:15px;border-radius:var(--r-md) var(--r-md) 0 0;flex-wrap:wrap}
+.counterbar .cb-link{color:#f5f5fa;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:500;opacity:.75}
 .counterbar .cb-link.on{background:#333335;opacity:1}
 .counterbar .cb-end{margin-left:auto;display:flex;align-items:center;gap:10px}
 .counterbar .cb-btn{height:40px;padding:0 14px;border-radius:8px;background:#333335;color:#fff;border:0;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
@@ -497,7 +500,7 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
 .meter{height:6px;border-radius:var(--r-full);background:var(--muted);overflow:hidden}
 .meter > span{display:block;height:100%;border-radius:inherit;background:var(--brand)}
 .highlight{border-radius:var(--r-lg);padding:28px;color:#fff;background:linear-gradient(135deg,var(--blue-600),var(--blue-700));display:flex;flex-wrap:wrap;gap:20px;align-items:flex-end;justify-content:space-between}
-.highlight .hl-label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.92}
+.highlight .hl-label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:none;opacity:.92}
 .highlight .hl-value{font-size:40px;line-height:44px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:6px}
 .highlight .hl-sub{font-size:14px;line-height:20px;margin-top:8px;max-width:52ch}
 
@@ -555,10 +558,10 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
 
 /* Balcão */
 .fill-screen{border-radius:0 0 var(--r-md) var(--r-md);padding:28px 16px;display:grid;place-items:center}
-.fill-approved{background:var(--green-400)}
-.fill-denied{background:var(--red-500)}
-.fill-neutral{background:#f5f5f7}
-.counter-card{background:#fff;color:#1d1d1f;border-radius:var(--r-lg);box-shadow:0 12px 32px rgb(0 0 0 / .18);padding:24px;width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.fill-approved{background:var(--approved-fill)}
+.fill-denied{background:var(--denied-fill)}
+.fill-neutral{background:#f5f5fa}
+.counter-card{background:#fff;color:#0d0b26;border-radius:var(--r-lg);box-shadow:0 12px 32px rgb(0 0 0 / .18);padding:24px;width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 
 /* Cobertura / capa */
 .cover{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:center;padding-bottom:48px}
@@ -619,7 +622,7 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
 .glass-demo{position:relative;height:160px;border-radius:var(--r-md);overflow:hidden;background:
   radial-gradient(circle at 20% 30%, var(--blue-400) 0 18%, transparent 19%),
   radial-gradient(circle at 70% 60%, var(--orange-400) 0 14%, transparent 15%),
-  radial-gradient(circle at 45% 80%, var(--green-400) 0 12%, transparent 13%),
+  radial-gradient(circle at 45% 80%, var(--approved-fill) 0 12%, transparent 13%),
   var(--subtle)}
 .glass-demo .glass-bar{position:absolute;left:0;right:0;bottom:0;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid var(--border);padding:14px 16px;font-size:13px;font-weight:500}
 
@@ -640,9 +643,9 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
 /* =====================================================================
    Vitrine: as telas do produto montadas só com os componentes acima
    ===================================================================== */
-:root{--device:#1d1d1f;--pin:#8e3ec0;--pin-fg:#ffffff}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--device:#3a3a3c;--pin:#bf5af2;--pin-fg:#1d1d1f}}
-:root[data-theme="dark"]{--device:#3a3a3c;--pin:#bf5af2;--pin-fg:#1d1d1f}
+:root{--device:#0d0b26;--pin:#8e3ec0;--pin-fg:#ffffff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--device:#241f6b;--pin:#bf5af2;--pin-fg:#0d0b26}}
+:root[data-theme="dark"]{--device:#241f6b;--pin:#bf5af2;--pin-fg:#0d0b26}
 
 .vt-top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
 .vt-top-in{max-width:1280px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
@@ -692,7 +695,7 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
 .m-body{padding:16px;display:flex;flex-direction:column;gap:16px}
 .m-title{font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.02em}
 .m-sub{font-size:14px;line-height:20px;color:var(--muted-fg);margin-top:4px}
-.m-group{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-fg)}
+.m-group{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:none;color:var(--muted-fg)}
 .hscroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
 .hscroll::-webkit-scrollbar{display:none}
 .hscroll > *{flex-shrink:0}
@@ -716,7 +719,7 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
 .photo.p2{background:linear-gradient(165deg,#d4dff0,#8fa6c9);color:rgb(10 20 50 / .3)}
 .photo.p3{background:linear-gradient(165deg,#ecdcc8,#a88f6a)}
 .photo.p4{background:linear-gradient(165deg,#d9ead3,#8fb08a);color:rgb(10 40 10 / .28)}
-.login-hero{position:relative;height:260px;background:linear-gradient(135deg,#007aff,#005ac0 55%,#00214f);overflow:hidden;display:grid;place-items:center;padding-top:30px}
+.login-hero{position:relative;height:260px;background:linear-gradient(135deg,#1a4bff,#0f2fb8 55%,#0d0b26);overflow:hidden;display:grid;place-items:center;padding-top:30px}
 .login-hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgb(255 255 255 / .15) 0 1px,transparent 1px 24px)}
 .mini-card{grid-area:1/1;position:relative;width:126px;height:176px;border-radius:14px;background:#fff;transform:rotate(-8deg);box-shadow:0 14px 32px rgb(0 0 0 / .3);overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:7px}
 .mini-card.back{background:rgb(255 255 255 / .22);box-shadow:none;transform:rotate(7deg) translate(30px,-4px)}
@@ -774,7 +777,7 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
 .ev-detail dd{margin:0}
 
 /* Balcão v2 (26/09) */
-.cbar{display:flex;align-items:center;gap:18px;height:64px;padding:0 20px;background:#1d1d1f;color:#fff;font-size:14px;border-bottom:1px solid var(--card-ring)}
+.cbar{display:flex;align-items:center;gap:18px;height:64px;padding:0 20px;background:#0d0b26;color:#fff;font-size:14px;border-bottom:1px solid var(--card-ring)}
 .cbar-store{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
 .cbar-store svg.i{color:var(--blue-400);width:18px;height:18px}
 .cbar-store .dim{color:#8e8e90;font-weight:400}
@@ -788,7 +791,7 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
 .cbar-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:8px;background:#494a4c;font-weight:600;white-space:nowrap}
 .cbar-btn svg.i{width:16px;height:16px}
 .cbar-wait{margin-left:auto;display:flex;align-items:center;gap:8px;color:#c0c0c2;font-size:13px}
-.cbar-wait::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green-400)}
+.cbar-wait::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--approved-fill)}
 .cc{background:var(--card);border-radius:24px;box-shadow:var(--shadow-lg),0 0 0 1px var(--card-ring);color:var(--foreground)}
 .ic-disc{width:48px;height:48px;border-radius:50%;background:var(--subtle);color:var(--brand-text);display:grid;place-items:center;flex-shrink:0}
 .op-tile{background:var(--subtle);border:1.5px solid transparent;border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px;font-weight:600;min-width:0}
@@ -803,16 +806,16 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:288px;margin:0 auto;width:100%}
 .kp span{height:48px;border-radius:12px;background:var(--subtle);color:var(--foreground);display:grid;place-items:center;font-size:20px;font-weight:500}
 .kp span.q{background:transparent;color:var(--muted-fg);font-size:14px}
-.divider-label{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-fg)}
+.divider-label{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:none;color:var(--muted-fg)}
 .divider-label::before,.divider-label::after{content:"";flex:1;height:1px;background:var(--border)}
 .kbd{display:inline-flex;align-items:center;justify-content:center;height:24px;min-width:24px;padding:0 6px;border-radius:6px;border:1px solid color-mix(in srgb, currentColor 35%, transparent);font-size:11px;font-weight:600;opacity:.85}
 .btn-inverse{background:var(--btn-inverse);color:var(--btn-inverse-fg)}
 .btn-inverse:hover{background:var(--btn-inverse-hover)}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:12px;text-align:left}
-.facts dt{color:var(--muted-fg);font-weight:600;text-transform:uppercase}
+.facts dt{color:var(--muted-fg);font-weight:600;text-transform:none}
 .facts dd{margin:0;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
 .facts3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;font-size:12px}
-.facts3 dt{color:var(--muted-fg);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.facts3 dt{color:var(--muted-fg);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:none}
 .facts3 dd{margin:0;font-family:var(--mono)}
 
 /* Balcão */
@@ -820,7 +823,7 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
 .cframe{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--border),var(--shadow-lg);background:var(--background);position:relative}
 .cframe .counterbar{border-radius:0}
 .c-body{min-height:600px;display:grid;place-items:center;padding:32px;position:relative}
-.c-card{background:#fff;border-radius:16px;box-shadow:0 12px 32px rgb(29 29 31 / .14);color:#1d1d1f}
+.c-card{background:#fff;border-radius:16px;box-shadow:0 12px 32px rgb(13 11 38 / .14);color:#0d0b26}
 </style>
 </head>
 <body>
@@ -911,7 +914,7 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
   <aside class="side" aria-label="Seções do manual">
     <a class="logo" href="#inicio">
       <span class="logo-mark" aria-hidden="true">U</span>
-      <span class="logo-word">izcool pass<span class="logo-sub">Design System v2.0</span></span>
+      <span class="logo-word">izcool pass<span class="logo-sub">Design System v3.0</span></span>
     </a>
     <div class="seg view-switch" role="group" aria-label="Escolha a página">
       <button type="button" data-view="manual" aria-pressed="true"><svg class="i"><use href="#i-book"/></svg>Manual</button>
@@ -986,7 +989,7 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
         <h1>Design System izcool pass</h1>
         <p class="lede">A base visual e de comportamento de todas as telas do izcool pass: o app do aluno, os painéis da escola, da rede, da loja parceira e do super admin, e o balcão do caixa. Muito respiro, azul só onde existe ação, e todo status dito em cor, ícone e texto.</p>
         <dl class="meta-list">
-          <dt>Versão</dt><dd>2.0 · 26/09/2026</dd>
+          <dt>Versão</dt><dd>3.0 · 22/11/2026 · identidade v1.3</dd>
           <dt>Fonte da verdade</dt><dd><code>DESIGN.md</code> → <code>docs/UI.md</code> → <code>src/app/globals.css</code></dd>
           <dt>Referência de layout</dt><dd>29 telas do Stitch em <code>docs/stitch/</code></dd>
           <dt>Stack</dt><dd>Next.js · Tailwind v4 · HeroUI v3 · lucide-react · sonner</dd>
@@ -1055,9 +1058,9 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
     </div>
 
     <div class="sub">
-      <div class="alert a-info" role="status"><svg class="i"><use href="#i-info"/></svg><div class="a-body"><p class="a-title">Desde 26/09/2026: página cinza-clara, cartões brancos</p><p>No claro, a página passa a <code>#F0F0F2</code> e o cartão fica branco com um fio de 1px, para o cartão se separar do fundo. O cinza <code>#F5F5F7</code> fica para áreas afundadas dentro do cartão e para a barra lateral. Consequência de contraste, medida: três tokens de texto reprovavam direto na página cinza e subiram um degrau no claro. Apoio <code>#767678</code> → <code>#5F5F61</code> (3,97 → 5,59:1), link <code>#0070EB</code> → <code>#005AC0</code> (4,08 → 5,72:1) e erro <code>#DB1714</code> → <code>#B60005</code> (4,45 → 6,16:1). O preenchimento do botão continua <code>#007AFF</code>, e o escuro não muda. O teste de contraste mede cada token na página e no cartão.</p></div></div>
+      <div class="alert a-info" role="status"><svg class="i"><use href="#i-info"/></svg><div class="a-body"><p class="a-title">Desde 22/11/2026: identidade izcool pass v1.3 no produto</p><p>O cobalto <code>#1A4BFF</code> substitui o antigo azul iOS <code>#007AFF</code>, os neutros derivam de noite <code>#0D0B26</code> e gelo <code>#F6F8FF</code> (nada de cinza iOS), sucesso é menta (forma) com texto verde-azulado <code>#0B6E72</code>, e Outfit entra em títulos, números e botões. Valores copiados de <code>brand.json &gt; product</code>; o contraste continua travado em <code>tests/unit/ui/contrast-tokens.test.ts</code>.</p></div></div>
       <h3 class="t-title-md">Regra 60-30-10 <span class="origin code">No código</span></h3>
-      <div class="ratio" role="img" aria-label="60% fundo branco, 30% neutros, 10% azul de marca">
+      <div class="ratio" role="img" aria-label="60% fundo gelo e branco, 30% neutros, 10% cobalto">
         <div style="flex:60;background:var(--background);color:var(--foreground)">60% · fundo</div>
         <div style="flex:30;background:var(--subtle);color:var(--subtle-fg);border-left:1px solid var(--border)">30% · neutros</div>
         <div style="flex:10;background:var(--brand);color:#fff">10%</div>
@@ -1066,55 +1069,56 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
         <table class="spec-t">
           <thead><tr><th>Token</th><th>Claro</th><th>Escuro</th><th>Onde usar</th></tr></thead>
           <tbody>
-            <tr><td><code>--background</code></td><td><span class="dot" style="background:#f0f0f2"></span><code>#F0F0F2</code> <span class="origin code">No código</span></td><td><span class="dot" style="background:#000"></span><code>#000000</code></td><td>A tela (60%)</td></tr>
-            <tr><td><code>--card</code></td><td><span class="dot" style="background:#fff"></span><code>#FFFFFF</code></td><td><span class="dot" style="background:#1d1d1f"></span><code>#1D1D1F</code></td><td>Cartão, tabela, campo. No claro se separa pela sombra; no escuro, pelo fio <code>#38383A</code></td></tr>
-            <tr><td><code>--subtle</code></td><td><span class="dot" style="background:#f5f5f7"></span><code>#F5F5F7</code></td><td><span class="dot" style="background:#1d1d1f"></span><code>#1D1D1F</code></td><td>Barra lateral, cabeçalho de tabela, botão secundário, tela vazia</td></tr>
-            <tr><td><code>--subtle-foreground</code></td><td><span class="dot" style="background:#5f5f61"></span><code>#5F5F61</code></td><td><span class="dot" style="background:#aaaaaa"></span><code>#AAAAAA</code></td><td>Texto de apoio <b>sobre</b> <code>--subtle</code> (5,87:1)</td></tr>
-            <tr><td><code>--muted</code></td><td><span class="dot" style="background:#eaeaec"></span><code>#EAEAEC</code></td><td><span class="dot" style="background:#333335"></span><code>#333335</code></td><td>Trilho de progresso, chip neutro, skeleton, botão desabilitado</td></tr>
-            <tr><td><code>--muted-foreground</code></td><td><span class="dot" style="background:#5f5f61"></span><code>#5F5F61</code> <span class="origin code">No código</span></td><td><span class="dot" style="background:#aaaaaa"></span><code>#AAAAAA</code></td><td>Texto de apoio sobre a página e o cartão (5,59:1 no <code>#F0F0F2</code>, 6,37:1 no branco)</td></tr>
-            <tr><td><code>--border</code></td><td><span class="dot" style="background:#d7d7d9"></span><code>#D7D7D9</code></td><td><span class="dot" style="background:#38383a"></span><code>#38383A</code></td><td>Divisor e fio de borda</td></tr>
-            <tr><td><code>--glass</code></td><td>branco 85%</td><td><code>#1D1D1F</code> 85%</td><td>Barra flutuante, com <code>backdrop-filter: blur(20px)</code></td></tr>
-            <tr><td><code>--foreground</code></td><td><span class="dot" style="background:#1d1d1f"></span><code>#1D1D1F</code></td><td><span class="dot" style="background:#f5f5f7"></span><code>#F5F5F7</code></td><td>Texto principal (ink)</td></tr>
+            <tr><td><code>--background</code></td><td><span class="dot" style="background:#f6f8ff"></span><code>#F6F8FF</code></td><td><span class="dot" style="background:#0d0b26"></span><code>#0D0B26</code></td><td>A tela (60%)</td></tr>
+            <tr><td><code>--card</code></td><td><span class="dot" style="background:#ffffff"></span><code>#FFFFFF</code></td><td><span class="dot" style="background:#141036"></span><code>#141036</code></td><td>Cartão, tabela, campo. No claro se separa pela sombra; no escuro, pelo fio <code>#2A2578</code></td></tr>
+            <tr><td><code>--subtle</code></td><td><span class="dot" style="background:#eef2ff"></span><code>#EEF2FF</code></td><td><span class="dot" style="background:#100d30"></span><code>#100D30</code></td><td>Barra lateral, cabeçalho de tabela, botão secundário, tela vazia</td></tr>
+            <tr><td><code>--subtle-foreground</code></td><td><span class="dot" style="background:#545678"></span><code>#545678</code></td><td><span class="dot" style="background:#b5b3d6"></span><code>#B5B3D6</code></td><td>Texto de apoio <b>sobre</b> <code>--subtle</code> (6,30:1)</td></tr>
+            <tr><td><code>--muted</code></td><td><span class="dot" style="background:#e6eaf8"></span><code>#E6EAF8</code></td><td><span class="dot" style="background:#241f6b"></span><code>#241F6B</code></td><td>Trilho de progresso, chip neutro, skeleton, botão desabilitado</td></tr>
+            <tr><td><code>--muted-foreground</code></td><td><span class="dot" style="background:#545678"></span><code>#545678</code></td><td><span class="dot" style="background:#b5b3d6"></span><code>#B5B3D6</code></td><td>Texto de apoio sobre a página e o cartão (6,64:1 na página, 7,5:1 no branco)</td></tr>
+            <tr><td><code>--border</code></td><td><span class="dot" style="background:#d9def0"></span><code>#D9DEF0</code></td><td><span class="dot" style="background:#2a2578"></span><code>#2A2578</code></td><td>Divisor e fio de borda (forte: <code>#BFC6E4</code> · <code>#3D3894</code>)</td></tr>
+            <tr><td><code>--glass</code></td><td>branco 85%</td><td><code>#0D0B26</code> 85%</td><td>Barra flutuante, com <code>backdrop-filter: blur(20px)</code></td></tr>
+            <tr><td><code>--foreground</code></td><td><span class="dot" style="background:#0d0b26"></span><code>#0D0B26</code></td><td><span class="dot" style="background:#f5f5fa"></span><code>#F5F5FA</code></td><td>Texto principal (noite)</td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
     <div class="sub">
-      <h3 class="t-title-md">O azul tem três papéis <span class="origin code">No código</span></h3>
-      <p class="prose" style="font-size:15px;line-height:24px">O <code>#007AFF</code> sobre branco dá <b>4,02:1</b>: passa para texto grande ou em negrito e reprova para texto normal. Por isso o sistema separa quem preenche de quem escreve. Sem essa separação, todo link azul do app nasce reprovando AA.</p>
+      <h3 class="t-title-md">O cobalto tem três papéis <span class="origin code">No código</span></h3>
+      <p class="prose" style="font-size:15px;line-height:24px">O <code>#1A4BFF</code> sobre branco dá <b>6,01:1</b> e passa AA no claro, mas no escuro não serve como texto (sobre noite); por isso o sistema continua separando quem preenche de quem escreve: o texto de marca vira <code>#8FA8FF</code> no escuro (8,43:1).</p>
       <div class="trio">
-        <div style="background:var(--blue-500);color:#fff"><b>500 · preenche</b><small>#007AFF · botão primário com rótulo branco em negrito</small></div>
-        <div style="background:var(--card);color:var(--brand-text);box-shadow:inset 0 0 0 1px var(--border)"><b>text-brand-600 · escreve</b><small>#005AC0 no claro (5,72:1 na página cinza) · link, texto de marca, aba ativa. No escuro sobe para #6CA9FF</small></div>
-        <div style="background:var(--blue-700);color:#fff"><b>700 · pressionado</b><small>#005AC0 · estado ativo do botão e texto sobre azul claro</small></div>
+        <div style="background:var(--blue-500);color:#fff"><b>500 · preenche</b><small>#1A4BFF · botão primário com rótulo branco</small></div>
+        <div style="background:var(--card);color:var(--brand-text);box-shadow:inset 0 0 0 1px var(--border)"><b>text-brand-text · escreve</b><small>#1A4BFF no claro (5,66:1 na página) · link, texto de marca, aba ativa. No escuro sobe para #8FA8FF</small></div>
+        <div style="background:var(--blue-700);color:#fff"><b>700 · cobalto-fundo</b><small>#0F2FB8 · texto sobre gelo (8,86:1), fim do degradê</small></div>
       </div>
     </div>
 
     <div class="sub">
       <h3 class="t-title-md">Rampas</h3>
-      <p class="caption">O ponto marca a âncora de cada rampa. Os números nos quadrados são os degraus que os tokens citam (<code>--color-blue-600</code>).</p>
+      <p class="caption">O ponto marca a âncora de cada rampa. Os números nos quadrados são os degraus que os tokens citam (<code>--color-blue-600</code>). <code>blue</code> é a família cobalto e <code>neutral</code> deriva de noite e gelo; verde, vermelho e laranja existem para preenchimento fixo e white-label, não para sucesso (sucesso é menta).</p>
       <div id="ramps" class="col" style="gap:20px"></div>
     </div>
 
     <div class="sub">
       <h3 class="t-title-md">Status <span class="origin code">No código</span></h3>
       <div class="grid4">
-        <div class="card tone-card"><span class="badge b-success"><svg class="i"><use href="#i-check"/></svg>Aprovado</span><div class="tc-row"><span style="background:var(--green-700)"></span><span style="background:var(--green-50)"></span><span style="background:var(--green-400)"></span></div><p>Texto <code>#007429</code> (5,95:1) sobre <code>#E1FFE3</code>. Tela cheia do balcão: <code>#34C759</code>.</p></div>
-        <div class="card tone-card"><span class="badge b-danger"><svg class="i"><use href="#i-x"/></svg>Negado</span><div class="tc-row"><span style="background:var(--red-600)"></span><span style="background:var(--red-50)"></span><span style="background:var(--red-500)"></span></div><p>Texto <code>#B60005</code> (6,16:1 na página) sobre <code>#FFF2F0</code>. Borda de campo inválido e tela cheia: <code>#FF3B30</code>.</p></div>
-        <div class="card tone-card"><span class="badge b-warning"><span class="bd"></span>Pendente</span><div class="tc-row"><span style="background:var(--orange-700)"></span><span style="background:var(--orange-50)"></span><span style="background:var(--orange-400)"></span></div><p>Texto <code>#8B4F00</code> (5,98:1 no selo) sobre <code>#FFF3E9</code>. Ponto de atenção: <code>#FF9500</code>.</p></div>
-        <div class="card tone-card"><span class="badge b-info"><svg class="i"><use href="#i-info"/></svg>Informação</span><div class="tc-row"><span style="background:var(--blue-700)"></span><span style="background:var(--blue-50)"></span><span style="background:var(--blue-500)"></span></div><p>Texto <code>#005AC0</code> sobre <code>#F0F6FF</code>. Também é o fundo do item ativo do menu e do avatar.</p></div>
+        <div class="card tone-card"><span class="badge b-success"><svg class="i"><use href="#i-check"/></svg>Aprovado</span><div class="tc-row"><span style="background:var(--approved)"></span><span style="background:var(--approved-bg)"></span><span style="background:var(--approved-fill)"></span></div><p>Texto <code>#0B6E72</code> (6,02:1) sobre <code>#E0F7F4</code> (5,38:1). Forma menta <code>#2EC4B6</code>, nunca texto. Tela cheia do balcão: menta com texto noite (8,86:1).</p></div>
+        <div class="card tone-card"><span class="badge b-danger"><svg class="i"><use href="#i-x"/></svg>Negado</span><div class="tc-row"><span style="background:var(--denied-fill)"></span><span style="background:var(--red-50)"></span><span style="background:var(--denied)"></span></div><p>Texto <code>#B60005</code> (6,62:1 na página) sobre <code>#FFF2F0</code>. Botão perigo, borda de campo inválido e tela cheia: <code>#DB1714</code> com texto branco (5,07:1).</p></div>
+        <div class="card tone-card"><span class="badge b-warning"><span class="bd"></span>Pendente</span><div class="tc-row"><span style="background:var(--orange-700)"></span><span style="background:var(--orange-50)"></span><span style="background:var(--orange-400)"></span></div><p>Texto <code>#8B4F00</code> (5,98:1) sobre <code>#FFF3E9</code>. Ponto de atenção: <code>#FF9500</code>.</p></div>
+        <div class="card tone-card"><span class="badge b-info"><svg class="i"><use href="#i-info"/></svg>Informação</span><div class="tc-row"><span style="background:var(--blue-700)"></span><span style="background:var(--blue-50)"></span><span style="background:var(--blue-500)"></span></div><p>Texto cobalto-fundo <code>#0F2FB8</code> sobre gelo <code>#EEF2FF</code>. Também é o fundo do item ativo do menu e do avatar.</p></div>
       </div>
-      <p class="caption">No escuro o selo inverte: fundo no degrau 950 do tom e texto no 400 (<code>#34C759</code>, <code>#FF7969</code>, <code>#FF9500</code>, <code>#6CA9FF</code>).</p>
+      <p class="caption">No escuro o selo inverte: fundo escuro do tom e texto claro (<code>#7DE3D6</code> sobre <code>#0F3B44</code> = 8,0:1, <code>#FF7969</code> sobre <code>#4A0001</code>, <code>#FF9500</code> sobre <code>#371B00</code>, <code>#C9D4FF</code> sobre <code>#1B2A7A</code>).</p>
     </div>
 
     <div class="sub">
-      <h3 class="t-title-md">Acento institucional e cor da escola <span class="origin code">No código</span></h3>
+      <h3 class="t-title-md">Carteirinha white-label e cor da escola <span class="origin code">No código</span></h3>
       <div class="prose">
-        <p><code>--color-institution: #C8102E</code> é reservado à marca da escola e ao selo da credencial. Ele é o padrão de <code>--school-accent</code> quando a escola ainda não escolheu a cor dela em Configurações.</p>
+        <p><code>--color-institution: #C8102E</code> é o padrão de <code>--school-accent</code> quando a escola ainda não escolheu a cor dela em Configurações.</p>
         <ul>
-          <li>A cor da escola pinta o cabeçalho da carteirinha e o código do aluno. Nunca pinta botão, link ou estado ativo: ação é sempre azul.</li>
-          <li>A cor escolhida precisa passar 3:1 contra branco (texto de 22px em negrito). Abaixo disso, a tela de Configurações recusa a cor.</li>
-          <li>Fora da carteirinha, no modo escuro, o acento de texto da escola volta ao azul claro <code>#6CA9FF</code>.</li>
+          <li>Regra white-label: cabeçalho da carteirinha na cor da escola (texto branco, AA conferido), corpo sempre claro, código do aluno na cor da escola, rodapé "by izcool pass", foto 3×4 retangular centrada.</li>
+          <li>A cor da escola nunca pinta botão, link ou estado ativo: ação é sempre cobalto.</li>
+          <li>A cor escolhida precisa passar 3:1 contra branco. Abaixo disso, a tela de Configurações recusa a cor.</li>
+          <li>Fora da carteirinha, no modo escuro, o acento de texto da escola volta ao cobalto claro <code>#8FA8FF</code>.</li>
         </ul>
       </div>
     </div>
@@ -1125,28 +1129,26 @@ dialog.modal[open]{animation:modal-in var(--dur-slow) var(--ease-out)}
         <table class="spec-t">
           <thead><tr><th>Texto</th><th>Fundo</th><th class="r">Razão</th><th>Resultado</th></tr></thead>
           <tbody>
-            <tr><td><code>#0070EB</code> azul 600</td><td>branco</td><td class="r">4,65:1</td><td class="pass">Passa AA</td></tr>
-            <tr><td><code>#0070EB</code> azul 600</td><td><code>#F0F0F2</code> (página)</td><td class="r">4,08:1</td><td class="fail">Reprova — o link subiu para o 700</td></tr>
-            <tr><td><code>#005AC0</code> azul 700</td><td><code>#F0F0F2</code> (página)</td><td class="r">5,72:1</td><td class="pass">Passa AA</td></tr>
-            <tr><td><code>#DB1714</code> vermelho 600</td><td><code>#F0F0F2</code> (página)</td><td class="r">4,45:1</td><td class="fail">Reprova — o erro subiu para o 700</td></tr>
-            <tr><td><code>#007AFF</code> azul 500</td><td>branco</td><td class="r">4,02:1</td><td class="fail">Só texto grande/negrito</td></tr>
-            <tr><td><code>#767678</code> neutro 600</td><td>branco</td><td class="r">4,53:1</td><td class="pass">Passa AA</td></tr>
-            <tr><td><code>#767678</code> neutro 600</td><td><code>#F5F5F7</code></td><td class="r">4,17:1</td><td class="fail">Reprova — use neutro 700</td></tr>
-            <tr><td><code>#767678</code> neutro 600</td><td><code>#F0F0F2</code> (página)</td><td class="r">3,97:1</td><td class="fail">Reprova — o apoio subiu para o 700</td></tr>
-            <tr><td><code>#5F5F61</code> neutro 700</td><td><code>#F0F0F2</code> (página)</td><td class="r">5,59:1</td><td class="pass">Passa AA</td></tr>
-            <tr><td><code>#5F5F61</code> neutro 700</td><td><code>#F5F5F7</code></td><td class="r">5,87:1</td><td class="pass">Passa AA</td></tr>
-            <tr><td><code>#AAAAAA</code> neutro 400</td><td>branco</td><td class="r">2,32:1</td><td class="fail">Só placeholder e desabilitado</td></tr>
-            <tr><td><code>#767678</code> neutro 600</td><td><code>#1D1D1F</code></td><td class="r">3,7:1</td><td class="fail">Reprova — no escuro use neutro 400</td></tr>
+            <tr><td><code>#1A4BFF</code> cobalto 500</td><td>branco</td><td class="r">6,01:1</td><td class="pass">Passa AA</td></tr>
+            <tr><td><code>#1A4BFF</code> cobalto 500</td><td><code>#F6F8FF</code> (página)</td><td class="r">5,66:1</td><td class="pass">Passa AA</td></tr>
+            <tr><td><code>#0F2FB8</code> cobalto-fundo</td><td><code>#EEF2FF</code></td><td class="r">8,86:1</td><td class="pass">Passa AA</td></tr>
+            <tr><td><code>#8FA8FF</code> texto de marca no escuro</td><td><code>#0D0B26</code></td><td class="r">8,43:1</td><td class="pass">Passa AA</td></tr>
+            <tr><td><code>#545678</code> apoio</td><td><code>#F6F8FF</code> (página)</td><td class="r">6,64:1</td><td class="pass">Passa AA</td></tr>
+            <tr><td><code>#B5B3D6</code> apoio no escuro</td><td><code>#0D0B26</code></td><td class="r">9,50:1</td><td class="pass">Passa AA</td></tr>
+            <tr><td><code>#8A8DAA</code> placeholder</td><td>branco</td><td class="r">3,25:1</td><td class="fail">Só placeholder e desabilitado</td></tr>
+            <tr><td><code>#DB1714</code> vermelho 600</td><td><code>#F6F8FF</code> (página)</td><td class="r">4,77:1</td><td class="pass">Passa AA (erro em texto usa o 700, <code>#B60005</code>, 6,62:1)</td></tr>
+            <tr><td><code>#0B6E72</code> sucesso</td><td>branco</td><td class="r">6,02:1</td><td class="pass">Passa AA</td></tr>
+            <tr><td><code>#2EC4B6</code> menta</td><td>branco</td><td class="r">2,17:1</td><td class="fail">Reprova — menta é só forma, nunca texto</td></tr>
+            <tr><td><code>#0D0B26</code> noite</td><td><code>#2EC4B6</code> menta</td><td class="r">8,86:1</td><td class="pass">Passa AA (botão aprovar, balcão)</td></tr>
             <tr><td><code>#8B4F00</code> laranja 700</td><td><code>#FFF3E9</code></td><td class="r">5,98:1</td><td class="pass">Passa AA</td></tr>
             <tr><td><code>#C8102E</code> institucional</td><td>branco</td><td class="r">5,88:1</td><td class="pass">Passa AA</td></tr>
-            <tr><td>Verde / vermelho / laranja / azul 400</td><td><code>#1D1D1F</code></td><td class="r">7,58 / 6,56 / 7,65 / 7,02</td><td class="pass">Passa AA</td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
     <div class="dd">
-      <div class="do"><h4><svg class="i s16"><use href="#i-check-circle"/></svg>Faça</h4><ul><li>Use o token semântico (<code>text-muted-foreground</code>), nunca o hex.</li><li>Texto azul em 600; preenchimento em 500.</li><li>Sobre <code>bg-subtle</code>, texto de apoio em <code>text-subtle-foreground</code>.</li></ul></div>
+      <div class="do"><h4><svg class="i s16"><use href="#i-check-circle"/></svg>Faça</h4><ul><li>Use o token semântico (<code>text-muted-foreground</code>), nunca o hex.</li><li>Texto de marca em <code>text-brand-text</code>; preenchimento em <code>bg-brand</code>.</li><li>Sobre <code>bg-subtle</code>, texto de apoio em <code>text-subtle-foreground</code>.</li></ul></div>
       <div class="dont"><h4><svg class="i s16"><use href="#i-x-circle"/></svg>Evite</h4><ul><li><code>#AAAAAA</code> em qualquer texto legível.</li><li>Usar a cor da escola como cor de ação.</li><li><code>amber-*</code>, <code>slate-*</code> ou qualquer cor crua do Tailwind fora das rampas.</li><li>Rótulo branco sobre <code>bg-brand-600</code>, <code>bg-approved</code> ou <code>bg-denied</code>: são tokens de texto e clareiam no escuro. Use degrau fixo (<code>bg-blue-600</code>, <code>bg-green-700</code>, <code>bg-red-600</code>).</li></ul></div>
     </div>
   </section>
@@ -1628,7 +1630,7 @@ toast.promise(gerarCodigos(), {
         </div>
       </div>
       <div class="stage sunk"><button class="btn btn-primary" type="button" id="open-modal">Abrir modal de verdade</button><span class="caption">Tente Esc, Tab e clicar fora.</span></div>
-      <div class="spec">Largura 480px (celular: largura menos 32px) · raio 16 · <code>shadow-lg</code> · scrim <code>rgb(29 29 31 / .45)</code> · título <code>title-md</code> em forma de pergunta · botão de confirmação repete o verbo do título · o destrutivo fica à direita, e o foco inicial vai para o botão seguro</div>
+      <div class="spec">Largura 480px (celular: largura menos 32px) · raio 16 · <code>shadow-lg</code> · scrim <code>rgb(13 11 38 / .45)</code> · título <code>title-md</code> em forma de pergunta · botão de confirmação repete o verbo do título · o destrutivo fica à direita, e o foco inicial vai para o botão seguro</div>
     </div>
     <div class="grid2">
       <div class="sub" style="padding-top:0">
@@ -1795,7 +1797,7 @@ toast.promise(gerarCodigos(), {
     </div>
     <div class="dd">
       <div class="do"><h4><svg class="i s16"><use href="#i-check-circle"/></svg>Faça</h4><ul><li>Rótulo, número grande tabular e dica que diz o período ou a base.</li><li>Grade de 3 ou 4 colunas; 2 no tablet; 1 no celular.</li><li>HighlightCard só para o número que é o argumento da tela, um por tela.</li></ul></div>
-      <div class="dont"><h4><svg class="i s16"><use href="#i-x-circle"/></svg>Evite</h4><ul><li>HighlightCard em <code>#007AFF</code>: branco sobre ele dá 4,02:1 e a linha de 14px reprova. Use azul 600 → 700.</li><li>Tendência só em cor verde/vermelha, sem seta e sinal.</li><li>Função <code>Stat</code> local com tamanho de número próprio.</li></ul></div>
+      <div class="dont"><h4><svg class="i s16"><use href="#i-x-circle"/></svg>Evite</h4><ul><li>HighlightCard em cobalto chapado <code>#1A4BFF</code>: use o degradê cobalto 600 → 700.</li><li>Tendência só em cor verde/vermelha, sem seta e sinal.</li><li>Função <code>Stat</code> local com tamanho de número próprio.</li></ul></div>
     </div>
   </section>
 
@@ -1939,7 +1941,7 @@ toast.promise(gerarCodigos(), {
     <div class="sec-head">
       <p class="eyebrow">Componentes</p>
       <h2 class="t-headline-md">Balcão <span class="origin code">No código</span></h2>
-      <p>Casca própria, sem barra lateral, num aparelho compartilhado. Acompanha o tema do aparelho desde 26/09/2026: no escuro a página fica preta e os cartões <code>#1D1D1F</code>. Fixos nos dois temas: a barra <code>#1D1D1F</code> e o resultado, que toma a tela inteira em <code>#34C759</code> ou <code>#FF3B30</code>. Redesenhado em 26/09/2026; as quatro telas estão na Vitrine.</p>
+      <p>Casca própria, sem barra lateral, num aparelho compartilhado. Acompanha o tema do aparelho desde 26/09/2026: no escuro a página fica preta e os cartões <code>#0d0b26</code>. Fixos nos dois temas: a barra <code>#0d0b26</code> e o resultado, que toma a tela inteira em <code>#34C759</code> ou <code>#FF3B30</code>. Redesenhado em 26/09/2026; as quatro telas estão na Vitrine.</p>
     </div>
     <div class="demo">
       <div class="cbar"><span class="cbar-store"><svg class="i"><use href="#i-store"/></svg>Bistrô Grão Nobre <span class="dim">· Balcão</span></span><span class="cbar-sep"></span><span class="cbar-nav"><span class="on">Validar</span><span class="">Registros</span></span><span class="cbar-end"><span class="cbar-op"><span class="avatar sm" style="background:var(--blue-600);color:#fff">MO</span><span><b>Matheus Oliveira</b><small>Atendente</small></span></span><span class="cbar-btn"><svg class="i"><use href="#i-log-out"/></svg>Encerrar turno</span></span></div>
@@ -1948,7 +1950,7 @@ toast.promise(gerarCodigos(), {
     <div class="grid2" style="align-items:start">
       <div style="background:var(--background);border:1px solid var(--border);border-radius:var(--r-md);padding:24px;display:grid;place-items:center"><div class="cc" style="width:420px;max-width:100%;padding:28px;display:flex;flex-direction:column;gap:22px" data-anno="PIN do atendente">
                 <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px"><span class="ic-disc"><svg class="i"><use href="#i-id-card"/></svg></span><p style="font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.02em">Quem está no caixa?</p><p style="color:var(--muted-fg);font-size:14px;max-width:280px">Escolha seu nome e digite seu PIN para começar o turno de atendimento.</p></div>
-                <div style="display:flex;flex-direction:column;gap:10px"><p style="font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-fg)">Atendentes da loja</p>
+                <div style="display:flex;flex-direction:column;gap:10px"><p style="font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:none;color:var(--muted-fg)">Atendentes da loja</p>
                   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px" data-anno="RadioCard tile">
                     <div class="op-tile"><span class="avatar">MO</span>Matheus O.<small>Balcão A</small></div>
                     <div class="op-tile on"><span class="avatar">CS</span>Camila Santos<small>Líder de turno</small></div>
@@ -2123,50 +2125,53 @@ toast.promise(gerarCodigos(), {
       <h2 class="t-headline-md">Tokens</h2>
       <p>Os tokens em CSS puro, para levar a outro projeto. No izcool pass eles moram em <code>src/app/globals.css</code> como <code>@theme</code> do Tailwind v4 (<code>--color-*</code>), e a ponte com o HeroUI aponta as variáveis dele para estes.</p>
     </div>
-    <div class="codeblock"><div class="cb-bar"><span>tokens.css</span><button class="btn btn-ghost btn-sm" type="button" data-copy="code-tokens"><svg class="i"><use href="#i-copy"/></svg>Copiar</button></div><pre id="code-tokens"><code>/* izcool pass Design System · tokens v2.0 · 26/09/2026 */
+    <div class="codeblock"><div class="cb-bar"><span>tokens.css</span><button class="btn btn-ghost btn-sm" type="button" data-copy="code-tokens"><svg class="i"><use href="#i-copy"/></svg>Copiar</button></div><pre id="code-tokens"><code>/* izcool pass Design System · tokens v3.0 · 22/11/2026 (identidade v1.3) */
 :root {
   /* Rampas */
-  --neutral-50: #f5f5f7;  --neutral-100: #eaeaec; --neutral-200: #d7d7d9; --neutral-300: #c0c0c2;
+  --neutral-50: #f5f5fa;  --neutral-100: #eaeaec; --neutral-200: #d7d7d9; --neutral-300: #c0c0c2;
   --neutral-400: #aaaaaa; --neutral-500: #8e8e90; --neutral-600: #767678; --neutral-700: #5f5f61;
-  --neutral-800: #494a4c; --neutral-850: #38383a; --neutral-900: #333335; --neutral-950: #1d1d1f;
-  --blue-50: #f0f6ff;  --blue-100: #ddebff; --blue-200: #bed9ff; --blue-300: #98c3ff; --blue-400: #6ca9ff;
-  --blue-500: #007aff; --blue-600: #0070eb; --blue-700: #005ac0; --blue-800: #004597; --blue-900: #003271; --blue-950: #00214f;
+  --neutral-800: #494a4c; --neutral-850: #38383a; --neutral-900: #333335; --neutral-950: #0d0b26;
+  --blue-50: #f6f8ff;  --blue-100: #eef2ff; --blue-200: #d9e1ff; --blue-300: #b3c4ff; --blue-400: #8fa8ff;
+  --blue-500: #1a4bff; --blue-600: #1640e3; --blue-700: #0f2fb8; --blue-800: #0b2596; --blue-900: #101a6e; --blue-950: #0d0b26;
   --green-50: #e1ffe3; --green-400: #34c759; --green-700: #007429; --green-800: #005a1e; --green-950: #002c0a;
   --red-50: #fff2f0;   --red-400: #ff7969;   --red-500: #ff3b30;   --red-600: #db1714;   --red-700: #b60005; --red-950: #4a0001;
   --orange-50: #fff3e9; --orange-400: #ff9500; --orange-700: #8b4f00; --orange-950: #371b00;
 
   /* Camadas */
-  --background: #ffffff;
-  --foreground: var(--neutral-950);
+  --background: #f6f8ff;
+  --foreground: #0d0b26;
   --card: #ffffff;
-  --subtle: var(--neutral-50);
-  --subtle-foreground: var(--neutral-700);
-  --muted: var(--neutral-100);
-  --muted-foreground: var(--neutral-600);
-  --border: var(--neutral-200);
+  --subtle: #eef2ff;
+  --subtle-foreground: #545678;
+  --muted: #e6eaf8;
+  --muted-foreground: #545678;
+  --border: #d9def0;
+  --border-strong: #bfc6e4;
   --glass: rgb(255 255 255 / 0.85);
 
-  /* Marca */
-  --brand: var(--blue-500);          /* preenche; rótulo branco em negrito */
-  --brand-text: var(--blue-600);     /* link e texto azul */
-  --brand-pressed: var(--blue-700);
-  --brand-soft: var(--blue-50);
-  --brand-soft-foreground: var(--blue-700);
+  /* Marca: cobalto */
+  --brand: #1a4bff;          /* preenche; rótulo branco */
+  --brand-hover: #1640e3;
+  --brand-pressed: #1135c6;
+  --brand-text: #1a4bff;     /* link e texto de marca */
+  --brand-soft: #eef2ff;
+  --brand-soft-foreground: #0f2fb8;
+  --mint: #2ec4b6; --night: #0d0b26; --ice: #eef2ff; --cobalt-deep: #0f2fb8;
 
-  /* Status */
-  --approved: var(--green-700);  --approved-bg: var(--green-50);  --approved-fill: var(--green-400);
-  --denied: var(--red-600);      --denied-bg: var(--red-50);      --denied-fill: var(--red-500);
-  --warning: var(--orange-700);  --warning-bg: var(--orange-50);  --warning-dot: var(--orange-400);
+  /* Status: sucesso = menta (forma) + verde-azulado (texto) */
+  --approved: #0b6e72;  --approved-bg: #e0f7f4;  --approved-fill: #2ec4b6;
+  --denied: #b60005;    --denied-bg: #fff2f0;    --denied-fill: #db1714;
+  --warning: #8b4f00;   --warning-bg: #fff3e9;   --warning-dot: #ff9500;
   --institution: #c8102e;
   --school-accent: var(--institution);
 
-  /* Forma e elevação */
-  --radius-control: 8px; --radius-card: 12px; --radius-hero: 16px; --radius-pill: 999px;
-  --shadow-sm: 0 1px 3px 0 rgb(29 29 31 / 0.08);
-  --shadow-md: 0 4px 12px 0 rgb(29 29 31 / 0.10);
-  --shadow-lg: 0 12px 32px 0 rgb(29 29 31 / 0.14);
-  --shadow-credential: 0 4px 12px 0 rgb(29 29 31 / 0.06);
-  --backdrop: rgb(29 29 31 / 0.45);
+  /* Forma: controle e botão 8 · card 12 · folha 16 */
+  --radius-control: 8px; --radius-card: 12px; --radius-sheet: 16px; --radius-pill: 999px;
+  --shadow-sm: 0 1px 3px 0 rgb(13 11 38 / 0.08);
+  --shadow-md: 0 4px 12px 0 rgb(13 11 38 / 0.10);
+  --shadow-lg: 0 12px 32px 0 rgb(13 11 38 / 0.14);
+  --shadow-credential: 0 4px 12px 0 rgb(13 11 38 / 0.06);
+  --backdrop: rgb(13 11 38 / 0.45);
   --blur-glass: 20px;
 
   /* Espaço (grade de 4px) */
@@ -2180,27 +2185,31 @@ toast.promise(gerarCodigos(), {
   /* Camadas (use como z-(--z-toast)) */
   --z-sticky: 30; --z-popover: 50; --z-scrim: 60; --z-modal: 70; --z-toast: 100;
 
+  /* Tipografia: Outfit em títulos, números e botões (700); Inter no resto */
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Outfit", var(--font-sans);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #000000;
-    --foreground: var(--neutral-50);
-    --card: var(--neutral-950);          /* + fio de 1px em --border, sem sombra */
-    --subtle: var(--neutral-950);
-    --subtle-foreground: var(--neutral-400);
-    --muted: var(--neutral-900);
-    --muted-foreground: var(--neutral-400);  /* #767678 daria 3,7:1 */
-    --border: var(--neutral-850);
-    --glass: rgb(29 29 31 / 0.85);
-    --brand-text: var(--blue-400);
-    --brand-soft: var(--blue-950);
-    --brand-soft-foreground: var(--blue-200);
-    --approved: var(--green-400);  --approved-bg: var(--green-950);
-    --denied: var(--red-400);      --denied-bg: var(--red-950);
-    --warning: var(--orange-400);  --warning-bg: var(--orange-950);
-    --school-accent: var(--blue-400);
+    --background: #0d0b26;
+    --foreground: #f5f5fa;
+    --card: #141036;                     /* + fio de 1px em --border, sem sombra */
+    --subtle: #100d30;
+    --subtle-foreground: #b5b3d6;
+    --muted: #241f6b;
+    --muted-foreground: #b5b3d6;
+    --border: #2a2578;
+    --border-strong: #3d3894;
+    --glass: rgb(13 11 38 / 0.85);
+    --brand-hover: #2a58ff;  --brand-pressed: #3d68ff;
+    --brand-text: #8fa8ff;                /* cobalto não passa AA como texto no escuro */
+    --brand-soft: #1b2a7a;
+    --brand-soft-foreground: #c9d4ff;
+    --approved: #7de3d6;  --approved-bg: #0f3b44;
+    --denied: #ff7969;    --denied-bg: #4a0001;
+    --warning: #ff9500;   --warning-bg: #371b00;
+    --school-accent: #8fa8ff;
     --backdrop: rgb(0 0 0 / 0.6);
   }
   /* Carteirinha e balcão não invertem: reaplique os valores claros em .surface-light */
@@ -2217,10 +2226,10 @@ toast.promise(gerarCodigos(), {
     <div class="tbl-wrap"><table class="spec-t">
       <thead><tr><th>Regra</th><th>Por quê</th></tr></thead>
       <tbody>
-        <tr><td>Texto de apoio no escuro é <code>#AAAAAA</code></td><td><code>#767678</code> sobre <code>#1D1D1F</code> dá 3,7:1</td></tr>
-        <tr><td>Texto sobre <code>#F5F5F7</code> é <code>subtle-foreground</code> (neutro 700)</td><td><code>#767678</code> ali dá 4,17:1</td></tr>
+        <tr><td>Texto de apoio no escuro é <code>#B5B3D6</code></td><td>o placeholder <code>#8E8CB8</code> não serve como texto legível</td></tr>
+        <tr><td>Texto sobre <code>#EEF2FF</code> é <code>subtle-foreground</code> (<code>#545678</code>)</td><td>o placeholder <code>#8A8DAA</code> ali dá só 3:1</td></tr>
         <tr><td>Rótulo branco só sobre degrau fixo da rampa</td><td>Os tokens de texto clareiam no escuro: o hover do primário caía para ~2,4:1, perigo ~2,6:1, aprovar ~2,2:1. Um teste lê os componentes</td></tr>
-        <tr><td><code>HighlightCard</code> parte do azul 600 → 700</td><td>Branco sobre <code>#007AFF</code> dá 4,02:1 na linha de 14px</td></tr>
+        <tr><td><code>HighlightCard</code> parte do azul 600 → 700</td><td>Cobalto chapado perde o contraste do texto de 14px sobre a linha de apoio</td></tr>
         <tr><td>Aviso em texto é o laranja 700</td><td>O 600 dá 4,30:1 dentro do próprio selo</td></tr>
         <tr><td><code>Button size="sm"</code>: 36px com mouse, 44px no toque</td><td>Linha de tabela é densa; dedo não acerta 36px</td></tr>
         <tr><td>Campo de 44px; 48px com raio 12 só no login</td><td>Formulários densos da escola e da loja</td></tr>
@@ -2235,8 +2244,8 @@ toast.promise(gerarCodigos(), {
         <tr><td><code>@custom-variant dark</code> redefinido no <code>globals.css</code></td><td>O do HeroUI compilava para um seletor que nunca casava: nenhum <code>dark:</code> do app disparava, e o cartão ficava sem o fio de <code>#38383A</code> no escuro</td></tr>
       </tbody>
     </table></div>
-    <div class="alert a-success" role="status"><svg class="i"><use href="#i-check-circle"/></svg><div class="a-body"><p class="a-title">Corrigido em 26/09/2026</p><p>O hover do botão primário no escuro (rótulo branco sobre <code>#6CA9FF</code>), os botões de perigo e de aprovar no escuro, e o <code>dark:</code> que não disparava. <code>tests/contrast-tokens.test.ts</code> agora reprova qualquer <code>text-white</code> sobre token que muda no escuro.</p></div></div>
-    <p class="caption" style="padding-bottom:24px">izcool pass Design System v2.0 · montado a partir de DESIGN.md, docs/UI.md, src/app/globals.css, src/components/ui e das telas de docs/stitch, em 26/09/2026.</p>
+    <div class="alert a-success" role="status"><svg class="i"><use href="#i-check-circle"/></svg><div class="a-body"><p class="a-title">Corrigido em 26/09/2026</p><p>O hover do botão primário no escuro (rótulo branco sobre <code>#8fa8ff</code>), os botões de perigo e de aprovar no escuro, e o <code>dark:</code> que não disparava. <code>tests/contrast-tokens.test.ts</code> agora reprova qualquer <code>text-white</code> sobre token que muda no escuro.</p></div></div>
+    <p class="caption" style="padding-bottom:24px">izcool pass Design System v3.0 · montado a partir de DESIGN.md, docs/UI.md, src/app/globals.css, src/components/ui e das telas de docs/stitch, em 26/09/2026.</p>
   </section>
 
   </div>
@@ -2271,7 +2280,7 @@ toast.promise(gerarCodigos(), {
 
 <main class="vt-page" id="vt-root">
   <section class="vt-hero">
-    <p class="eyebrow">Vitrine de componentes · v2.0</p>
+    <p class="eyebrow">Vitrine de componentes · v3.0</p>
     <h1>O izcool pass em uso</h1>
     <p class="lede">Cada tela abaixo é montada só com os componentes do Design System, do jeito que eles aparecem no produto: a carteirinha no celular do aluno, o painel da coordenação, o formulário da loja parceira e o caixa no momento do desconto.</p>
     <p class="caption" style="display:flex;gap:8px;align-items:center;font-size:13px"><svg class="i s16"><use href="#i-info"/></svg>Ligue <b>Anotações</b> no topo para ver o nome de cada componente. As telas do celular rolam.</p>
@@ -2972,7 +2981,7 @@ toast.promise(gerarCodigos(), {
             <div class="c-body" style="place-items:start center;padding:36px 32px">
               <div class="cc" style="width:420px;max-width:100%;padding:28px;display:flex;flex-direction:column;gap:22px" data-anno="PIN do atendente">
                 <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px"><span class="ic-disc"><svg class="i"><use href="#i-id-card"/></svg></span><p style="font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.02em">Quem está no caixa?</p><p style="color:var(--muted-fg);font-size:14px;max-width:280px">Escolha seu nome e digite seu PIN para começar o turno de atendimento.</p></div>
-                <div style="display:flex;flex-direction:column;gap:10px"><p style="font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-fg)">Atendentes da loja</p>
+                <div style="display:flex;flex-direction:column;gap:10px"><p style="font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:none;color:var(--muted-fg)">Atendentes da loja</p>
                   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px" data-anno="RadioCard tile">
                     <div class="op-tile"><span class="avatar">MO</span>Matheus O.<small>Balcão A</small></div>
                     <div class="op-tile on"><span class="avatar">CS</span>Camila Santos<small>Líder de turno</small></div>
@@ -3001,7 +3010,7 @@ toast.promise(gerarCodigos(), {
                   <div class="field" data-anno="Input counter + ícone"><label style="font-size:14px">CPF ou código</label><div class="control"><svg class="i lead" style="left:18px"><use href="#i-grip"/></svg><input class="input" style="height:64px;border-radius:12px;font-family:var(--mono);font-size:24px;padding-left:52px" placeholder="000.000.000-00 ou KNN-7F4K2" aria-label="CPF ou código"></div><p class="help">O cliente pode ditar o código, que é mais curto: KNN-7F4K2.</p></div>
                   <button class="btn btn-primary btn-counter" type="button"><svg class="i"><use href="#i-search"/></svg>Consultar e validar carteirinha</button>
                 </div>
-                <p style="display:flex;justify-content:center;gap:20px;font-size:12px;color:var(--muted-fg)" data-anno="OnlineStatus"><span style="display:inline-flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:var(--green-400)"></span>Conectado</span><span style="display:inline-flex;align-items:center;gap:6px"><svg class="i s16"><use href="#i-keyboard"/></svg>Enter para consultar</span></p>
+                <p style="display:flex;justify-content:center;gap:20px;font-size:12px;color:var(--muted-fg)" data-anno="OnlineStatus"><span style="display:inline-flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:var(--approved-fill)"></span>Conectado</span><span style="display:inline-flex;align-items:center;gap:6px"><svg class="i s16"><use href="#i-keyboard"/></svg>Enter para consultar</span></p>
                 <div class="cc" style="border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow-sm),0 0 0 1px var(--card-ring)">
                   <p style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px"><svg class="i s16" style="color:var(--brand-text)"><use href="#i-book"/></svg>Como validar no balcão</p>
                   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;border-top:1px solid var(--border);padding-top:14px;font-size:13px;line-height:19px">
@@ -3024,11 +3033,11 @@ toast.promise(gerarCodigos(), {
             <div class="cbar"><span class="cbar-store"><svg class="i"><use href="#i-store"/></svg>Bistrô Grão Nobre <span class="dim">· Balcão</span></span><span class="cbar-sep"></span><span class="cbar-nav"><span class="on">Validar</span><span class="">Registros</span></span><span class="cbar-end"><span class="cbar-op"><span class="avatar sm" style="background:var(--blue-600);color:#fff">MO</span><span><b>Matheus Oliveira</b><small>Atendente</small></span></span><span class="cbar-btn"><svg class="i"><use href="#i-log-out"/></svg>Encerrar turno</span></span></div>
             <div class="c-body" style="padding:32px" data-anno="Tela cheia aprovada">
               <div class="cc" style="width:820px;border-radius:16px;overflow:hidden">
-                <div style="display:flex;justify-content:space-between;background:#1d1d1f;color:#fff;padding:12px 24px;font-size:12px;font-weight:600"><span style="display:flex;align-items:center;gap:8px;letter-spacing:.06em;text-transform:uppercase"><span style="width:8px;height:8px;border-radius:50%;background:var(--green-400)"></span>Credencial válida</span><span style="color:#c0c0c2">3ª visita · última em 12/09/2026</span></div>
-                <div style="display:flex;gap:8px;align-items:center;background:var(--brand-soft);border-bottom:1px solid var(--border);padding:10px 24px"><span style="display:inline-flex;align-items:center;gap:6px;background:var(--blue-600);color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em"><svg class="i s16"><use href="#i-check-circle"/></svg>Vínculo ativo e válido</span><span style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:12px"><span style="color:var(--muted-fg)">Código </span><b style="font-family:var(--mono);color:var(--brand-text)">KNN-7F4K2</b></span></div>
+                <div style="display:flex;justify-content:space-between;background:#0d0b26;color:#fff;padding:12px 24px;font-size:12px;font-weight:600"><span style="display:flex;align-items:center;gap:8px;letter-spacing:.06em;text-transform:none"><span style="width:8px;height:8px;border-radius:50%;background:var(--approved-fill)"></span>Credencial válida</span><span style="color:#c0c0c2">3ª visita · última em 12/09/2026</span></div>
+                <div style="display:flex;gap:8px;align-items:center;background:var(--brand-soft);border-bottom:1px solid var(--border);padding:10px 24px"><span style="display:inline-flex;align-items:center;gap:6px;background:var(--blue-600);color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;text-transform:none;letter-spacing:.03em"><svg class="i s16"><use href="#i-check-circle"/></svg>Vínculo ativo e válido</span><span style="background:var(--card);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:12px"><span style="color:var(--muted-fg)">Código </span><b style="font-family:var(--mono);color:var(--brand-text)">KNN-7F4K2</b></span></div>
                 <div style="display:grid;grid-template-columns:208px 1fr;gap:32px;padding:28px">
                   <div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
-                    <div style="position:relative;width:208px;height:260px;border-radius:12px;overflow:hidden;box-shadow:var(--shadow-md)"><span class="photo" style="width:100%;height:100%"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-person"/></svg></span><span style="position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;background:rgb(29 29 31 / .75);color:#fff;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;letter-spacing:.06em">CREDENCIAL<svg class="i s12"><use href="#i-badge-check"/></svg></span></div>
+                    <div style="position:relative;width:208px;height:260px;border-radius:12px;overflow:hidden;box-shadow:var(--shadow-md)"><span class="photo" style="width:100%;height:100%"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-person"/></svg></span><span style="position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;background:rgb(13 11 38 / .75);color:#fff;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;letter-spacing:.06em">CREDENCIAL<svg class="i s12"><use href="#i-badge-check"/></svg></span></div>
                     <span class="badge b-success"><svg class="i"><use href="#i-check"/></svg>Ativa</span>
                     <p style="font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.015em">Mariana Barreto Silveira</p>
                     <p style="font-size:13px;color:var(--muted-fg);margin-top:-6px">Aluno(a) · Colégio Pioneiro</p>
@@ -3036,7 +3045,7 @@ toast.promise(gerarCodigos(), {
                     <p style="display:flex;gap:4px;align-items:center;font-size:12px;font-weight:500;color:var(--brand-text)"><svg class="i s12"><use href="#i-badge-check"/></svg>Foto aprovada pela escola</p>
                   </div>
                   <div style="display:flex;flex-direction:column;gap:18px">
-                    <div style="display:flex;justify-content:space-between;gap:16px"><div><p style="font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--approved)">Validação aprovada</p><p style="font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.02em">Benefícios disponíveis para esta credencial</p></div><span class="ic-disc" style="background:var(--brand-soft)"><svg class="i"><use href="#i-award"/></svg></span></div>
+                    <div style="display:flex;justify-content:space-between;gap:16px"><div><p style="font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:none;color:var(--approved)">Validação aprovada</p><p style="font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.02em">Benefícios disponíveis para esta credencial</p></div><span class="ic-disc" style="background:var(--brand-soft)"><svg class="i"><use href="#i-award"/></svg></span></div>
                     <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--border);padding-top:18px" data-anno="RadioCard tone approved + aside">
                       <label class="radiocard green"><span class="check" style="pointer-events:none"><input type="radio" name="v-cb2" checked></span><span class="rc-body"><b>20% OFF no almoço executivo</b><span class="caption">Seg a sex, 11h30 às 15h</span></span><span class="rc-val" style="color:var(--approved)">−20%</span></label>
                       <label class="radiocard green"><span class="check" style="pointer-events:none"><input type="radio" name="v-cb2"></span><span class="rc-body"><b>15% OFF em cafés e bebidas</b><span class="caption">Espressos, cappuccinos, chás e sucos</span></span><span class="rc-val" style="color:var(--approved)">−15%</span></label>
@@ -3066,7 +3075,7 @@ toast.promise(gerarCodigos(), {
               <div class="cc" style="width:620px;border-radius:16px;padding:36px;display:flex;flex-direction:column;gap:22px">
                 <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px">
                   <span style="width:64px;height:64px;border-radius:50%;background:var(--denied-bg);color:var(--denied);display:grid;place-items:center"><svg class="i s24" style="width:32px;height:32px"><use href="#i-x-circle"/></svg></span>
-                  <p style="font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--denied)">Validação recusada</p>
+                  <p style="font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:none;color:var(--denied)">Validação recusada</p>
                   <p style="font-size:30px;line-height:36px;font-weight:600;letter-spacing:-.03em">Matrícula suspensa</p>
                   <p style="display:inline-flex;align-items:center;gap:8px;background:var(--denied-bg);color:var(--denied);border-radius:12px;padding:10px 20px;font-size:18px;font-weight:800"><svg class="i"><use href="#i-x-circle"/></svg>Não conceder o desconto.</p>
                   <p style="color:var(--muted-fg)">Não conceda o desconto. A escola resolve com o aluno.</p>
@@ -3078,7 +3087,7 @@ toast.promise(gerarCodigos(), {
                     <dl class="facts3" style="border-top:1px solid var(--border);padding-top:10px"><div><dt>Código</dt><dd>KNN-7F4K2</dd></div><div><dt>Nascimento</dt><dd>14/03/2004</dd></div><div><dt>Validade</dt><dd>12/2026</dd></div></dl>
                   </div>
                 </div>
-                <div class="alert" style="background:var(--subtle);color:var(--foreground);border-color:var(--border);text-align:left" data-anno="Alert tone neutral"><svg class="i" style="color:var(--brand-text)"><use href="#i-graduation"/></svg><div class="a-body"><p class="a-title" style="display:flex;gap:8px;align-items:center">Dúvidas? A escola resolve. <span class="badge b-neutral" style="height:20px;padding:0 8px;text-transform:uppercase;font-size:10px">Guia para o atendente</span></p><p>Explique com calma que há uma pendência no cadastro junto à escola. A loja pode conceder este último desconto como cortesia; a partir da próxima compra o benefício fica bloqueado até a regularização, no app izcool pass ou na secretaria.</p></div></div>
+                <div class="alert" style="background:var(--subtle);color:var(--foreground);border-color:var(--border);text-align:left" data-anno="Alert tone neutral"><svg class="i" style="color:var(--brand-text)"><use href="#i-graduation"/></svg><div class="a-body"><p class="a-title" style="display:flex;gap:8px;align-items:center">Dúvidas? A escola resolve. <span class="badge b-neutral" style="height:20px;padding:0 8px;text-transform:none;font-size:10px">Guia para o atendente</span></p><p>Explique com calma que há uma pendência no cadastro junto à escola. A loja pode conceder este último desconto como cortesia; a partir da próxima compra o benefício fica bloqueado até a regularização, no app izcool pass ou na secretaria.</p></div></div>
                 <div style="border:1px solid rgb(255 59 48 / .45);background:var(--denied-bg);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px" data-anno="Cortesia única">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><p style="display:flex;gap:8px;align-items:center;font-weight:600;color:var(--denied)"><svg class="i"><use href="#i-alert-triangle"/></svg>Concessão excepcional de cortesia</p><span class="badge b-danger">Última oportunidade</span></div>
                   <button class="btn btn-danger btn-lg btn-block" type="button"><svg class="i"><use href="#i-shield"/></svg>Liberar desconto excepcional (última vez)</button>
@@ -3162,7 +3171,7 @@ toast.promise(gerarCodigos(), {
         <tr><td>Avatar</td><td>Barras superior e lateral, balcão</td><td><code>ui/avatar.tsx</code> · <code>ui/monogram.tsx</code></td></tr>
       </tbody>
     </table></div>
-    <div class="row" style="padding-bottom:24px"><button class="btn btn-primary" type="button" data-view="manual"><svg class="i"><use href="#i-book"/></svg>Abrir o Manual</button><span class="caption">izcool pass Design System v2.0 · 26/09/2026</span></div>
+    <div class="row" style="padding-bottom:24px"><button class="btn btn-primary" type="button" data-view="manual"><svg class="i"><use href="#i-book"/></svg>Abrir o Manual</button><span class="caption">izcool pass Design System v3.0 · 22/11/2026</span></div>
   </section>
 </main>
 </div>
@@ -3193,9 +3202,9 @@ toast.promise(gerarCodigos(), {
 
   /* ---------- Rampas ---------- */
   var RAMPS = [
-    {name:'neutral', role:'60% + 30% · ink, superfícies e bordas', anchors:['50','400','950'], r:[['50','#f5f5f7'],['100','#eaeaec'],['200','#d7d7d9'],['300','#c0c0c2'],['400','#aaaaaa'],['500','#8e8e90'],['600','#767678'],['700','#5f5f61'],['800','#494a4c'],['850','#38383a'],['900','#333335'],['950','#1d1d1f']]},
-    {name:'blue = brand', role:'os 10% · ação, estado ativo, link', anchors:['500'], r:[['50','#f0f6ff'],['100','#ddebff'],['200','#bed9ff'],['300','#98c3ff'],['400','#6ca9ff'],['500','#007aff'],['600','#0070eb'],['700','#005ac0'],['800','#004597'],['900','#003271'],['950','#00214f']]},
-    {name:'green', role:'aprovado', anchors:['400'], r:[['50','#e1ffe3'],['100','#b7ffbf'],['200','#7bf690'],['300','#5be075'],['400','#34c759'],['500','#0cab42'],['600','#008f35'],['700','#007429'],['800','#005a1e'],['900','#004214'],['950','#002c0a']]},
+    {name:'neutral', role:'60% + 30% · ink, superfícies e bordas', anchors:['50','400','950'], r:[['50','#f5f5fa'],['100','#eaeaec'],['200','#d7d7d9'],['300','#c0c0c2'],['400','#aaaaaa'],['500','#8e8e90'],['600','#767678'],['700','#5f5f61'],['800','#494a4c'],['850','#38383a'],['900','#333335'],['950','#0d0b26']]},
+    {name:'blue = brand', role:'os 10% · ação, estado ativo, link', anchors:['500'], r:[['50','#f6f8ff'],['100','#eef2ff'],['200','#d9e1ff'],['300','#b3c4ff'],['400','#8fa8ff'],['500','#1a4bff'],['600','#1640e3'],['700','#0f2fb8'],['800','#0b2596'],['900','#101a6e'],['950','#0d0b26']]},
+    {name:'green', role:'preenchimento fixo (sucesso do produto é menta)', anchors:['400'], r:[['50','#e1ffe3'],['100','#b7ffbf'],['200','#7bf690'],['300','#5be075'],['400','#34c759'],['500','#0cab42'],['600','#008f35'],['700','#007429'],['800','#005a1e'],['900','#004214'],['950','#002c0a']]},
     {name:'red', role:'negado e erro', anchors:['500'], r:[['50','#fff2f0'],['100','#ffe2de'],['200','#ffc7bf'],['300','#ffa598'],['400','#ff7969'],['500','#ff3b30'],['600','#db1714'],['700','#b60005'],['800','#8f0003'],['900','#6b0001'],['950','#4a0001']]},
     {name:'orange', role:'aviso e pendente', anchors:['400'], r:[['50','#fff3e9'],['100','#ffe4ce'],['200','#ffcb9e'],['300','#ffab5a'],['400','#ff9500'],['500','#cc7600'],['600','#ab6200'],['700','#8b4f00'],['800','#6d3c00'],['900','#502b00'],['950','#371b00']]}
   ];
@@ -3207,7 +3216,7 @@ toast.promise(gerarCodigos(), {
     var ramp=document.createElement('div');ramp.className='ramp'+(g.r.length===11?' r11':'');
     g.r.forEach(function(s){
       var d=document.createElement('div');d.className='sw'+(g.anchors.indexOf(s[0])>-1?' anchor':'');
-      d.style.background=s[1];d.style.color=lum(s[1])>.4?'#1d1d1f':'#ffffff';
+      d.style.background=s[1];d.style.color=lum(s[1])>.4?'#0d0b26':'#ffffff';
       d.innerHTML='<b>'+s[0]+'</b>'+s[1].toUpperCase();d.title=g.name.split(' ')[0]+'-'+s[0]+' '+s[1];
       ramp.appendChild(d);
     });

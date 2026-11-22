@@ -12,7 +12,7 @@ export function CounterShell({ storeName, nav, attendant, children }: { storeNam
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-(--z-toast) focus:rounded-control focus:bg-card focus:px-3 focus:py-2 focus:text-foreground">
         Pular para o conteúdo
       </a>
-      <header className="flex min-h-16 flex-wrap items-center gap-4 bg-neutral-950 px-5 pb-2 text-body-lg sm:pb-0 text-neutral-50 [--focus:#ffffff]">
+      <header className="flex min-h-16 flex-wrap items-center gap-4 bg-night px-5 pb-2 text-body-lg sm:pb-0 text-neutral-50 [--focus:var(--brand-fg)]">
         <p className="flex items-center gap-2 font-semibold">
           <Store aria-hidden className="size-5" />
           {storeName}

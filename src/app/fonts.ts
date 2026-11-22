@@ -17,3 +17,12 @@ export const jetbrainsMono = localFont({
   display: "swap",
   variable: "--font-jetbrains",
 });
+
+// Brand display face (SIL OFL, Outfit by The Outfit Project Authors): headings, numbers and buttons.
+export const outfit = localFont({
+  src: "./_fonts/outfit-variable.ttf",
+  weight: "100 900",
+  style: "normal",
+  display: "swap",
+  variable: "--font-outfit",
+});

@@ -21,7 +21,7 @@ export function PageHeader({ title, description, eyebrow, back, actions }: { tit
       {back}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
-          {eyebrow ? <p className="text-xs font-semibold tracking-[0.06em] text-brand-text uppercase">{eyebrow}</p> : null}
+          {eyebrow ? <p className="text-xs font-semibold text-brand-text">{eyebrow}</p> : null}
           <h1 className="text-headline-md sm:text-headline-lg">{title}</h1>
           {description ? <p className="max-w-[64ch] text-body-lg text-muted-foreground">{description}</p> : null}
         </div>

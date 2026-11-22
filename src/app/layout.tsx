@@ -7,7 +7,7 @@ import { DemoBanner } from "@/shared/ui/demo-banner";
 import { Toaster } from "@/shared/ui/toaster";
 import { Analytics } from "./_shell/analytics";
 import { ServiceWorker } from "./_shell/service-worker";
-import { inter, jetbrainsMono } from "./fonts";
+import { inter, jetbrainsMono, outfit } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -20,8 +20,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f0f0f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f8ff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0b26" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -31,7 +31,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // Reading headers makes every render dynamic, so the per-request CSP nonce from src/proxy.ts applies.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="pt-BR" className={`${inter.variable} ${jetbrainsMono.variable} ${outfit.variable}`}>
       <head>
         {/* React Aria reads this to nonce the <style> it injects (enforced CSP, V07). */}
         <meta name="csp-nonce" nonce={nonce} />

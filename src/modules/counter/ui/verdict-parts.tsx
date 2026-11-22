@@ -10,15 +10,15 @@ type Tone = "green" | "red";
 
 /**
  * The colour is the instant signal (§5.5, D68): the screen is saturated green or red before any word
- * is read, the same in both themes. The verdict band sits on the colour (ink text: 7.5:1 on green,
- * 4.7:1 on red); the content sits on a light sheet inset inside the colour, so the verdict colour
+ * is read, the same in both themes. The verdict band sits on the colour (noite text on menta, 8.9:1;
+ * white text on red #db1714, 5.1:1); the content sits on a light sheet inset inside the colour, so the verdict colour
  * frames it on both sides and the bottom and body text is never set straight on a saturated colour
  * (D108). `surface-light` pins the ink and the white panels.
  */
 export function VerdictBackdrop({ tone, band, children }: { tone: Tone; band: ReactNode; children: ReactNode }) {
   return (
-    <section className={cn("surface-light flex flex-1 flex-col text-foreground", tone === "green" ? "bg-approved-fill" : "bg-denied-fill")}>
-      <div className="mx-auto w-full max-w-6xl px-4 py-3 sm:py-5 lg:py-6">{band}</div>
+    <section className={cn("surface-light flex flex-1 flex-col", tone === "green" ? "bg-approved-fill" : "bg-denied-fill")}>
+      <div className={cn("mx-auto w-full max-w-6xl px-4 py-3 sm:py-5 lg:py-6", tone === "green" ? "text-night" : "text-white")}>{band}</div>
       <div className="mx-2 mb-2 flex flex-1 justify-center rounded-sheet bg-subtle p-3 sm:mx-4 sm:mb-4 sm:p-4">
         <div className="flex w-full max-w-6xl flex-col gap-4">{children}</div>
       </div>
@@ -100,7 +100,7 @@ export function CardIdentity({ card, refused, level = 1 }: { card: LookupCardVie
   return (
     <div className="min-w-0 flex-1 lg:text-center">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 lg:justify-center">
-        <Heading className="text-title-md font-extrabold tracking-tight break-words uppercase sm:text-headline-md">{card.name}</Heading>
+        <Heading className="text-title-md font-extrabold tracking-tight break-words sm:text-headline-md">{card.name}</Heading>
         <Badge tone={refused ? "danger" : "success"}>{refused ? "Recusado" : "Credencial válida"}</Badge>
       </div>
       <p className="mt-1 text-body-md text-subtle-foreground">{KIND[card.kind]} · {card.schoolName}</p>
@@ -121,7 +121,7 @@ function Band({ icon, title, hint, heading, children }: { icon: ReactNode; title
     <div className="flex items-center gap-3 lg:justify-center lg:text-center">
       <span aria-hidden className="shrink-0 [&_svg]:size-10 lg:[&_svg]:size-12">{icon}</span>
       <div className="min-w-0">
-        <Title className="text-headline-md font-extrabold uppercase">{title}</Title>
+        <Title className="text-headline-md font-extrabold">{title}</Title>
         {hint ? <p className="text-body-lg">{hint}</p> : null}
         {children}
       </div>

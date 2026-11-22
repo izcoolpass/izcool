@@ -31,6 +31,7 @@ const TEXT_PAIRS: Array<[fg: string, bg: string]> = [
   ["brand-text", "card"],
   ["brand-soft-fg", "brand-soft"],
   ["approved", "approved-bg"],
+  ["approved", "card"],
   ["denied", "denied-bg"],
   ["warning", "warning-bg"],
   ["inverse-fg", "inverse-bg"],
@@ -50,15 +51,14 @@ describe.each([
 });
 
 describe("fills with white labels", () => {
-  it.each(["#0070eb", "#005ac0", "#db1714", "#b60005", "#007429", "#005a1e"])("white on %s passes AA", (fill) => {
+  it.each(["#1a4bff", "#1640e3", "#1135c6", "#0f2fb8", "#db1714", "#b60005", "#007429", "#005a1e"])("white on %s passes AA", (fill) => {
     expect(contrastRatio("#ffffff", fill)).toBeGreaterThanOrEqual(4.5);
   });
-  it("#007AFF is fill-only: fails AA as text, and is documented as a bold-label deviation", () => {
-    expect(contrastRatio("#007aff", "#ffffff")).toBeLessThan(4.5);
-    expect(contrastRatio("#007aff", "#ffffff")).toBeGreaterThanOrEqual(3.9);
+  it.each(["#2a58ff", "#3d68ff"])("white on dark-theme brand state %s passes the 3:1 large/bold-label bar", (fill) => {
+    expect(contrastRatio("#ffffff", fill)).toBeGreaterThanOrEqual(3);
   });
-  it("the counter's green screen carries ink text", () => {
-    expect(contrastRatio("#1d1d1f", "#34c759")).toBeGreaterThanOrEqual(7);
+  it("the approved button and the counter's approved screen carry noite text on menta", () => {
+    expect(contrastRatio("#0d0b26", "#2ec4b6")).toBeGreaterThanOrEqual(7);
   });
 });
 

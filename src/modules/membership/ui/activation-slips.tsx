@@ -20,7 +20,7 @@ export function ActivationSlips({ codes, schoolName, brandName, activateUrl, val
             <span className="truncate text-muted-foreground">{schoolName}</span>
           </header>
           <div>
-            <p className="text-label-sm uppercase text-muted-foreground">Primeiro acesso à carteirinha</p>
+            <p className="text-label-sm text-muted-foreground">Primeiro acesso à carteirinha</p>
             <p className="font-semibold">{c.fullName}</p>
             <p className="tabular text-body-md text-muted-foreground">
               {c.memberCode}
@@ -28,7 +28,7 @@ export function ActivationSlips({ codes, schoolName, brandName, activateUrl, val
             </p>
           </div>
           <p className="rounded-control bg-muted px-4 py-3">
-            <span className="block text-label-sm uppercase text-muted-foreground">Código de ativação</span>
+            <span className="block text-label-sm text-muted-foreground">Código de ativação</span>
             <span className="text-code-lg text-brand-text">{c.code}</span>
           </p>
           <ol className="list-decimal pl-5 text-body-md text-muted-foreground">
