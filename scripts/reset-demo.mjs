@@ -17,9 +17,11 @@
 //     policies, grants, default privileges);
 //   - supabase_migrations.schema_migrations rows (so migrate.mjs applies every file again);
 //   - auth.users (fictitious only; the guard above), which cascades to identities and sessions.
-// Left alone on purpose: extensions (`create extension if not exists`) and storage buckets (inserted
-// with `on conflict do update`). Uploads are off in the demo; leftover objects are only reported
-// because Supabase blocks direct deletes on storage.objects.
+// Left alone on purpose: extensions (`create extension if not exists`) and the storage buckets themselves
+// (inserted with `on conflict do update`). The FILES in the three buckets (the seed's photos and logos, D122)
+// are deleted through the Storage API right before the SQL wipe, because Supabase blocks direct deletes on
+// storage.objects; any object still there afterwards is reported as a warning.
+import { DEMO_BUCKETS, emptyDemoBuckets } from "./lib/demo-files.mjs";
 import { checkDemoMarker, checkResetConfirm, DEMO_DB_MARKER_SQL, decideWipe, NOT_DEMO_EMAIL_SQL } from "./lib/demo-guard.mjs";
 import { openDemoTarget } from "./lib/demo-target.mjs";
 
@@ -29,8 +31,7 @@ if (!confirm.ok) {
   process.exit(2);
 }
 
-const { sql, label } = openDemoTarget();
-const BUCKETS = ["member-photos", "school-logos", "partner-logos"];
+const { sql, supabase, label } = openDemoTarget();
 
 /** Number of rows of `table` whose email is not a demo address; 0 when the table does not exist. */
 async function foreignAccounts(table, db = sql) {
@@ -59,12 +60,8 @@ try {
     process.exit(2);
   }
 
-  const [storage] = await sql`select to_regclass('storage.objects') is not null as present`;
-  if (storage.present) {
-    const [left] = await sql`select count(*)::int as n from storage.objects where bucket_id in ${sql(BUCKETS)}`;
-    if (left.n > 0) console.warn(`warning: ${left.n} object(s) remain in the storage buckets; the wipe does not touch storage.`);
-  }
-
+  // All guards passed: wipe the database first. The buckets are emptied only after it commits (D122),
+  // so a failed wipe never leaves photo and logo rows pointing at deleted files.
   const done = await sql.begin(async (tx) => {
     await tx`set local lock_timeout = '30s'`;
     // Checked again inside the transaction that deletes, in case an account appeared since the first look.
@@ -93,7 +90,18 @@ try {
     return { unscheduled, forgotten, users: users.count };
   });
 
-  console.log(`Demo reset done (${label}): schemas app and app_private dropped, ${done.forgotten} migration record(s) forgotten, ${done.users} fictitious account(s) deleted, ${done.unscheduled} cron job(s) unscheduled.`);
+  // After the commit the files are orphans; a failed delete only leaves orphans (warned below), and the
+  // seed uploads to fresh UUID paths, so nothing conflicts.
+  const removedFiles = await emptyDemoBuckets(supabase.storage);
+  const fileCount = Object.values(removedFiles).reduce((sum, n) => sum + n, 0);
+
+  const [storage] = await sql`select to_regclass('storage.objects') is not null as present`;
+  if (storage.present) {
+    const [left] = await sql`select count(*)::int as n from storage.objects where bucket_id in ${sql(DEMO_BUCKETS)}`;
+    if (left.n > 0) console.warn(`warning: ${left.n} object(s) remain in the storage buckets after the reset.`);
+  }
+
+  console.log(`Demo reset done (${label}): schemas app and app_private dropped, ${done.forgotten} migration record(s) forgotten, ${done.users} fictitious account(s) deleted, ${done.unscheduled} cron job(s) unscheduled, ${fileCount} storage file(s) deleted.`);
 } finally {
   await sql.end({ timeout: 5 });
 }

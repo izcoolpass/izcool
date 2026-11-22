@@ -47,25 +47,24 @@ Produção já tem dados do piloto. Nenhum ajuste é testado lá: toda correçã
 então vai para produção (migrations com `--production` e `git push producao main`, os dois pelo dono).
 O banco de teste foi zerado em 2026-11-21 (migrations do zero, só um super admin).
 
-Rodada de 2026-11-21 (no teste, aguardando produção):
+Rodada de 2026-11-21 (em produção desde 2026-11-22):
 - D113 corrigir o e-mail da coordenação antes da ativação;
 - convite não se repete (reenvio cancela os pendentes; conta ativa não recebe convite);
 - link dos termos em `/convite` clicável;
 - D114 Gmail com e sem ponto é a mesma conta;
 - D115 a pessoa troca o próprio e-mail (1 vez a cada 30 dias).
 
-Rodada de 2026-11-22 (no teste): ferramentas do super admin.
+Rodada de 2026-11-22 (em produção desde 2026-11-22): ferramentas do super admin.
 - D116 troca assistida de e-mail para quem perdeu o acesso;
 - D117 `/admin/contas`: busca, detalhe e ações de suporte (nova senha, sessões, e-mail, suspender, convite, desbloqueio);
 - D118 `/admin/seguranca` e `/admin/auditoria`, e avisos por e-mail (`RESEND_API_KEY`, `ALERT_EMAIL_TO` na Vercel).
 
-Próximo: subdomínios `admin.izcool.com.br` (com verificação em duas etapas) e `demo.izcool.com.br`; no teste,
-`teste.izcool.com.br` e `admin-teste.izcool.com.br`.
+Publicado em 2026-11-22 (`git push producao main`, 7 migrations em produção): D113 a D121, com
+`admin.izcool.com.br` (sessão própria e verificação em duas etapas), os ajustes de e-mail do Supabase e a
+demonstração em `demo.izcool.com.br` (reset às 3h no repositório `izcool`).
 
-Antes de produção, o dono ajusta o painel do Supabase de produção:
-- desligar "Secure email change";
-- colar o template "Change email address";
-- ligar a notificação "Email address changed".
+Próximo (D122): a demonstração com fotos e logos e o balcão de ponta a ponta (PIN e CPFs de teste).
+Depois do piloto: o PR #4 do Dependabot (postgres 4), testado primeiro no `izcool-teste`.
 
 Riscos aceitos no fim de semana do piloto: ainda sem backup automático (o cadastro pode ser
 reimportado do CSV), erros guardados só 1 hora pela Vercel, uma única pessoa com acesso às contas.
@@ -76,8 +75,8 @@ Revisão jurídica dos textos legais (D43) depois do piloto.
 1. **Backup diário no R2** e verificação depois de cada publicação: `.github/workflows/backup.yml` e
    `post-deploy.yml`; configuração em [OPERACAO.md](OPERACAO.md) §2 e §4.
 2. **Saúde e observabilidade:** `/api/health`, Sentry e PostHog sem dado pessoal (D111).
-3. **Separação por endereço:** `admin.izcool.com.br` com sessão própria.
-4. **Demo** para o comercial em `demo.izcool.com.br` (D121): código pronto (botões por perfil, faixa, sem e-mail, sem envio de foto, sem admin, reset às 3h pelo GitHub Actions). Falta o dono configurar o Supabase `izcool-demo`, os secrets do GitHub e o projeto Vercel `izcool-demo` (PILOTO, seção "Demonstração") e rodar o reset uma vez.
+3. **Feito (D119, D120):** `admin.izcool.com.br` com sessão própria e verificação em duas etapas.
+4. **Feito (D121):** demo para o comercial em `demo.izcool.com.br`, no ar desde 2026-11-22.
 5. **Marca v1.1 e o Zeca:** primeiro no protótipo, depois no app e na página de apresentação.
 
 ## Depois do piloto, nesta ordem
