@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Monogram } from "../brand";
 import { TabLink, type NavItem } from "./nav-link";
 
 /**
@@ -13,7 +14,10 @@ export function MemberShell({ schoolName, topRight, tabs, banner, children }: { 
       </a>
       <header className="glass sticky top-0 z-(--z-sticky) border-b border-border pt-[env(safe-area-inset-top,0px)]">
         <div className="mx-auto flex h-14 w-full max-w-(--container-app) items-center justify-between gap-3 px-4">
-          <p className="truncate text-sm font-semibold">{schoolName}</p>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Monogram height={28} />
+            <p className="truncate text-sm font-semibold">{schoolName}</p>
+          </div>
           <div className="flex items-center gap-1">{topRight}</div>
         </div>
       </header>

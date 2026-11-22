@@ -58,6 +58,7 @@ export function CatalogList({ offers, filters, categories }: { offers: readonly 
       <Filters filters={filters} categories={categories} />
       {offers.length === 0 ? (
         <EmptyState
+          zeca={!filtered}
           icon={<Ticket />}
           title={filtered ? "Nenhum benefício com esses filtros" : "Nenhum benefício por enquanto"}
           reason={filtered ? "Tente outra palavra ou escolha “Todas” nas categorias." : "Quando as lojas parceiras da sua escola publicarem benefícios, eles aparecem aqui."}

@@ -30,6 +30,7 @@ export function MemberHistoryView({ history, page, pageCount }: { history: Membe
   if (history.listed === 0) {
     return (
       <EmptyState
+        zeca
         icon={<Receipt />}
         title="Você ainda não usou nenhum benefício"
         reason="Mostre a carteirinha no balcão de uma loja parceira da sua escola. Cada uso aparece aqui, com quanto você economizou."

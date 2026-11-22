@@ -14,7 +14,7 @@ export function StorePartnershipList({ partnerships, action, storeName }: { part
     <Card aria-labelledby="escolas">
       <CardHeader id="escolas" title="Escolas parceiras" description="Cada escola tem os próprios benefícios. Aceite o convite para começar a atender os alunos dela." />
       {partnerships.length === 0 ? (
-        <EmptyState icon={<GraduationCap />} title="Nenhuma escola ainda" reason="Quando uma escola convidar a loja, o convite aparece aqui." />
+        <EmptyState zeca icon={<GraduationCap />} title="Nenhuma escola ainda" reason="Quando uma escola convidar a loja, o convite aparece aqui." />
       ) : (
         <ul className="mt-3 flex flex-col divide-y divide-border">
           {partnerships.map((p) => (

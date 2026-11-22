@@ -1,20 +1,26 @@
 import type { ReactNode } from "react";
-import { brand } from "@/shared/config/brand";
+import { Logo, Monogram } from "../brand";
 import { MobileMenu, PanelTabBar } from "./mobile-nav";
 import { SidebarLink, type NavGroup } from "./nav-link";
 
 export type { NavGroup } from "./nav-link";
 
-function Brand({ tenantName }: { tenantName: ReactNode }) {
+/** Sidebar: the official logo (112 px) with the tenant name under it. */
+function SidebarBrand({ tenantName }: { tenantName: ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <Logo width={112} />
+      <span className="truncate text-xs font-medium text-subtle-foreground">{tenantName}</span>
+    </div>
+  );
+}
+
+/** Mobile top bar: the monogram and the tenant name. */
+function TopBarBrand({ tenantName }: { tenantName: ReactNode }) {
   return (
     <div className="flex min-w-0 items-center gap-2.5">
-      <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-control bg-brand text-[17px] font-extrabold text-white">
-        {brand.name.slice(0, 1)}
-      </span>
-      <span className="min-w-0 text-lg leading-tight font-extrabold tracking-[-0.02em] text-brand-text">
-        {brand.name}
-        <span className="block truncate text-xs font-medium tracking-normal text-subtle-foreground">{tenantName}</span>
-      </span>
+      <Monogram height={28} />
+      <span className="truncate text-sm font-semibold">{tenantName}</span>
     </div>
   );
 }
@@ -33,12 +39,12 @@ export function PanelShell({ tenantName, groups, footer, banner, menuMark, child
         Pular para o conteúdo
       </a>
       <header className="glass sticky top-0 z-(--z-sticky) flex h-14 items-center justify-between gap-2 border-b border-border pr-2 pl-4 pt-[env(safe-area-inset-top,0px)] lg:hidden">
-        <Brand tenantName={tenantName} />
+        <TopBarBrand tenantName={tenantName} />
         <MobileMenu title={tenantName} groups={groups} footer={footer} mark={menuMark} />
       </header>
       <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto border-r border-border bg-subtle px-3 pt-5 pb-8 lg:flex">
         <div className="px-2 py-1">
-          <Brand tenantName={tenantName} />
+          <SidebarBrand tenantName={tenantName} />
         </div>
         <nav aria-label="Principal" className="flex flex-col gap-4">
           {groups.map((group, i) => (

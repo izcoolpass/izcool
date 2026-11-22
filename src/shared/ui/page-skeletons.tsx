@@ -1,3 +1,4 @@
+import { Loader } from "./brand";
 import { Skeleton } from "./feedback";
 
 /** A list screen while it loads: page title, a filter row and a table of rows. Shapes only, no copy. */
@@ -31,6 +32,9 @@ export function CardPageSkeleton() {
   return (
     <div aria-busy className="mx-auto flex w-full max-w-sm flex-col gap-4">
       <span className="sr-only">Carregando a carteirinha…</span>
+      <div className="flex justify-center pt-2">
+        <Loader size={48} />
+      </div>
       <Skeleton className="h-9 w-48" />
       <div className="flex flex-col items-center gap-4 rounded-card bg-card p-5 shadow-sm ring-1 ring-card-ring">
         <Skeleton className="aspect-[4/5] w-2/3 rounded-card" />

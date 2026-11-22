@@ -19,6 +19,7 @@ export function StoreBenefitList({ benefits, statusAction, canCreate, filters = 
   if (benefits.length === 0) {
     return (
       <EmptyState
+        zeca
         icon={<Ticket />}
         title="Nenhuma oferta ainda"
         reason={canCreate ? "Crie a primeira oferta para os alunos da escola parceira." : "Aceite o convite de uma escola em Escolas parceiras para poder criar ofertas."}
