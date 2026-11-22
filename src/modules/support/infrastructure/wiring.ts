@@ -1,0 +1,31 @@
+import "server-only";
+import { after } from "next/server";
+import { deliverOutbox, type Actor } from "@/modules/identity";
+import { rateLimiter, securityEvents } from "@/modules/security";
+import { digest } from "@/shared/infrastructure/crypto/pii";
+import { serverEnv } from "@/shared/infrastructure/env";
+import { log } from "@/shared/infrastructure/logger";
+import type { SupportActor, SupportDeps } from "../application/ports";
+import { privilegedSupportAuth } from "./privileged-support-auth";
+import { privilegedSupportStore } from "./privileged-support-store";
+
+export function supportDeps(): SupportDeps {
+  return {
+    store: privilegedSupportStore,
+    auth: privilegedSupportAuth,
+    limiter: rateLimiter,
+    events: securityEvents,
+    digest: (value, domain) => digest(value, serverEnv().PII_HMAC_KEY, domain),
+    // After the response is sent: the admin never waits on the e-mail API. Newest rows first, so the notice just queued is not behind an old backlog.
+    deliverSoon: () => after(() => deliverOutbox(5, { newestFirst: true }).catch((e: unknown) => log.error("outbox kick failed", {}, e))),
+  };
+}
+
+export function supportActor(actor: Actor): SupportActor {
+  return {
+    accountId: actor.accountId,
+    email: actor.email,
+    requestIp: actor.requestIp,
+    isSuperAdmin: actor.profile.kind === "role" && actor.profile.role === "super_admin",
+  };
+}

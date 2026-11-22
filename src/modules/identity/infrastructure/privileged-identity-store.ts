@@ -93,16 +93,4 @@ export const privilegedIdentityStore: Omit<IdentityStore, "sessionContext"> = {
       return { status, appEmail: account?.email ?? email };
     });
   },
-
-  async suspendAccount({ accountId, actorAccountId, reason }) {
-    await withSystemTransaction({ actorAccountId, purpose: "identity: suspend account" }, async (tx) => {
-      const [before] = await tx.execute<{ status: AccountStatus }>(sql`select status from app.accounts where id = ${accountId} for update`);
-      if (!before) throw new Error("account not found");
-      await tx.execute(sql`update app.accounts set status = 'suspended' where id = ${accountId}`);
-      // Revocation is immediate: refresh tokens die with the sessions, and the guard sees session_live = false.
-      await tx.execute(sql`delete from auth.sessions where user_id = ${accountId}`);
-      await tx.execute(sql`select app.write_audit('account.suspend', 'account', ${accountId}::uuid, null, null,
-        ${JSON.stringify({ status: before.status })}::text::jsonb, '{"status":"suspended"}'::jsonb, ${reason})`);
-    });
-  },
 };

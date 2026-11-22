@@ -13,6 +13,21 @@ function statelessClient() {
 }
 
 /**
+ * Re-authentication for sensitive operator actions (D117): checks `password` against `email` on a
+ * throwaway client and drops that session right away; the caller's own session is never touched.
+ */
+export async function confirmPassword(email: string, password: string): Promise<"ok" | "wrong" | "rate_limited"> {
+  const client = statelessClient();
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  if (error?.status === 429 || error?.code === "over_request_rate_limit") return "rate_limited";
+  if (error || !data.session) return "wrong";
+  const { error: signOutError } = await client.auth.signOut({ scope: "local" });
+  // The password was right: a throwaway session that could not be closed is only logged (codes only); it expires by itself.
+  if (signOutError) log.warn("re-authentication session not closed", { code: signOutError.code ?? "unknown", status: signOutError.status });
+  return "ok";
+}
+
+/**
  * EmailSender seam (plan §6): today Supabase Auth sends the emails with the templates in
  * supabase/templates (links go to /auth/confirm with a token_hash). The Resend adapter replaces
  * this file only. Failures are logged, never surfaced — responses must not reveal accounts.

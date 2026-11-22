@@ -46,6 +46,7 @@ export default defineConfig([
     // Privileged adapters themselves (and the tests that exercise them).
     files: [
       "src/shared/infrastructure/supabase/privileged*.ts",
+      "src/shared/infrastructure/privileged*.ts",
       "src/shared/infrastructure/db/**",
       "src/modules/*/infrastructure/privileged*.ts",
       "tests/**",

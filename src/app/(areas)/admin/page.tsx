@@ -2,14 +2,18 @@ import { Building2, Camera, CircleCheck, Plus, ShieldAlert, Store, Ticket, Users
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { requireActor } from "@/modules/identity";
+import { securityReads, securitySummary } from "@/modules/security";
 import { platformOverview, type PlatformOverview } from "@/modules/tenancy";
 import { decimalStringToCents, formatBrl } from "@/shared/domain/money";
 import { Alert } from "@/shared/ui/alert";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { Card, CardHeader } from "@/shared/ui/card";
+import { log } from "@/shared/infrastructure/logger";
 import { formatInteger, formatPercent } from "@/shared/ui/format";
 import { PageHeader } from "@/shared/ui/navigation";
 import { StatCard, StatGrid } from "@/shared/ui/stats";
+import { SecurityCards } from "./_filters/security-cards";
+import { isSuperAdmin } from "./_filters/viewer";
 
 export const metadata: Metadata = { title: "Visão geral" };
 
@@ -51,7 +55,14 @@ function Attention({ data }: { data: PlatformOverview }) {
 /** Stitch 1 — the whole platform at a glance, one aggregate query. */
 export default async function AdminOverviewPage() {
   const actor = await requireActor("admin");
-  const data = await platformOverview({ accountId: actor.accountId });
+  // The security cards are extra: if their query fails the overview still renders without them.
+  const [data, summary] = await Promise.all([
+    platformOverview({ accountId: actor.accountId }),
+    securitySummary(securityReads, { accountId: actor.accountId, isSuperAdmin: isSuperAdmin(actor) }).catch((error: unknown) => {
+      log.error("security summary unavailable", {}, error);
+      return null;
+    }),
+  ]);
   const activation = data.members.active > 0 ? data.members.activated / data.members.active : 0;
   return (
     <div className="flex flex-col gap-6">
@@ -66,6 +77,7 @@ export default async function AdminOverviewPage() {
         }
       />
       <Attention data={data} />
+      {summary?.success ? <SecurityCards summary={summary.data} /> : null}
       <StatGrid columns={3}>
         <StatCard label="Escolas" value={formatInteger(data.schools.total)} icon={<Building2 />} hint={`${formatInteger(data.schools.active)} ativas · ${formatInteger(data.schools.trial)} em teste`} />
         <StatCard label="Membros ativos" value={formatInteger(data.members.active)} icon={<Users />} hint={`${formatPercent(activation)} já ativaram a conta`} />

@@ -1,0 +1,49 @@
+import { vi } from "vitest";
+import type { SupportActor, SupportDeps, SupportTarget } from "@/modules/support/application/ports";
+
+export const ADMIN_ID = "11111111-1111-4111-8111-111111111111";
+export const TARGET_ID = "22222222-2222-4222-8222-222222222222";
+
+export const ADMIN: SupportActor = { accountId: ADMIN_ID, email: "admin@izcool.test", requestIp: "203.0.113.9", isSuperAdmin: true };
+export const NOT_SUPER: SupportActor = { ...ADMIN, isSuperAdmin: false };
+
+export const TARGET: SupportTarget = { id: TARGET_ID, fullName: "Maria Souza", email: "maria@gmail.com", status: "active", isSuperAdmin: false };
+
+export const REASON = "Pessoa perdeu o acesso ao e-mail, confirmado por WhatsApp.";
+
+/** Fakes for every port; `overrides` replaces single methods. All calls are vi.fn, so tests assert on them. */
+export function makeDeps(overrides: { store?: Partial<SupportDeps["store"]>; auth?: Partial<SupportDeps["auth"]>; limiterAllowed?: boolean; blockedBuckets?: string[] } = {}) {
+  const deps = {
+    store: {
+      search: vi.fn(async () => []),
+      detail: vi.fn(async () => null),
+      target: vi.fn(async () => TARGET),
+      emailTaken: vi.fn(async () => false),
+      partnerIdsOf: vi.fn(async () => [] as string[]),
+      recentLoginIps: vi.fn(async () => [] as string[]),
+      recordPasswordReset: vi.fn(async () => undefined),
+      signOutEverywhere: vi.fn(async () => ({ sessions: 2 })),
+      changeEmail: vi.fn(async () => "ok" as const),
+      setStatus: vi.fn(async () => "ok" as const),
+      resendInvite: vi.fn(async () => "queued" as const),
+      unlockAttempts: vi.fn(async () => ({ limitRows: 3, attendantsReset: 0 })),
+      ...overrides.store,
+    },
+    auth: {
+      confirmPassword: vi.fn(async () => "ok" as const),
+      sendRecovery: vi.fn(async () => undefined),
+      setEmail: vi.fn(async () => "ok" as const),
+      ...overrides.auth,
+    },
+    // `limiterAllowed: false` blocks every bucket; `blockedBuckets` blocks only the named ones.
+    limiter: {
+      hit: vi.fn(async (checks: ReadonlyArray<{ rule: { bucket: string } }>, _options?: { failClosed?: boolean }) =>
+        overrides.limiterAllowed === false || checks.some((c) => overrides.blockedBuckets?.includes(c.rule.bucket)) ? { allowed: false, retryAfterSeconds: 600 } : { allowed: true, retryAfterSeconds: 0 },
+      ),
+    },
+    events: { record: vi.fn(async () => undefined) },
+    digest: vi.fn((value: string, domain: string) => `${domain}:${value}`),
+    deliverSoon: vi.fn(),
+  };
+  return deps satisfies SupportDeps;
+}

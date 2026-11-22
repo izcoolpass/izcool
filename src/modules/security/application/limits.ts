@@ -64,6 +64,12 @@ export const RATE_LIMITS = {
   historyExportAccount: { bucket: "history_export.account", limit: 10, windowSeconds: 5 * MIN },
   // Erasure by the super admin (D100): one card, or one retention run of up to 100 cards.
   erasureAccount: { bucket: "erasure.account", limit: 30, windowSeconds: HOUR },
+  // Support tools of the super admin (D117): every action (password link, e-mail change, suspension...), per admin.
+  supportActionAdmin: { bucket: "support_action.admin", limit: 30, windowSeconds: HOUR },
+  // The admin's own password typed on those actions: every check counts (5 per quarter of an hour,
+  // fails closed), and a second bucket counts only the wrong ones: the third inside the window is critical.
+  supportReauthAdmin: { bucket: "support_reauth.admin", limit: 5, windowSeconds: 15 * MIN },
+  supportReauthMissAdmin: { bucket: "support_reauth_miss.admin", limit: 2, windowSeconds: 15 * MIN },
   // Partner network (D102): the store owner's own writes (profile, locations, attendants, PINs), a
   // school inviting stores (each invite may create an account and queue an email), and the logo file.
   partnerWriteAccount: { bucket: "partner_write.account", limit: 60, windowSeconds: 15 * MIN },

@@ -54,6 +54,14 @@ Rodada de 2026-11-21 (no teste, aguardando produção):
 - D114 Gmail com e sem ponto é a mesma conta;
 - D115 a pessoa troca o próprio e-mail (1 vez a cada 30 dias).
 
+Rodada de 2026-11-22 (no teste): ferramentas do super admin.
+- D116 troca assistida de e-mail para quem perdeu o acesso;
+- D117 `/admin/contas`: busca, detalhe e ações de suporte (nova senha, sessões, e-mail, suspender, convite, desbloqueio);
+- D118 `/admin/seguranca` e `/admin/auditoria`, e avisos por e-mail (`RESEND_API_KEY`, `ALERT_EMAIL_TO` na Vercel).
+
+Próximo: subdomínios `admin.izcool.com.br` (com verificação em duas etapas) e `demo.izcool.com.br`; no teste,
+`teste.izcool.com.br` e `admin-teste.izcool.com.br`.
+
 Antes de produção, o dono ajusta o painel do Supabase de produção:
 - desligar "Secure email change";
 - colar o template "Change email address";
