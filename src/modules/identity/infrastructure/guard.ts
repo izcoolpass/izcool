@@ -4,8 +4,10 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { mfaPolicy, securityEvents } from "@/modules/security";
 import type { Area } from "@/shared/domain/access";
+import { adminMfaRequired } from "@/shared/config/hosts";
 import { verifyValue } from "@/shared/infrastructure/crypto/signed-value";
 import { serverEnv } from "@/shared/infrastructure/env";
+import { currentHostKind } from "@/shared/infrastructure/http/current-host";
 import { requestContext } from "@/shared/infrastructure/http/request-context";
 import { withoutQuery } from "@/shared/kernel/return-path";
 import type { AuthClaims, SessionContext } from "../application/ports";
@@ -60,11 +62,20 @@ export async function requireSession(): Promise<Exclude<SessionState, { kind: "a
   return state;
 }
 
+export interface RequireActorOptions {
+  /** Only the second-step pages (D120) set this: they must open at aal1 or the admin area would loop. */
+  skipAdminMfa?: boolean;
+}
+
+/** D120: where a super admin without a second step goes. `/admin/verificacao` sends first-timers on to enrollment. */
+export const ADMIN_VERIFICATION_PATH = "/admin/verificacao";
+
 /**
  * THE authorization gate for pages, actions and handlers: an active account, a live session and an
- * active profile belonging to one of `areas`. Anything else redirects (fail closed).
+ * active profile belonging to one of `areas`. Anything else redirects (fail closed). The super admin
+ * area also needs the second step (aal2, read from the verified JWT claims) where D120 requires it.
  */
-export async function requireActor(areas: Area | readonly Area[]): Promise<Actor> {
+export async function requireActor(areas: Area | readonly Area[], options: RequireActorOptions = {}): Promise<Actor> {
   const allowed: readonly Area[] = typeof areas === "string" ? [areas] : areas;
   const state = await requireSession();
   if (state.kind === "suspended") redirect("/acesso-negado?motivo=conta-suspensa");
@@ -82,8 +93,13 @@ export async function requireActor(areas: Area | readonly Area[]): Promise<Actor
     });
     redirect("/acesso-negado");
   }
+  if (areaOf(profile) === "admin" && !options.skipAdminMfa && claims.aal !== "aal2") {
+    const required = adminMfaRequired({ appEnv: serverEnv().APP_ENV, hostKind: await currentHostKind() });
+    if (required) redirect(`${ADMIN_VERIFICATION_PATH}?next=${encodeURIComponent(await currentPath())}`);
+  }
   const roles = context.profiles.flatMap((p) => (p.kind === "role" ? [p.role] : []));
-  if (mfaPolicy.requiresAal2({ roles, mfaRequired: context.account.mfaRequired }) && claims.aal !== "aal2") {
+  // The second-step pages skip the legacy flag too: an admin must always be able to reach enrollment.
+  if (!options.skipAdminMfa && mfaPolicy.requiresAal2({ roles, mfaRequired: context.account.mfaRequired }) && claims.aal !== "aal2") {
     redirect("/acesso-negado?motivo=mfa");
   }
   return {

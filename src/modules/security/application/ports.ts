@@ -19,6 +19,8 @@ export interface RateCheck {
 export interface RateVerdict {
   allowed: boolean;
   retryAfterSeconds: number;
+  /** True when the refusal is only because the store was down and the rule fails closed (not a real limit hit). */
+  unavailable?: boolean;
 }
 
 export interface RateOptions {

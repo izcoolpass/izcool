@@ -70,6 +70,12 @@ export const RATE_LIMITS = {
   // fails closed), and a second bucket counts only the wrong ones: the third inside the window is critical.
   supportReauthAdmin: { bucket: "support_reauth.admin", limit: 5, windowSeconds: 15 * MIN },
   supportReauthMissAdmin: { bucket: "support_reauth_miss.admin", limit: 2, windowSeconds: 15 * MIN },
+  // Two-step verification of the super admin (D120): the TOTP code, a recovery code and "new codes"
+  // share one budget per admin (5 per quarter of an hour, fails closed); the sixth try is critical.
+  mfaVerifyAccount: { bucket: "mfa_verify.account", limit: 5, windowSeconds: 15 * MIN },
+  // Only WRONG codes count here, over a day: slow guessing below the 15-minute budget still ends in a critical lock.
+  mfaMissAccount: { bucket: "mfa_miss.account", limit: 10, windowSeconds: 24 * HOUR },
+  mfaEnrollAccount: { bucket: "mfa_enroll.account", limit: 10, windowSeconds: HOUR },
   // Partner network (D102): the store owner's own writes (profile, locations, attendants, PINs), a
   // school inviting stores (each invite may create an account and queue an email), and the logo file.
   partnerWriteAccount: { bucket: "partner_write.account", limit: 60, windowSeconds: 15 * MIN },

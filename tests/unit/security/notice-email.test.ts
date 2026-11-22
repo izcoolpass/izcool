@@ -99,3 +99,19 @@ describe("adminSiteUrl (D119)", () => {
     expect(mail.text).toContain("https://admin.izcool.com.br/admin/seguranca?code=abc");
   });
 });
+
+describe("mfa_changed notice (D120)", () => {
+  const build = (what: string) => buildNotice({ kind: "mfa_changed", to: "a@b.co", data: { what } }, SITE);
+
+  it("says what happened, in pt-BR, with the support contact", () => {
+    expect(build("enabled")!.text).toContain("foi ativada.");
+    expect(build("recovered")!.text).toContain("foi redefinida por código de recuperação.");
+    expect(build("reset")!.text).toContain("foi redefinida pelo suporte.");
+    expect(build("enabled")!.text).toContain("Se não foi você, fale com contato@izcool.com.br.");
+  });
+
+  it("refuses an unknown value instead of printing it", () => {
+    expect(build("<script>")).toBeNull();
+    expect(noticePayload.safeParse({ kind: "mfa_changed", to: "a@b.co", data: { what: "reset" } }).success).toBe(true);
+  });
+});

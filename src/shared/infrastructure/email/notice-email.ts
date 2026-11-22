@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Outcome of one delivery attempt, as the outbox worker settles it. `code` tags a failure the operator should see as an event. */
 export type NoticeOutcome = { kind: "sent" } | { kind: "retry"; error: string } | { kind: "failed"; error: string; code?: "not_configured" };
 
-export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out"] as const;
+export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed"] as const;
 
 /** `email.notice` rows in `app.outbox`: who gets it (one address or a short list), what it is, and the values the template needs. */
 export const noticePayload = z.object({
@@ -82,6 +82,21 @@ function accountNotice(kind: keyof typeof ACCOUNT_NOTICES): NoticeMail {
   return { subject: title, html, text };
 }
 
+/** D120: what happened to the two-step verification, as the producer names it (`data.what`). */
+const MFA_WHAT: Readonly<Record<string, string>> = {
+  enabled: "ativada",
+  recovered: "redefinida por código de recuperação",
+  reset: "redefinida pelo suporte",
+};
+
+function mfaChangedMail(data: Record<string, string>): NoticeMail | null {
+  const what = MFA_WHAT[data.what ?? ""];
+  if (!what) return null;
+  const title = "A verificação em duas etapas da sua conta mudou";
+  const { html, text } = page(title, [`A verificação em duas etapas da sua conta foi ${what}.`, `Se não foi você, fale com ${SUPPORT_CONTACT}.`]);
+  return { subject: title, html, text };
+}
+
 /** pt-BR subject and body for a notice. Every interpolated value is HTML-escaped; null when a required value is missing. */
 export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail | null {
   switch (payload.kind) {
@@ -89,6 +104,8 @@ export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail
       return alertMail(payload.data, siteUrl.replace(/\/+$/, ""));
     case "support_email_changed":
       return payload.data.newEmailMasked ? supportEmailChangedMail(payload.data) : null;
+    case "mfa_changed":
+      return mfaChangedMail(payload.data);
     default:
       return accountNotice(payload.kind);
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyHost, hostDecision, normalizeHost, type HostConfig } from "@/shared/config/hosts";
+import { adminMfaRequired, classifyHost, hostDecision, normalizeHost, type HostConfig } from "@/shared/config/hosts";
 
 const config: HostConfig = { appUrl: "https://app.izcool.com.br", adminUrl: "https://admin.izcool.com.br", appEnv: "production" };
 
@@ -77,5 +77,23 @@ describe("hostDecision (D119)", () => {
     expect(decide("other", "/admin/contas", "production", "?x=1")).toEqual({ action: "notFound" });
     expect(decide("other", "/escola")).toEqual({ action: "next" });
     expect(decide("other", "/")).toEqual({ action: "next" });
+  });
+});
+
+describe("adminMfaRequired (D120)", () => {
+  it("is required in production, on any address", () => {
+    for (const hostKind of ["app", "admin", "other", "single"] as const) expect(adminMfaRequired({ appEnv: "production", hostKind })).toBe(true);
+  });
+
+  it("is required on the admin address of the test environment", () => {
+    expect(adminMfaRequired({ appEnv: "test", hostKind: "admin" })).toBe(true);
+    expect(adminMfaRequired({ appEnv: "local", hostKind: "admin" })).toBe(true);
+  });
+
+  it("is not required on test previews, test single mode or local", () => {
+    expect(adminMfaRequired({ appEnv: "test", hostKind: "other" })).toBe(false);
+    expect(adminMfaRequired({ appEnv: "test", hostKind: "single" })).toBe(false);
+    expect(adminMfaRequired({ appEnv: "test", hostKind: "app" })).toBe(false);
+    expect(adminMfaRequired({ appEnv: "local", hostKind: "single" })).toBe(false);
   });
 });

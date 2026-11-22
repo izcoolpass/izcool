@@ -34,3 +34,38 @@ Observação: os links dos e-mails continuam indo para o app. Depois de criar a 
 5. Recomendado: ative o **Deployment Protection** da Vercel para as pré-visualizações do projeto de produção. Elas abrem como app, sem o admin, mas não precisam ser públicas.
 
 Em produção, `ADMIN_SITE_URL` precisa ser https e ter hostname diferente de `NEXT_PUBLIC_SITE_URL`; senão o sistema não sobe.
+
+## 3. Verificação em duas etapas do super admin (D120)
+
+O painel do super admin pede um código do app autenticador (Google Authenticator, Microsoft Authenticator, 1Password etc.) além da senha. Vale em produção e no endereço do admin do teste (`admin-teste`). Nas pré-visualizações do teste e no ambiente local, o painel abre sem a exigência, para conferir PRs.
+
+**Antes de usar (nos dois projetos Supabase, teste e produção):** em Authentication, Multi-Factor, confira que **TOTP** está ligado (vem ligado por padrão). Sem isso, o cadastro do app falha.
+
+**Primeiro acesso:**
+1. Entre no admin com e-mail e senha. O painel leva você para a página de ativação.
+2. Clique em "Gerar QR code", escaneie no app autenticador e digite o código de 6 dígitos.
+3. O sistema mostra **10 códigos de recuperação**, uma única vez. Copie ou imprima, marque "Já guardei os códigos" e continue.
+
+**Guarde os códigos de recuperação** fora do computador (gerenciador de senhas ou papel em local seguro). O sistema guarda só um resumo criptográfico: ninguém, nem a equipe, consegue ler os códigos depois. Cada código vale uma vez. Em "Minha conta", "Gerar novos códigos de recuperação" troca todos por 10 novos (pede um código atual do app).
+
+**Perdeu o celular:**
+1. Na tela do código, clique em "Usar um código de recuperação" e digite um dos 10 códigos.
+2. O app antigo é removido e os outros códigos deixam de valer. Cadastre um app novo (QR code e código) e guarde os 10 códigos novos.
+
+**Último recurso (sem celular e sem códigos):** peça a quem tem acesso ao repositório para rodar o script, que remove o app e revoga os códigos. No próximo login o painel pede um app novo.
+
+```
+npm run admin:reset-mfa -- --email=admin@dominio.com
+```
+
+No PowerShell o `--` do `npm run` é engolido. Chame o Node direto:
+
+```
+node --env-file=.env.local scripts/reset-mfa.mjs --email=admin@dominio.com
+```
+
+Em produção o script usa as mesmas travas do `create-super-admin` (`--production`, `MIGRATE_PRODUCTION_REF`, terminal interativo e a frase de autorização digitada por quem opera).
+
+**Limites:** 5 tentativas de código a cada 15 minutos (app, recuperação e "novos códigos" dividem o limite). Depois disso o painel pede para esperar e o sistema registra um evento crítico em "Segurança". Errar o código, usar um código de recuperação, ativar e redefinir geram auditoria e evento de segurança. Não existe botão para desativar a verificação: só o script.
+
+**Atenção:** cadastre o app logo depois do primeiro login do admin; enquanto isso, o painel fica fechado nos endereços que exigem a verificação. Trocar a chave `PII_HMAC_KEY` invalida todos os códigos de recuperação (eles são guardados como resumo com essa chave): depois da troca, gere códigos novos em "Minha conta". Ativar, usar código de recuperação e redefinir pelo script são eventos críticos e mandam um e-mail de aviso para o próprio admin; usar código de recuperação ou o script também encerra as outras sessões da conta.
