@@ -13,7 +13,7 @@ import { toast } from "@/shared/ui/toast-store";
  * The ten recovery codes, shown once. They live only in this component's props: closing the page
  * loses them for good (the server keeps digests), which the copy says before the admin continues.
  */
-export function RecoveryCodesPanel({ codes, doneHref, doneLabel = "Continuar" }: { codes: readonly string[]; doneHref: string; doneLabel?: string }) {
+export function RecoveryCodesPanel({ codes, doneHref, doneLabel = "Continuar", onDone }: { codes: readonly string[]; doneHref: string; doneLabel?: string; onDone?: () => void }) {
   const router = useRouter();
   const [saved, setSaved] = useState(false);
 
@@ -51,7 +51,7 @@ export function RecoveryCodesPanel({ codes, doneHref, doneLabel = "Continuar" }:
         <Checkbox isSelected={saved} onChange={setSaved}>
           Já guardei os códigos
         </Checkbox>
-        <Button size="lg" block isDisabled={!saved} onPress={() => router.push(doneHref as Route)}>
+        <Button size="lg" block isDisabled={!saved} onPress={() => (onDone ? onDone() : router.push(doneHref as Route))}>
           {doneLabel}
         </Button>
       </div>

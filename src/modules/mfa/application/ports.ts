@@ -33,7 +33,7 @@ export interface MfaAdminAuth {
 
 /** The recovery codes of an account, as digests. Each method is one transaction with its audit row inside. */
 export interface MfaStore {
-  unusedCodeCount(accountId: string): Promise<number>;
+  codeSummary(accountId: string): Promise<{ unused: number; generatedAt: string | null }>;
   /** Replaces the account's codes, queues the notice mail and audits `account.mfa_enabled`. */
   enable(accountId: string, digests: readonly string[], ip: string | null): Promise<void>;
   /** Replaces the account's codes and audits `account.mfa_codes_regenerated`. */

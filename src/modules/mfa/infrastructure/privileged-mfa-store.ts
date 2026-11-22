@@ -2,7 +2,7 @@ import "server-only";
 import { executorOf } from "@/shared/infrastructure/db/executor";
 import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
 import type { MfaStore } from "../application/ports";
-import { consumeCodeSql, replaceCodesSql, revokeCodesSql, unusedCodeCountSql } from "./mfa-sql";
+import { codeSummarySql, consumeCodeSql, replaceCodesSql, revokeCodesSql } from "./mfa-sql";
 
 /**
  * The recovery codes live in `app.mfa_recovery_codes`, which sessions cannot touch (no policy, no grant),
@@ -10,8 +10,8 @@ import { consumeCodeSql, replaceCodesSql, revokeCodesSql, unusedCodeCountSql } f
  * written inside it, with the admin as actor (V14).
  */
 export const privilegedMfaStore: MfaStore = {
-  unusedCodeCount: (accountId) =>
-    withSystemTransaction({ actorAccountId: accountId, purpose: "mfa: count recovery codes" }, (tx) => unusedCodeCountSql(executorOf(tx), accountId)),
+  codeSummary: (accountId) =>
+    withSystemTransaction({ actorAccountId: accountId, purpose: "mfa: recovery codes summary" }, (tx) => codeSummarySql(executorOf(tx), accountId)),
 
   enable: (accountId, digests, ip) =>
     withSystemTransaction({ actorAccountId: accountId, requestIp: ip ?? undefined, purpose: "mfa: enable and store recovery codes" }, (tx) =>

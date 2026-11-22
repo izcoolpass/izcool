@@ -15,6 +15,14 @@ export async function unusedCodeCountSql(tx: SqlExecutor, accountId: string): Pr
   return row?.count ?? 0;
 }
 
+/** Unused codes and when the current batch was generated (every regeneration replaces the batch). */
+export async function codeSummarySql(tx: SqlExecutor, accountId: string): Promise<{ unused: number; generatedAt: string | null }> {
+  const [row] = await tx.execute<{ unused: number; generated_at: string | null }>(sql`
+    select count(*) filter (where used_at is null)::int as unused, max(created_at)::text as generated_at
+      from app.mfa_recovery_codes where account_id = ${accountId}::uuid`);
+  return { unused: row?.unused ?? 0, generatedAt: row?.generated_at ?? null };
+}
+
 /** The person is told at the account's own address (outbox topic `email.notice`), in the caller's transaction. */
 export async function queueMfaNoticeSql(tx: SqlExecutor, accountId: string, what: MfaNoticeKind): Promise<void> {
   await tx.execute(sql`insert into app.outbox (topic, payload)
