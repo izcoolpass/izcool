@@ -3,12 +3,14 @@ import { z } from "zod";
 /** Outcome of one delivery attempt, as the outbox worker settles it. `code` tags a failure the operator should see as an event. */
 export type NoticeOutcome = { kind: "sent" } | { kind: "retry"; error: string } | { kind: "failed"; error: string; code?: "not_configured" };
 
-export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed"] as const;
+export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed", "site_contact"] as const;
 
 /** `email.notice` rows in `app.outbox`: who gets it (one address or a short list), what it is, and the values the template needs. */
 export const noticePayload = z.object({
   kind: z.enum(NOTICE_KINDS),
   to: z.union([z.email(), z.array(z.email()).min(1).max(10)]),
+  /** D124: where a reply goes (the contact form sends the visitor's address here). */
+  replyTo: z.email().optional(),
   data: z.record(z.string(), z.string()),
 });
 export type NoticePayload = z.infer<typeof noticePayload>;
@@ -97,6 +99,25 @@ function mfaChangedMail(data: Record<string, string>): NoticeMail | null {
   return { subject: title, html, text };
 }
 
+/** D124: a message from the site's contact form, to the team. Every value is the visitor's, so each goes through `oneLine`/escape. */
+function siteContactMail(data: Record<string, string>): NoticeMail | null {
+  const school = oneLine(data.school, 120);
+  const email = oneLine(data.email, 160);
+  if (!school || !email) return null;
+  const message = (data.message ?? "").trim().slice(0, 1000).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lines = [
+    `Nome: ${oneLine(data.name, 100)}`,
+    `Escola: ${school}`,
+    `Cidade: ${oneLine(data.city, 80)}`,
+    `E-mail: ${email}`,
+    `WhatsApp: ${oneLine(data.whatsapp, 20)}`,
+    ...(message.length > 0 ? ["Mensagem:", ...message] : ["Sem mensagem."]),
+    "A pessoa concordou em receber contato por e-mail e WhatsApp. Responder a este e-mail leva a resposta para ela.",
+  ];
+  const { html, text } = page("Novo contato pelo site do izcool pass", lines);
+  return { subject: `[izcool pass] Contato pelo site: ${school}`, html, text };
+}
+
 /** pt-BR subject and body for a notice. Every interpolated value is HTML-escaped; null when a required value is missing. */
 export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail | null {
   switch (payload.kind) {
@@ -106,6 +127,8 @@ export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail
       return payload.data.newEmailMasked ? supportEmailChangedMail(payload.data) : null;
     case "mfa_changed":
       return mfaChangedMail(payload.data);
+    case "site_contact":
+      return siteContactMail(payload.data);
     default:
       return accountNotice(payload.kind);
   }

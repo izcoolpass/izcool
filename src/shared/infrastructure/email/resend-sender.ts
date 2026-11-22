@@ -25,7 +25,7 @@ export async function deliverNotice(raw: unknown, outboxId: number): Promise<Not
     response = await fetch(RESEND_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": `outbox-${outboxId}` },
-      body: JSON.stringify({ from: env.EMAIL_FROM, to: payload.data.to, subject: mail.subject, html: mail.html, text: mail.text }),
+      body: JSON.stringify({ from: env.EMAIL_FROM, to: payload.data.to, subject: mail.subject, html: mail.html, text: mail.text, ...(payload.data.replyTo ? { reply_to: payload.data.replyTo } : {}) }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {

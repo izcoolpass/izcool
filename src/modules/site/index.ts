@@ -1,0 +1,12 @@
+export { HomePage } from "./ui/pages/home";
+export { SchoolsPage } from "./ui/pages/escolas";
+export { StoresPage } from "./ui/pages/lojas";
+export { StudentsPage } from "./ui/pages/alunos";
+export { SecurityPage } from "./ui/pages/seguranca";
+export { ContactPage } from "./ui/pages/contato";
+export { SiteNotFound } from "./ui/pages/not-found";
+export { SiteShell } from "./ui/shell";
+export { pageMetadata, siteOrigin } from "./ui/metadata";
+export { sendContact, type RawContact } from "./application/contact";
+export { contactDeps } from "./infrastructure/wiring";
+export { SITE_PAGES, absoluteUrl, type SitePage } from "./domain/links";

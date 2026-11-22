@@ -25,6 +25,8 @@ export const ROUTE_ACCESS: readonly RouteRule[] = [
   { prefix: "/manifest.webmanifest", access: PUBLIC },
   { prefix: "/design-system", access: PUBLIC }, // renders notFound() unless APP_ENV=local
   { prefix: "/robots.txt", access: PUBLIC },
+  { prefix: "/sitemap.xml", access: PUBLIC }, // D124: the marketing pages (empty on every other address)
+  { prefix: "/site", access: PUBLIC }, // D124: the marketing site; the marketing address rewrites its clean URLs here
   { prefix: "/api/cron", access: PUBLIC }, // Bearer CRON_SECRET, checked in the handler
   { prefix: "/api/health", access: PUBLIC }, // uptime monitors; answers only status, commit and environment
   // Rewrites declared in next.config.ts (no file under src/app): the browser reaches Sentry and PostHog
