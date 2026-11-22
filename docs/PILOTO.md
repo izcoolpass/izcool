@@ -343,7 +343,8 @@ inventados e é recriada toda noite. Operação do dia a dia: [OPERACAO.md](OPER
 
    | Variável | Valor |
    | --- | --- |
-   | `APP_ENV` / `NEXT_PUBLIC_APP_ENV` | `production` / `production` |
+   | `APP_ENV` | `production` (exatamente assim, sem aspas) |
+   | `NEXT_PUBLIC_APP_ENV` | `production` |
    | `DEMO_MODE` | `on` |
    | `DEMO_LOGIN_SECRET` | o mesmo segredo do GitHub |
    | `NEXT_PUBLIC_SITE_URL` | `https://demo.izcool.com.br` |
@@ -368,6 +369,4 @@ inventados e é recriada toda noite. Operação do dia a dia: [OPERACAO.md](OPER
    você cadastrou as variáveis depois do primeiro deploy.
 9. **Conferir.** Abra `https://demo.izcool.com.br/login` numa janela anônima: a faixa "Demonstração:
    dados fictícios, recriados toda noite." aparece e cada botão (aluno, coordenação, secretaria, loja,
-   rede) entra sem senha. Na loja, para mostrar o balcão, abra **Atendentes**, escolha um atendente e
-   defina um PIN novo (os PINs da demonstração são sorteados e ninguém os conhece), depois abra o balcão
-   com esse PIN. O PIN some na recriação da noite.
+   rede) entra sem senha. Na loja, para mostrar o balcão, abra **Balcão** e digite o PIN fixo da demonstração, **4826** (a própria tela de abrir o turno mostra o número). Na tela seguinte, o quadro **Casos para testar** preenche o CPF de cada situação (aceita, recusa, cortesia, limite, foto pendente, aniversário e primeira visita); a lista está em [OPERACAO.md](OPERACAO.md), seção 11.

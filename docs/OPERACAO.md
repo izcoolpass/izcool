@@ -350,6 +350,26 @@ com o histórico dos últimos 60 dias. Quem mexer na demo durante o dia perde a 
 
 Se um perfil estragou durante o dia (carteirinha cancelada, escola suspensa), **Run workflow** em **Actions → Demo reset** restaura a demonstração na hora.
 
+**O balcão da demonstração (D122).** Entre como **Loja parceira** e abra **Balcão**. O atendente
+da demonstração tem o PIN **4826** (a tela de abrir o turno mostra o número, só na demonstração) e a
+tela do balcão traz o quadro **Casos para testar**: um toque preenche o CPF. Todos os alunos abaixo são da
+Escola Horizonte Centro e usam a loja Café Aroma.
+
+| Caso | CPF | O que aparece |
+| --- | --- | --- |
+| Pode aceitar | 123.456.789-09 | Verde (é o aluno do botão "Aluno"; a oferta sem limite vale o dia todo) |
+| Não aceitar | 987.654.321-00 | Vermelho: matrícula cancelada |
+| Cortesia | 111.444.777-35 | Vermelho com cortesia: carteirinha vencida |
+| Cortesia | 222.333.444-05 | Vermelho com cortesia: aluno suspenso |
+| Limite atingido | 333.444.555-08 | Vermelho: já usou hoje a oferta de 1 por dia |
+| Foto pendente | 444.555.666-19 | Vermelho: a foto ainda não foi aprovada (sem cortesia) |
+| Aniversário | 555.666.777-20 | Verde, com a oferta de aniversário (o mês é recalculado a cada recriação) |
+| Primeira visita | 666.777.888-30 | Verde, com a oferta de primeira visita |
+
+A cortesia vale **uma vez por pessoa**: depois de concedida, o mesmo CPF não a recebe de novo até a
+recriação da noite. Se alguém gastou uma cortesia (ou estragou um caso) antes da reunião, **Run workflow** em
+**Actions → Demo reset** restaura tudo na hora.
+
 **Se falhar.**
 
 1. Abra a execução vermelha em **Actions → Demo reset** e veja qual passo ficou vermelho
