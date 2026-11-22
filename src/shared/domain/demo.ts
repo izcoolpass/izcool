@@ -41,3 +41,25 @@ export const DEMO_LOGIN_FAILED = "Não foi possível entrar na demonstração ag
 export const DEMO_NO_EMAIL = "Na demonstração, e-mails não são enviados.";
 export const DEMO_NO_PASSWORD_CHANGE = "Na demonstração, a senha não pode ser trocada.";
 export const DEMO_NO_UPLOAD = "Na demonstração, o envio de fotos e logos está desligado.";
+
+/** D122: the attendant PIN of the demo store and the fixed cards that show every counter verdict. */
+export const DEMO_COUNTER_PIN = "4826";
+export const DEMO_PIN_NOTE = `PIN da demonstração: ${DEMO_COUNTER_PIN}`;
+
+export interface DemoCounterCase {
+  key: string;
+  label: string;
+  cpf: string;
+  expected: string;
+}
+
+export const DEMO_COUNTER_CASES: readonly DemoCounterCase[] = [
+  { key: "aceitar", label: "Pode aceitar", cpf: "123.456.789-09", expected: "Pode aceitar" },
+  { key: "cancelada", label: "Não aceitar (matrícula cancelada)", cpf: "987.654.321-00", expected: "Não aceitar" },
+  { key: "vencida", label: "Cortesia (carteirinha vencida)", cpf: "111.444.777-35", expected: "Cortesia" },
+  { key: "suspenso", label: "Cortesia (aluno suspenso)", cpf: "222.333.444-05", expected: "Cortesia" },
+  { key: "limite", label: "Limite atingido hoje", cpf: "333.444.555-08", expected: "Limite atingido" },
+  { key: "foto", label: "Foto pendente", cpf: "444.555.666-19", expected: "Foto pendente" },
+  { key: "aniversario", label: "Aniversário", cpf: "555.666.777-20", expected: "Aniversário" },
+  { key: "primeira", label: "Primeira visita", cpf: "666.777.888-30", expected: "Primeira visita" },
+];

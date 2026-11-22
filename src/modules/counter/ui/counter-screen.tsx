@@ -12,6 +12,7 @@ import type { LookupCardView, LookupView } from "../application/counter";
 import type { Method, UseResult } from "../application/ports";
 import { parseCounterInput } from "../domain/identifier";
 import { CardVerdict, type ConfirmAction } from "./card-verdict";
+import { DemoCases } from "./demo-cases";
 import { FlippedScreen, NotFoundScreen, UsedScreen } from "./result-screens";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
@@ -28,7 +29,7 @@ const lead = (cards: readonly LookupCardView[]) => cards.find((c) => c.problems.
 /** US8.2 — one field for a CPF or a member code. The answer is the server's verdict, never a CPF. */
 const OFFLINE_MESSAGE = "Sem conexão. Confira a internet e tente de novo.";
 
-function LookupForm({ action, onFound }: { action: Action; onFound: (view: LookupView, method: Method) => void }) {
+function LookupForm({ action, onFound, demo }: { action: Action; onFound: (view: LookupView, method: Method) => void; demo: boolean }) {
   const online = useOnline();
   const [guarded] = useState(() => withNetworkGuard(action, OFFLINE_MESSAGE));
   const [state, submit, pending] = useActionState(guarded, null);
@@ -63,18 +64,19 @@ function LookupForm({ action, onFound }: { action: Action; onFound: (view: Looku
         </p>
       )}
       <Button type="submit" size="lg" block loading={pending} isDisabled={value.trim() === "" || !online}>Consultar</Button>
+      {demo ? <DemoCases onPick={setValue} /> : null}
     </form>
   );
 }
 
 /** Orchestrates the counter: lookup → verdict → confirm → done. State only; every decision is the server's. */
-export function CounterScreen({ lookupAction, confirmAction }: { lookupAction: Action; confirmAction: ConfirmAction }) {
+export function CounterScreen({ lookupAction, confirmAction, demo = false }: { lookupAction: Action; confirmAction: ConfirmAction; demo?: boolean }) {
   const [phase, setPhase] = useState<Phase>({ kind: "input" });
   const reset = () => setPhase({ kind: "input" });
 
   switch (phase.kind) {
     case "input":
-      return <LookupForm action={lookupAction} onFound={(view, method) => setPhase({ kind: "result", cards: view.cards, method })} />;
+      return <LookupForm action={lookupAction} demo={demo} onFound={(view, method) => setPhase({ kind: "result", cards: view.cards, method })} />;
     case "result": {
       if (phase.cards.length === 0) return <NotFoundScreen onBack={reset} />;
       const card = lead(phase.cards);

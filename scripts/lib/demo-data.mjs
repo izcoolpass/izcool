@@ -88,9 +88,13 @@ export const DEMO_STORES = [
     phone: "+551130010001", whatsapp: "+5511930010001", instagram: "cafearoma.sp", website: "https://www.cafearoma.example",
     locations: [{ label: "Unidade Centro", address: "Rua das Palmeiras", number: "120", neighborhood: "Centro", postalCode: "01010010", lat: -23.5489, lng: -46.6388, hours: hours("07:30", "20:00", "14:00") }],
     schools: { centro: "active", jardins: "active" },
+    // Order matters (D122): the counter lists offers by creation time and shows the first refusal. The
+    // unlimited offer is for students only, so the employee of the "limite atingido" case has every offer red.
     offers: [
-      { title: "10% em todo o cardápio", description: "Desconto em cafés, salgados e doces para alunos e funcionários.", offerType: "permanente", discountType: "percent", discountValue: 10, limitRule: "per_day" },
-      { title: "Café grátis na primeira visita", description: "Um café coado ou espresso por nossa conta na sua primeira visita.", offerType: "primeira_visita", discountType: "gift", discountValue: null, limitRule: "once_ever" },
+      { title: "10% em todo o cardápio", description: "Desconto em cafés, salgados e doces para alunos, sem limite de uso.", offerType: "permanente", discountType: "percent", discountValue: 10, limitRule: "unlimited", audience: "alunos" },
+      { title: "Combo café e salgado com 15% off", description: "Um combo por dia para alunos e funcionários.", offerType: "permanente", discountType: "percent", discountValue: 15, limitRule: "per_day", audience: "todos" },
+      { title: "Café grátis no mês do aniversário", description: "Um café coado ou espresso por nossa conta, uma vez por ano, no seu mês de aniversário.", offerType: "aniversario", discountType: "gift", discountValue: null, limitRule: "per_year", audience: "todos" },
+      { title: "Café grátis na primeira visita", description: "Um café coado ou espresso por nossa conta na sua primeira visita.", offerType: "primeira_visita", discountType: "gift", discountValue: null, limitRule: "once_ever", audience: "todos" },
     ],
   },
   {
@@ -177,7 +181,7 @@ const CANCEL_REASONS = ["Compra não concluída", "Cliente desistiu do pedido", 
  * The limit rule of each offer is respected (same person, same offer: never closer than the rule allows).
  *
  * @param {{ stores: Array<{partnerId:string, locationId:string, staffIds:string[], avgTicket:number, weight:number,
- *           offers: Array<{schoolId:string, benefitId:string, discountType:string, discountValue:number|null, limitRule:string}>}>,
+ *           offers: Array<{schoolId:string, benefitId:string, discountType:string, discountValue:number|null, limitRule:string, offerType?:string, audience?:string}>}>,
  *           members: Array<{id:string, schoolId:string, kind:string, code:string, weight:number}>,
  *           count: number, rng: () => number, windowDays?: number, todayDow?: number }} input
  */
@@ -196,9 +200,12 @@ export function planRedemptions({ stores, members, count, rng, windowDays = 60, 
     attempts += 1;
     const store = stores[weightedIndex(stores.map((s) => s.weight), rng)];
     const offer = store.offers[Math.floor(rng() * store.offers.length)];
+    // The birthday offer only exists in the member's birthday month, so the random history never uses it.
+    if (offer.offerType === "aniversario") continue;
     const pool = membersBySchool.get(offer.schoolId) ?? [];
     if (pool.length === 0) continue;
     const member = pool[weightedIndex(pool.map((m) => m.weight), rng)];
+    if (offer.audience === "alunos" && member.kind === "employee") continue;
     const daysAgo = weightedIndex(dayWeights, rng);
     const roll = rng();
     const status = daysAgo >= 1 && roll < 0.03 ? "cancelled" : roll < 0.09 ? "denied" : "approved";
@@ -238,3 +245,19 @@ export function planRedemptions({ stores, members, count, rng, windowDays = 60, 
   }
   return rows;
 }
+
+/**
+ * D122: the eight fixed counter cases at "Escola Horizonte Centro" (the CPFs live in demo-cases.mjs, shared with
+ * the app). `photo` is the current photo of the card; `fix` names the SQL adjustment the seed applies to the
+ * dates (computed in SQL, never through JS dates).
+ */
+export const CASE_PEOPLE = {
+  aceitar: { name: "Bruno Almeida Costa", kind: "student", status: "active", photo: "approved", persona: "aluno" },
+  cancelada: { name: "Diego Ferraz Nunes", kind: "student", status: "cancelled", photo: "approved" },
+  vencida: { name: "Helena Prado Vasconcelos", kind: "student", status: "active", photo: "approved", fix: "expired" },
+  suspenso: { name: "Tiago Barros Lacerda", kind: "student", status: "suspended", photo: "approved" },
+  limite: { name: "Renata Campos Pires", kind: "employee", status: "active", photo: "approved", usedToday: true },
+  foto: { name: "Otávio Mendes Braga", kind: "student", status: "active", photo: "pending" },
+  aniversario: { name: "Sabrina Teles Quintana", kind: "student", status: "active", photo: "approved", fix: "birthday" },
+  primeira: { name: "Gustavo Lopes Andrade", kind: "student", status: "active", photo: "approved" },
+};

@@ -4,6 +4,7 @@ import { Delete, LockKeyhole } from "lucide-react";
 import { useActionState, useRef, useState, useTransition } from "react";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { DemoPinNote } from "./demo-cases";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
@@ -13,7 +14,7 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
  * US8.1 — the attendant's 4-digit PIN, typed on big keys. It is sent as soon as the fourth digit
  * lands; the PIN lives only in this component's state and in that one request, never in the URL.
  */
-export function PinPad({ action }: { action: Action }) {
+export function PinPad({ action, demo = false }: { action: Action; demo?: boolean }) {
   const [state, submit, pending] = useActionState(action, null);
   const [, startTransition] = useTransition();
   const [pin, setPin] = useState("");
@@ -47,6 +48,7 @@ export function PinPad({ action }: { action: Action }) {
           <span key={i} aria-hidden className={`size-4 rounded-full border-2 ${i < pin.length ? "border-brand bg-brand" : "border-border-strong"}`} />
         ))}
       </p>
+      {demo ? <DemoPinNote /> : null}
       <FormError state={state} title="Não foi possível abrir o turno" />
       {error && state?.success === false && state.error.code !== "RATE_LIMITED" ? <p role="alert" className="text-body-md text-denied">{error}</p> : null}
       <div className="grid w-full grid-cols-3 gap-3">

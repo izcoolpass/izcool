@@ -4,17 +4,22 @@
 // What it creates: the network "Rede Horizonte" and two schools, five persona logins (aluno,
 // coordenacao, secretaria, loja, rede) whose password is derived from DEMO_LOGIN_SECRET, about 65
 // cards (a few activated, a few with a pending activation code), six partner stores with offers,
-// attendants and partnerships, and ~150 counter events over the last 60 days. No super admin, no
-// photos or logos (uploads are off in the demo). Nothing secret is printed.
+// attendants and partnerships, and ~150 counter events over the last 60 days. No super admin.
+// D122: also the eight fixed counter cases at Café Aroma (CPFs in lib/demo-cases.mjs, attendant PIN 4826),
+// fictitious approved photos for the account holders and the cases, and logos for both schools and all six
+// stores (generated here with sharp, uploaded through the Storage API). Nothing secret is printed.
 //
 // Safety: same guards as the reset (openDemoTarget): never production, the database must be the
 // project in DEMO_PROJECT_REF and ALLOWED_TEST_PROJECT_REFS. Every account is @demo.izcool.com.br.
 //
 // Usage (CI): node scripts/seed-demo.mjs [--dry-run]
 //   --dry-run  creates the auth users and does every insert in ONE transaction, prints the counts,
-//              then rolls back and deletes the auth users it created (validate on a throwaway target).
-import { randomInt } from "node:crypto";
-import { birthDate, cryptoRng, DEMO_STORES, planRedemptions, randomCnpj, slugify, uniqueNames } from "./lib/demo-data.mjs";
+//              then rolls back, deletes the auth users it created and the storage files it uploaded (validate on a throwaway target).
+import { randomInt, randomUUID } from "node:crypto";
+import { DEMO_COUNTER_CASES, DEMO_COUNTER_PIN } from "./lib/demo-cases.mjs";
+import { birthDate, CASE_PEOPLE, cryptoRng, DEMO_STORES, planRedemptions, randomCnpj, savingCents, slugify, uniqueNames } from "./lib/demo-data.mjs";
+import { uploadTracker } from "./lib/demo-files.mjs";
+import { logoWebp, portraitWebp } from "./lib/demo-images.mjs";
 import { checkDemoSecret } from "./lib/demo-guard.mjs";
 import { DEMO_EMAIL_DOMAIN, DEMO_PERSONAS, demoPassword } from "./lib/demo-login.mjs";
 import { openDemoTarget } from "./lib/demo-target.mjs";
@@ -27,7 +32,8 @@ if (!secret.ok) {
   process.exit(2);
 }
 
-const { sql, admin, label } = openDemoTarget();
+const { sql, supabase, admin, label } = openDemoTarget();
+const files = uploadTracker(supabase.storage);
 const { digest, encrypt } = piiTools();
 const rng = cryptoRng;
 const createdAuthIds = [];
@@ -42,7 +48,8 @@ const pickOf = (list) => list[Math.floor(rng() * list.length)];
 const PERSONA_NAMES = {
   aluno: "Bruno Almeida Costa", coordenacao: "Carla Menezes Duarte", secretaria: "Patrícia Souza Lima", loja: "Lúcia Ferraz Moreira", rede: "Rui Tavares Nogueira",
 };
-const takenNames = new Set(Object.values(PERSONA_NAMES));
+const takenNames = new Set([...Object.values(PERSONA_NAMES), ...Object.values(CASE_PEOPLE).map((p) => p.name)]);
+const CASE_CPF = Object.fromEntries(DEMO_COUNTER_CASES.map((c) => [c.key, c.cpf.replace(/\D/g, "")]));
 
 /** Card plans per school: how many cards of each flavour (persona aluno is added to the first school). */
 const SCHOOLS = [
@@ -62,8 +69,14 @@ function cardSpecs(school, personaFirst) {
   const add = (count, over) => {
     for (const name of uniqueNames(count, rng, takenNames)) specs.push({ schoolKey: school.key, kind: "student", status: "active", name, account: false, withCode: false, ...over });
   };
-  if (personaFirst) specs.push({ schoolKey: school.key, kind: "student", status: "active", name: PERSONA_NAMES.aluno, account: true, persona: "aluno", withCode: false });
-  add(cards.activated, { account: true });
+  // D122: the eight fixed counter cases (all at the first school), each with its own CPF and, where it
+  // matters, a SQL date fix. Only the aluno persona has an account.
+  if (personaFirst) {
+    for (const [key, p] of Object.entries(CASE_PEOPLE)) {
+      specs.push({ schoolKey: school.key, kind: p.kind, status: p.status, name: p.name, account: Boolean(p.persona), persona: p.persona, withCode: false, caseKey: key, cpf: CASE_CPF[key], photo: p.photo, fix: p.fix });
+    }
+  }
+  add(cards.activated, { account: true, photo: "approved" });
   add(cards.withCode, { withCode: true });
   add(cards.plain, {});
   add(cards.suspended, { status: "suspended" });
@@ -91,12 +104,58 @@ async function createLogins() {
   return { specs, accounts };
 }
 
-/** Random 4-digit PINs, distinct inside one store. Never printed: the owner sets a new one in the app to demo the counter. */
-const randomPins = (count) => {
+/** Random 4-digit PINs, distinct inside one store and never one of `avoid`. Never printed. */
+const randomPins = (count, avoid = []) => {
   const pins = new Set();
-  while (pins.size < count) pins.add(String(randomInt(1000, 10000)));
+  while (pins.size < count) {
+    const pin = String(randomInt(1000, 10000));
+    if (!avoid.includes(pin)) pins.add(pin);
+  }
   return [...pins];
 };
+
+/** Runs the jobs `limit` at a time. */
+async function inBatches(jobs, limit = 5) {
+  for (let i = 0; i < jobs.length; i += limit) await Promise.all(jobs.slice(i, i + limit).map((job) => job()));
+}
+
+/** D122: the case dates, computed in SQL in the school's calendar (America/Sao_Paulo), never through JS dates. */
+async function applyCaseDates(tx, specs) {
+  const ids = (pick) => specs.filter(pick).map((s) => s.id);
+  // Everyone but the birthday case has a birthday in ANOTHER month, so only that card shows the birthday offer.
+  await tx`update app.members set birth_date = make_date(1997, ((extract(month from now() at time zone 'America/Sao_Paulo')::int + 5) % 12) + 1, 10)
+            where id in ${tx(ids((s) => s.caseKey && s.fix !== "birthday"))}`;
+  await tx`update app.members set birth_date = make_date(1998, extract(month from now() at time zone 'America/Sao_Paulo')::int, 15)
+            where id in ${tx(ids((s) => s.fix === "birthday"))}`;
+  await tx`update app.members set valid_until = (now() at time zone 'America/Sao_Paulo')::date - 30 where id in ${tx(ids((s) => s.fix === "expired"))}`;
+}
+
+/**
+ * D122: current photos, left as the app's flow leaves them (draft, then pending, then approved by the
+ * school): path `<member id>/<uuid>.webp` in the private `member-photos` bucket, 800x1000 WebP. The
+ * transition triggers need a signed-in member and a different reviewer, so they are skipped for this one
+ * statement (session_replication_role = replica) and the final rows are inserted directly.
+ */
+async function seedPhotos(tx, specs, schoolId, reviewerId) {
+  const rows = specs.filter((s) => s.photo).map((s) => ({ member_id: s.id, school_id: schoolId[s.schoolKey], status: s.photo, storage_path: `${s.id}/${randomUUID()}.webp` }));
+  await inBatches(rows.map((row, i) => async () => files.put("member-photos", row.storage_path, await portraitWebp(i))));
+  await tx`set local session_replication_role = replica`;
+  await tx`insert into app.member_photos (member_id, school_id, storage_path, status, is_current, created_at, submitted_at, reviewed_by, reviewed_at)
+    select j.member_id, j.school_id, j.storage_path, j.status::app.photo_status, true, m.created_at + interval '2 days', m.created_at + interval '2 days 1 minute',
+           case when j.status = 'approved' then ${reviewerId}::uuid end, case when j.status = 'approved' then m.created_at + interval '3 days' end
+      from jsonb_to_recordset(${JSON.stringify(rows)}::text::jsonb) as j(member_id uuid, school_id uuid, storage_path text, status text)
+      join app.members m on m.id = j.member_id and m.school_id = j.school_id`;
+  await tx`set local session_replication_role = origin`;
+}
+
+/** D122: both school logos (256x256 WebP, `<school id>/<uuid>.webp` in `school-logos`, `school_settings.logo_path`). */
+async function seedSchoolLogos(tx, schoolId) {
+  for (const [key, id] of Object.entries(schoolId)) {
+    const path = `${id}/${randomUUID()}.webp`;
+    await files.put("school-logos", path, await logoWebp(key));
+    await tx`update app.school_settings set logo_path = ${path} where school_id = ${id}`;
+  }
+}
 
 async function seed(tx, { specs, accounts }) {
   // Schools, network, settings ---------------------------------------------------------------------
@@ -117,7 +176,7 @@ async function seed(tx, { specs, accounts }) {
 
   // Cards, details and activation codes ------------------------------------------------------------
   const cardRows = specs.map((spec) => {
-    const cpf = randomCpf();
+    const cpf = spec.cpf ?? randomCpf();
     spec.cpf = cpf;
     return {
       school_id: schoolId[spec.schoolKey], kind: spec.kind, full_name: spec.name, cpf_digest: digest(cpf, "cpf"), cpf_ciphertext: encrypt(cpf, "members.cpf"),
@@ -142,6 +201,10 @@ async function seed(tx, { specs, accounts }) {
   await tx`update app.members set created_at = now() - (70 + random() * 50) * interval '1 day' where school_id in ${tx(Object.values(schoolId))}`;
   await tx`update app.members set activated_at = least(created_at + (1 + random() * 9) * interval '1 day', now() - interval '1 hour') where account_id is not null and school_id in ${tx(Object.values(schoolId))}`;
 
+  await applyCaseDates(tx, specs);
+  await seedPhotos(tx, specs, schoolId, accountId(DEMO_PERSONAS.coordenacao));
+  await seedSchoolLogos(tx, schoolId);
+
   // Stores: partner, location, attendants -----------------------------------------------------------
   const stores = [];
   for (const def of DEMO_STORES) {
@@ -150,11 +213,16 @@ async function seed(tx, { specs, accounts }) {
     const loc = def.locations[0];
     const [location] = await tx`insert into app.partner_locations (partner_id, label, address, street_number, complement, neighborhood, city, state, postal_code, lat, lng, opening_hours)
       values (${partner.id}, ${loc.label}, ${loc.address}, ${loc.number}, ${loc.complement ?? null}, ${loc.neighborhood}, 'São Paulo', 'SP', ${loc.postalCode}, ${loc.lat}, ${loc.lng}, ${JSON.stringify(loc.hours)}::text::jsonb) returning id`;
+    const logoPath = `${partner.id}/${randomUUID()}.webp`;
+    await files.put("partner-logos", logoPath, await logoWebp(def.key));
+    await tx`update app.partners set logo_path = ${logoPath} where id = ${partner.id}`;
     stores.push({ def, partnerId: partner.id, locationId: location.id, staffIds: [], offers: [] });
   }
+  // D122: the demo attendant of Café Aroma has the fixed PIN shown on the counter screen; the others get random PINs.
   const staffRows = stores.flatMap((st) => {
-    const pins = randomPins(2);
-    return ["Juliana - Caixa", "Marcos - Caixa"].map((name, i) => ({
+    const fixed = st.def.key === "cafe";
+    const pins = fixed ? [DEMO_COUNTER_PIN, ...randomPins(1, [DEMO_COUNTER_PIN])] : randomPins(2);
+    return (fixed ? ["Atendente Demo", "Marcos - Caixa"] : ["Juliana - Caixa", "Marcos - Caixa"]).map((name, i) => ({
       partner_id: st.partnerId, location_id: st.locationId, display_name: name, pin_digest: digest(`${st.partnerId}:${pins[i]}`, "pin"),
     }));
   });
@@ -179,22 +247,36 @@ async function seed(tx, { specs, accounts }) {
   const benefitRows = partnerships.filter((p) => p.status === "active").flatMap((p) => {
     const st = stores.find((s) => s.partnerId === p.partner_id);
     return st.def.offers.map((o) => ({
-      partnership_id: p.id, school_id: p.school_id, partner_id: p.partner_id, title: o.title, description: o.description, offer_type: o.offerType,
+      audience: o.audience ?? "todos", partnership_id: p.id, school_id: p.school_id, partner_id: p.partner_id, title: o.title, description: o.description, offer_type: o.offerType,
       discount_type: o.discountType, discount_value: o.discountValue, limit_rule: o.limitRule, limit_qty: 1, limit_scope: "member", approval_status: "approved", status: "active",
     }));
   });
-  const benefits = await tx`insert into app.benefits ${tx(benefitRows, "partnership_id", "school_id", "partner_id", "title", "description", "offer_type", "discount_type", "discount_value", "limit_rule", "limit_qty", "limit_scope", "approval_status", "status")}
+  const benefits = await tx`insert into app.benefits ${tx(benefitRows, "partnership_id", "school_id", "partner_id", "title", "description", "offer_type", "discount_type", "discount_value", "audience", "limit_rule", "limit_qty", "limit_scope", "approval_status", "status")}
     returning id, school_id, partner_id, title`;
   for (const b of benefits) {
     const st = stores.find((s) => s.partnerId === b.partner_id);
     const def = st.def.offers.find((o) => o.title === b.title);
-    st.offers.push({ schoolId: b.school_id, benefitId: b.id, discountType: def.discountType, discountValue: def.discountValue, limitRule: def.limitRule });
+    st.offers.push({ schoolId: b.school_id, benefitId: b.id, discountType: def.discountType, discountValue: def.discountValue, limitRule: def.limitRule, offerType: def.offerType, audience: def.audience ?? "todos" });
   }
+  // The counter lists offers by creation time and shows the first refusal: keep the catalogue order of each store.
+  const order = benefits.map((b) => ({ id: b.id, n: stores.find((s) => s.partnerId === b.partner_id).def.offers.findIndex((o) => o.title === b.title) }));
+  await tx`update app.benefits b set created_at = now() - interval '75 days' + o.n * interval '1 minute'
+             from jsonb_to_recordset(${JSON.stringify(order)}::text::jsonb) as o(id uuid, n int) where b.id = o.id`;
+
+  // D122: the "limite atingido" case already used Café Aroma's one-per-day offer TODAY. `now()` is inside the school's day by construction.
+  const limitCard = specs.find((s) => s.caseKey === "limite");
+  const comboOffer = cafe.offers.find((o) => o.limitRule === "per_day" && o.schoolId === schoolId.centro);
+  const comboSaved = (savingCents({ discountType: comboOffer.discountType, discountValue: comboOffer.discountValue, purchaseCents: null, avgTicketCents: cafe.def.avgTicket * 100 }) / 100).toFixed(2);
+  await tx`insert into app.redemptions (created_at, school_id, partner_id, location_id, benefit_id, member_id, member_kind, member_code, staff_id, method, status,
+                                        purchase_amount, discount_amount, saved_amount, value_mode, photo_confirmed)
+    values (now(), ${schoolId.centro}, ${cafe.partnerId}, ${cafe.locationId}, ${comboOffer.benefitId}, ${limitCard.id}, ${limitCard.kind}::app.member_kind, ${limitCard.code},
+            ${cafe.staffIds[1]}, 'cpf', 'approved', null, ${comboSaved}, ${comboSaved}, 'estimated', true)`;
 
   // Usage history: 60 days, timestamps built INSIDE SQL (a JS Date would lose microseconds) --------
   const plan = planRedemptions({
     stores: stores.map((st) => ({ partnerId: st.partnerId, locationId: st.locationId, staffIds: st.staffIds, avgTicket: st.def.avgTicket, weight: st.def.weight, offers: st.offers })),
-    members: specs.filter((s) => s.status === "active").map((s) => ({ id: s.id, schoolId: schoolId[s.schoolKey], kind: s.kind, code: s.code, weight: s.account ? 4 : 1 })),
+    // Case cards (except the aluno persona) stay out of the random history: their verdicts must not depend on chance.
+    members: specs.filter((s) => s.status === "active" && (!s.caseKey || s.persona)).map((s) => ({ id: s.id, schoolId: schoolId[s.schoolKey], kind: s.kind, code: s.code, weight: s.account ? 4 : 1 })),
     count: 150, rng,
   });
   await tx`insert into app.redemptions (created_at, school_id, partner_id, location_id, benefit_id, member_id, member_kind, member_code, staff_id, method, status, deny_reason,
@@ -218,6 +300,18 @@ async function seed(tx, { specs, accounts }) {
     (select count(*)::int from app.benefits) as benefits, (select count(*)::int from app.redemptions) as redemptions,
     (select count(*)::int from app.redemptions where status = 'approved') as approved, (select min(created_at)::date::text from app.redemptions) as first_day`;
   if (dryRun) {
+    // The facts the counter's verdict reads for each case (same expressions as counter-facts.ts), to eyeball them.
+    const facts = await tx`select m.full_name, m.kind::text as kind, m.status::text as status,
+        (m.valid_until is not null and m.valid_until < (now() at time zone s.time_zone)::date) as expired,
+        exists (select 1 from app.member_photos mp where mp.member_id = m.id and mp.status = 'approved' and mp.is_current) as photo,
+        (extract(month from (now() at time zone s.time_zone)) = extract(month from m.birth_date)) as birth_month,
+        (select count(*)::int from app.redemptions r join app.partners p on p.id = r.partner_id
+          where r.member_id = m.id and p.trade_name = 'Café Aroma' and r.status = 'approved') as cafe_visits,
+        (select count(*)::int from app.redemptions r join app.benefits b on b.id = r.benefit_id
+          where r.member_id = m.id and b.limit_rule = 'per_day' and b.title like 'Combo%' and r.status = 'approved'
+            and r.created_at >= date_trunc('day', now() at time zone s.time_zone) at time zone s.time_zone) as combo_today
+      from app.members m join app.schools s on s.id = m.school_id where m.id in ${tx(specs.filter((x) => x.caseKey).map((x) => x.id))} order by m.full_name`;
+    console.table(facts);
     console.log("dry run counts:", JSON.stringify(counts));
     throw new DryRunRollback();
   }
@@ -238,6 +332,15 @@ try {
   if (dryRun || process.exitCode === 1) {
     for (const id of createdAuthIds) await admin.deleteUser(id);
     if (createdAuthIds.length > 0) console.log(`removed ${createdAuthIds.length} auth user(s) created by this run`);
+    // The uploaded photos and logos are not part of the transaction: remove exactly what this run uploaded.
+    const uploadedCount = files.uploaded.length;
+    try {
+      const removed = await files.removeAll();
+      if (uploadedCount > 0) console.log(`removed ${removed} storage file(s) uploaded by this run`);
+    } catch (error) {
+      console.error(`could not remove the ${uploadedCount} uploaded file(s): ${error.message}`);
+      process.exitCode = 1;
+    }
   }
   await sql.end({ timeout: 5 });
 }
