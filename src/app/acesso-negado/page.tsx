@@ -1,9 +1,11 @@
 import { ShieldX } from "lucide-react";
 import type { Metadata } from "next";
+import { sessionState, SubmitForm } from "@/modules/identity";
 import { SavedCardEraser } from "@/modules/membership";
 import { brand } from "@/shared/config/brand";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { SystemPage } from "@/shared/ui/system-page";
+import { signOutAction } from "../(auth)/actions";
 
 export const metadata: Metadata = { title: "Acesso negado" };
 
@@ -25,6 +27,7 @@ const REASONS: Record<string, { title: string; body: string }> = {
  */
 export default async function AccessDeniedPage({ searchParams }: PageProps<"/acesso-negado">) {
   const { motivo } = await searchParams;
+  const signedIn = (await sessionState()).kind !== "anonymous";
   const reason = typeof motivo === "string" && Object.hasOwn(REASONS, motivo) ? REASONS[motivo] : undefined;
   return (
     <SystemPage
@@ -39,6 +42,7 @@ export default async function AccessDeniedPage({ searchParams }: PageProps<"/ace
           <ButtonLink href="/login" variant="secondary" size="lg" block>
             Entrar com outra conta
           </ButtonLink>
+          {signedIn ? <SubmitForm action={signOutAction} label="Sair" variant="ghost" size="lg" block /> : null}
         </>
       }
     >

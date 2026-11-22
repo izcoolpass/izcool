@@ -24,6 +24,7 @@ import {
 import { counterDeps, endShift } from "@/modules/counter";
 import { AREAS } from "@/shared/domain/access";
 import { serverEnv } from "@/shared/infrastructure/env";
+import { currentHostKind } from "@/shared/infrastructure/http/current-host";
 import { requestContext } from "@/shared/infrastructure/http/request-context";
 import { formChecked, formText } from "@/shared/kernel/form-data";
 import { ok, type Result } from "@/shared/kernel/result";
@@ -41,9 +42,11 @@ function leaveOnDeadSession(result: Result<unknown>): void {
 }
 
 export async function loginAction(_: FormState, data: FormData): Promise<FormState> {
+  // D119: signing in on the admin address lands on /admin; a non-admin account then ends on /acesso-negado.
+  const fallback = (await currentHostKind()) === "admin" ? "/admin" : null;
   const result = await login(
     identityDeps(),
-    { identifier: formText(data, "identifier"), password: formText(data, "password"), remember: formChecked(data, "remember"), next: formText(data, "next") || null },
+    { identifier: formText(data, "identifier"), password: formText(data, "password"), remember: formChecked(data, "remember"), next: formText(data, "next") || fallback },
     await requestContext(),
   );
   if (!result.success) return result;

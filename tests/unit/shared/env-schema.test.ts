@@ -59,6 +59,16 @@ describe("parseServerEnv", () => {
     expect(() => parseServerEnv({ ...production, [name]: value })).toThrow(new RegExp(name));
   });
 
+  it("D119: ADMIN_SITE_URL is optional, blank counts as unset and production needs https and another hostname", () => {
+    expect(parseServerEnv(valid).ADMIN_SITE_URL).toBeUndefined();
+    expect(parseServerEnv({ ...valid, ADMIN_SITE_URL: "  " }).ADMIN_SITE_URL).toBeUndefined();
+    expect(parseServerEnv({ ...production, ADMIN_SITE_URL: "https://admin.izcool.app" }).ADMIN_SITE_URL).toBe("https://admin.izcool.app");
+    expect(() => parseServerEnv({ ...valid, ADMIN_SITE_URL: "not a url" })).toThrow(/ADMIN_SITE_URL/);
+    expect(() => parseServerEnv({ ...production, ADMIN_SITE_URL: "http://admin.izcool.app" })).toThrow(/ADMIN_SITE_URL/);
+    expect(() => parseServerEnv({ ...production, ADMIN_SITE_URL: "https://APP.izcool.app/" })).toThrow(/ADMIN_SITE_URL/);
+    expect(() => parseServerEnv({ ...valid, ADMIN_SITE_URL: "http://localhost:3001" })).not.toThrow();
+  });
+
   it("keeps observability optional, treats blanks as unset and defaults the PostHog host to the EU region", () => {
     const env = parseServerEnv({ ...valid, SENTRY_DSN: "", NEXT_PUBLIC_SENTRY_DSN: "", NEXT_PUBLIC_POSTHOG_KEY: "", POSTHOG_HOST: "", NEXT_PUBLIC_APP_ENV: "" });
     expect(env.SENTRY_DSN).toBeUndefined();

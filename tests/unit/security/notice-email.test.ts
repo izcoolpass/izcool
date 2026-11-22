@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildNotice, escapeHtml, noticePayload, outcomeFromStatus } from "@/shared/infrastructure/email/notice-email";
+import { adminSiteUrl, buildNotice, escapeHtml, noticePayload, outcomeFromStatus } from "@/shared/infrastructure/email/notice-email";
 
 const SITE = "https://app.izcool.com.br/";
 
@@ -85,5 +85,17 @@ describe("outcomeFromStatus", () => {
     const o = outcomeFromStatus(s);
     expect(o).toMatchObject({ kind: "failed" });
     expect(o.kind === "failed" && o.error).toContain(`HTTP ${s}`);
+  });
+});
+
+describe("adminSiteUrl (D119)", () => {
+  it("prefers the admin address and falls back to the site URL", () => {
+    expect(adminSiteUrl({ ADMIN_SITE_URL: "https://admin.izcool.com.br", NEXT_PUBLIC_SITE_URL: "https://app.izcool.com.br" })).toBe("https://admin.izcool.com.br");
+    expect(adminSiteUrl({ NEXT_PUBLIC_SITE_URL: "https://app.izcool.com.br" })).toBe("https://app.izcool.com.br");
+  });
+
+  it("builds the alert link on the admin address", () => {
+    const mail = buildNotice({ kind: "alert", to: "a@b.co", data: { kind: "app.error", digest: "abc" } }, "https://admin.izcool.com.br")!;
+    expect(mail.text).toContain("https://admin.izcool.com.br/admin/seguranca?code=abc");
   });
 });

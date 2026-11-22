@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { hostDecision } from "@/shared/config/hosts";
 import { ROUTE_ACCESS } from "@/shared/config/routes";
 import { findRouteRule } from "@/shared/domain/access";
 import { serverEnv } from "@/shared/infrastructure/env";
@@ -8,6 +9,7 @@ import {
   MAINTENANCE_PATH,
   decideMaintenance,
 } from "@/shared/infrastructure/http/maintenance";
+import { requestHostKind } from "@/shared/infrastructure/http/request-host";
 import { hasAuthCookie, refreshAuthCookies } from "@/shared/infrastructure/supabase/proxy-session";
 
 /** Private files that set their own `private` browser lifetime (D90, D91). */
@@ -29,6 +31,19 @@ function isPrefetch(headers: Headers): boolean {
  */
 export async function proxy(request: NextRequest) {
   const env = serverEnv();
+  // D119: the address decides what opens, before anything else (maintenance, session, route access).
+  const kind = requestHostKind(request.headers, env, request.nextUrl.hostname);
+  const { pathname, search } = request.nextUrl;
+  const decision = hostDecision(kind, pathname, env.APP_ENV, env.ADMIN_SITE_URL, search);
+  let response: NextResponse;
+  if (decision.action === "notFound") response = new NextResponse(null, { status: 404 });
+  else if (decision.action === "redirect") response = NextResponse.redirect(new URL(decision.to, request.url), 307);
+  else response = await pipeline(request, env);
+  if (kind === "admin") response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return response;
+}
+
+async function pipeline(request: NextRequest, env: ReturnType<typeof serverEnv>) {
   const isProduction = env.APP_ENV === "production";
   const { pathname, search } = request.nextUrl;
 
