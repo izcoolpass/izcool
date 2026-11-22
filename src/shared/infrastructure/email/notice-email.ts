@@ -1,0 +1,98 @@
+import { z } from "zod";
+
+/** Outcome of one delivery attempt, as the outbox worker settles it. `code` tags a failure the operator should see as an event. */
+export type NoticeOutcome = { kind: "sent" } | { kind: "retry"; error: string } | { kind: "failed"; error: string; code?: "not_configured" };
+
+export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out"] as const;
+
+/** `email.notice` rows in `app.outbox`: who gets it (one address or a short list), what it is, and the values the template needs. */
+export const noticePayload = z.object({
+  kind: z.enum(NOTICE_KINDS),
+  to: z.union([z.email(), z.array(z.email()).min(1).max(10)]),
+  data: z.record(z.string(), z.string()),
+});
+export type NoticePayload = z.infer<typeof noticePayload>;
+
+export interface NoticeMail {
+  subject: string;
+  html: string;
+  text: string;
+}
+
+export const SUPPORT_CONTACT = "contato@izcool.com.br";
+
+export function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
+}
+
+/** A header-safe single line: no breaks, so a value can never inject a header or a second line. */
+const oneLine = (value: string | undefined, max = 200) => (value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+
+function page(title: string, paragraphs: readonly string[], link?: { url: string; label: string }): { html: string; text: string } {
+  const body = paragraphs.map((p) => `<p style="margin:0 0 12px">${escapeHtml(p)}</p>`).join("");
+  const anchor = link ? `<p style="margin:0 0 12px"><a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a></p>` : "";
+  return {
+    html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><h1 style="font-size:18px;margin:0 0 16px">${escapeHtml(title)}</h1>${body}${anchor}</div>`,
+    text: [title, ...paragraphs, ...(link ? [`${link.label}: ${link.url}`] : [])].join("\n\n"),
+  };
+}
+
+function alertMail(data: Record<string, string>, siteUrl: string): NoticeMail {
+  const kind = oneLine(data.kind, 80);
+  const where = oneLine(data.path, 120);
+  const digest = oneLine(data.digest, 64);
+  // The readable name is resolved by the producer (the security module); the raw kind is the fallback.
+  const label = oneLine(data.label, 80) || kind;
+  const filter = digest ? `code=${encodeURIComponent(digest)}` : `kind=${encodeURIComponent(kind)}`;
+  const lines = [
+    `Tipo: ${label}`,
+    `Gravidade: ${oneLine(data.severity, 20) || "—"}`,
+    `Página: ${where || "—"}`,
+    `Mensagem: ${oneLine(data.message, 300) || "—"}`,
+    ...(digest ? [`Código: ${digest}`] : []),
+  ];
+  const { html, text } = page("Aviso de segurança do izcool pass", lines, { url: `${siteUrl}/admin/seguranca?${filter}`, label: "Abrir no painel" });
+  return { subject: `[izcool pass] ${label}${where ? `: ${where}` : ""}`, html, text };
+}
+
+const NOT_YOU = `Se não reconhece essa ação, fale com ${SUPPORT_CONTACT}.`;
+
+function supportEmailChangedMail(data: Record<string, string>): NoticeMail {
+  const masked = oneLine(data.newEmailMasked, 120);
+  const lines = [`O e-mail de login da sua conta no izcool pass foi alterado pelo suporte para ${masked}.`, `Se você não pediu essa alteração, fale com ${SUPPORT_CONTACT}.`];
+  const { html, text } = page("Seu e-mail do izcool pass foi alterado", lines);
+  return { subject: "Seu e-mail do izcool pass foi alterado pelo suporte", html, text };
+}
+
+/** The account notices that carry no data: a fixed title, one sentence of what happened, and who to call. */
+const ACCOUNT_NOTICES = {
+  support_account_suspended: { title: "Sua conta do izcool pass foi suspensa", what: "O suporte do izcool pass suspendeu a sua conta. Você não consegue entrar enquanto ela estiver suspensa." },
+  support_account_reactivated: { title: "Sua conta do izcool pass foi reativada", what: "O suporte do izcool pass reativou a sua conta. Você já pode entrar de novo com a sua senha." },
+  support_signed_out: { title: "Você foi desconectado do izcool pass", what: "O suporte do izcool pass encerrou as suas sessões. Você precisa entrar de novo em cada aparelho." },
+} as const;
+
+function accountNotice(kind: keyof typeof ACCOUNT_NOTICES): NoticeMail {
+  const { title, what } = ACCOUNT_NOTICES[kind];
+  const { html, text } = page(title, [what, NOT_YOU]);
+  return { subject: title, html, text };
+}
+
+/** pt-BR subject and body for a notice. Every interpolated value is HTML-escaped; null when a required value is missing. */
+export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail | null {
+  switch (payload.kind) {
+    case "alert":
+      return alertMail(payload.data, siteUrl.replace(/\/+$/, ""));
+    case "support_email_changed":
+      return payload.data.newEmailMasked ? supportEmailChangedMail(payload.data) : null;
+    default:
+      return accountNotice(payload.kind);
+  }
+}
+
+/** 2xx sent; 429 and 5xx try again later; any other status will not improve by retrying. */
+export function outcomeFromStatus(status: number): NoticeOutcome {
+  if (status >= 200 && status < 300) return { kind: "sent" };
+  if (status === 429) return { kind: "retry", error: "Limite de envio de e-mails atingido. Uma nova tentativa acontece automaticamente." };
+  if (status >= 500) return { kind: "retry", error: "O serviço de e-mail está instável. Uma nova tentativa acontece automaticamente." };
+  return { kind: "failed", error: `O serviço de e-mail recusou o envio (HTTP ${status}). Confira a chave e o remetente.` };
+}

@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest";
-import { suspendAccount } from "@/modules/identity/application/accounts";
 import { ACTIVATION_MISMATCH, completeActivation, maskEmail, startActivation } from "@/modules/identity/application/activation";
 import { confirmEmailLink } from "@/modules/identity/application/email-link";
 import { acceptInvite } from "@/modules/identity/application/invite";
@@ -276,18 +275,5 @@ describe("email links (V30)", () => {
     expect((await confirmEmailLink(deps, { tokenHash: "a".repeat(56), type: "email_change" }, REQUEST)).success).toBe(true);
     expect((await confirmEmailLink(deps, { tokenHash: "a".repeat(56), type: "signup" }, REQUEST)).success).toBe(false);
     expect((await confirmEmailLink(deps, { tokenHash: "../../x", type: "invite" }, REQUEST)).success).toBe(false);
-  });
-});
-
-describe("suspension (US2.7)", () => {
-  it("is super-admin only and never self-inflicted", async () => {
-    const { deps } = fakeDeps();
-    const schoolAdmin = { kind: "role" as const, id: "r1", role: "school_admin" as const, schoolId: "s", partnerId: null, networkId: null, scopeName: "E" };
-    const superAdmin = { ...schoolAdmin, role: "super_admin" as const, schoolId: null };
-    const target = "55555555-5555-4555-8555-555555555555";
-    expect((await suspendAccount(deps, { accountId: ACCOUNT, profile: schoolAdmin, requestIp: null }, { accountId: target, reason: "Fraude" })).success).toBe(false);
-    expect((await suspendAccount(deps, { accountId: ACCOUNT, profile: superAdmin, requestIp: null }, { accountId: ACCOUNT, reason: "Teste" })).success).toBe(false);
-    expect((await suspendAccount(deps, { accountId: ACCOUNT, profile: superAdmin, requestIp: null }, { accountId: target, reason: "Fraude confirmada" })).success).toBe(true);
-    expect(deps.store.suspendAccount).toHaveBeenCalledTimes(1);
   });
 });

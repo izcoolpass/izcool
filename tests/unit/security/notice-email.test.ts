@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vitest";
+import { buildNotice, escapeHtml, noticePayload, outcomeFromStatus } from "@/shared/infrastructure/email/notice-email";
+
+const SITE = "https://app.izcool.com.br/";
+
+describe("email.notice payload", () => {
+  it("accepts every notice kind and rejects anything else", () => {
+    for (const kind of ["support_account_suspended", "support_account_reactivated", "support_signed_out"]) {
+      expect(noticePayload.safeParse({ kind, to: "a@b.co", data: {} }).success).toBe(true);
+    }
+    expect(noticePayload.safeParse({ kind: "alert", to: ["a@b.co", "c@d.co"], data: {} }).success).toBe(true);
+    expect(noticePayload.safeParse({ kind: "alert", to: [], data: {} }).success).toBe(false);
+    expect(noticePayload.safeParse({ kind: "alert", to: ["a@b.co", "nao-e-email"], data: {} }).success).toBe(false);
+    expect(noticePayload.safeParse({ kind: "alert", to: "a@b.co", data: { kind: "app.error" } }).success).toBe(true);
+    expect(noticePayload.safeParse({ kind: "support_email_changed", to: "a@b.co", data: {} }).success).toBe(true);
+    expect(noticePayload.safeParse({ kind: "spam", to: "a@b.co", data: {} }).success).toBe(false);
+    expect(noticePayload.safeParse({ kind: "alert", to: "not-an-email", data: {} }).success).toBe(false);
+    expect(noticePayload.safeParse({ kind: "alert", to: "a@b.co", data: { n: 1 } }).success).toBe(false);
+  });
+});
+
+describe("buildNotice", () => {
+  it("alert: pt-BR subject with the path and a link by code", () => {
+    const mail = buildNotice({ kind: "alert", to: "a@b.co", data: { kind: "app.error", label: "Erro do servidor", severity: "warning", path: "/escola/x", message: "Erro", digest: "abc123" } }, SITE)!;
+    expect(mail.subject).toBe("[izcool pass] Erro do servidor: /escola/x");
+    expect(mail.html).toContain('href="https://app.izcool.com.br/admin/seguranca?code=abc123"');
+    expect(mail.text).toContain("https://app.izcool.com.br/admin/seguranca?code=abc123");
+  });
+
+  it("alert without a digest links by kind", () => {
+    const mail = buildNotice({ kind: "alert", to: "a@b.co", data: { kind: "counter.pin_lockout", severity: "critical", path: "", message: "" } }, SITE)!;
+    expect(mail.text).toContain("/admin/seguranca?kind=counter.pin_lockout");
+    expect(mail.subject).toBe("[izcool pass] counter.pin_lockout");
+  });
+
+  it("alert uses the label the producer resolved, falling back to the raw kind", () => {
+    const mail = buildNotice({ kind: "alert", to: "a@b.co", data: { kind: "counter.pin_lockout", label: "Balcão bloqueado por PIN", severity: "critical" } }, SITE)!;
+    expect(mail.subject).toBe("[izcool pass] Balcão bloqueado por PIN");
+    expect(mail.text).toContain("Tipo: Balcão bloqueado por PIN");
+  });
+
+  it("escapes every interpolated value in HTML and keeps the subject on one line", () => {
+    const mail = buildNotice(
+      { kind: "alert", to: "a@b.co", data: { kind: "app.error", severity: "<b>", path: "/a\r\nBcc: x", message: '<script>alert("1")</script>', digest: 'x"><i>' } },
+      SITE,
+    )!;
+    expect(mail.html).not.toContain("<script>");
+    expect(mail.html).not.toContain("<i>");
+    expect(mail.html).toContain("&lt;script&gt;");
+    expect(mail.subject).not.toMatch(/[\r\n]/);
+    expect(escapeHtml(`<&>"'`)).toBe("&lt;&amp;&gt;&quot;&#39;");
+  });
+
+  it("support_email_changed: fixed subject, masked address, contact", () => {
+    const mail = buildNotice({ kind: "support_email_changed", to: "a@b.co", data: { newEmailMasked: "j***@gmail.com" } }, SITE)!;
+    expect(mail.subject).toBe("Seu e-mail do izcool pass foi alterado pelo suporte");
+    expect(mail.text).toContain("j***@gmail.com");
+    expect(mail.text).toContain("contato@izcool.com.br");
+  });
+
+  it("support_email_changed without the masked address cannot be built", () => {
+    expect(buildNotice({ kind: "support_email_changed", to: "a@b.co", data: {} }, SITE)).toBeNull();
+  });
+});
+
+describe("account notices (D117)", () => {
+  it.each([
+    ["support_account_suspended", "Sua conta do izcool pass foi suspensa", "suspendeu a sua conta"],
+    ["support_account_reactivated", "Sua conta do izcool pass foi reativada", "reativou a sua conta"],
+    ["support_signed_out", "Você foi desconectado do izcool pass", "encerrou as suas sessões"],
+  ] as const)("%s: pt-BR subject, what happened, and who to call", (kind, subject, what) => {
+    const mail = buildNotice({ kind, to: "a@b.co", data: {} }, SITE)!;
+    expect(mail.subject).toBe(subject);
+    expect(mail.text).toContain(what);
+    expect(mail.text).toContain("Se não reconhece essa ação, fale com contato@izcool.com.br.");
+    expect(mail.html).toContain("contato@izcool.com.br");
+    expect(mail.text).not.toContain("!");
+  });
+});
+
+describe("outcomeFromStatus", () => {
+  it.each([200, 201, 202])("%i is sent", (s) => expect(outcomeFromStatus(s)).toEqual({ kind: "sent" }));
+  it.each([429, 500, 502, 503])("%i is retried", (s) => expect(outcomeFromStatus(s).kind).toBe("retry"));
+  it.each([400, 401, 403, 422])("%i fails with a pt-BR reason", (s) => {
+    const o = outcomeFromStatus(s);
+    expect(o).toMatchObject({ kind: "failed" });
+    expect(o.kind === "failed" && o.error).toContain(`HTTP ${s}`);
+  });
+});

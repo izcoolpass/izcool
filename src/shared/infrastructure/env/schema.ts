@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { log } from "@/shared/infrastructure/logger";
 
 /**
  * Boot-time environment contract. Pure (no process access) so it can be unit-tested.
@@ -24,6 +25,27 @@ const keyring = z
   .pipe(z.record(z.string().regex(/^[a-z0-9]{1,16}$/), base64Key32))
   .refine((ring) => Object.keys(ring).length > 0, "must contain at least one key");
 
+/** A variable left blank in a dashboard arrives as "" and must count as unset (an empty ASAAS_ENV once crashed production). */
+const blankIsUnset = (value: unknown) => (typeof value === "string" && value.trim() === "" ? undefined : value);
+
+let alertRecipientsWarned = false;
+
+/**
+ * D118: `ALERT_EMAIL_TO` is a comma-separated list. A typo in a dashboard must never crash every
+ * request, so invalid entries are dropped (one warning per process, counts only, never an address)
+ * and no valid entry at all means "no alerts".
+ */
+function alertRecipients(value: unknown): string[] | undefined {
+  if (typeof value !== "string") return undefined;
+  const entries = value.split(",").map((entry) => entry.trim()).filter((entry) => entry !== "");
+  const valid = entries.filter((entry) => z.email().safeParse(entry).success);
+  if (valid.length < entries.length && !alertRecipientsWarned) {
+    alertRecipientsWarned = true;
+    log.warn("ALERT_EMAIL_TO has invalid entries that were ignored", { invalid: entries.length - valid.length, valid: valid.length });
+  }
+  return valid.length > 0 ? valid : undefined;
+}
+
 const optionalString = z
   .string()
   .trim()
@@ -39,10 +61,7 @@ const rawSchema = z.object({
   /** Runtime connection. On Vercel this must be the Shared Pooler (IPv4, port 6543). */
   DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, "must be a postgres:// URL"),
   /** Direct connection (port 5432) used only by drizzle-kit for migrations; optional at runtime. */
-  DIRECT_DATABASE_URL: z
-    .string()
-    .regex(/^postgres(ql)?:\/\//, "must be a postgres:// URL")
-    .optional(),
+  DIRECT_DATABASE_URL: z.preprocess(blankIsUnset, z.string().regex(/^postgres(ql)?:\/\//, "must be a postgres:// URL").optional()),
 
   COOKIE_KEYS: keyring,
   COOKIE_ACTIVE_KID: z.string().min(1),
@@ -54,11 +73,11 @@ const rawSchema = z.object({
   TRUSTED_IP_HEADER: optionalString,
   CRON_SECRET: optionalString,
   /** D60: the scheduled retention purge stays off until this is "on" (the screen is the default path). */
-  RETENTION_CRON_ENABLED: z.enum(["on", "off"]).default("off"),
-  DEFAULT_TIME_ZONE: z.string().default("America/Sao_Paulo"),
+  RETENTION_CRON_ENABLED: z.preprocess(blankIsUnset, z.enum(["on", "off"]).default("off")),
+  DEFAULT_TIME_ZONE: z.preprocess(blankIsUnset, z.string().default("America/Sao_Paulo")),
 
-  MAINTENANCE_MODE: z.enum(["on", "off"]).default("off"),
-  MAINTENANCE_RETRY_AFTER: z.coerce.number().int().positive().default(600),
+  MAINTENANCE_MODE: z.preprocess(blankIsUnset, z.enum(["on", "off"]).default("off")),
+  MAINTENANCE_RETRY_AFTER: z.preprocess(blankIsUnset, z.coerce.number().int().positive().default(600)),
   MAINTENANCE_BYPASS_TOKEN: optionalString,
 
   CSP_REPORT_URI: optionalString,
@@ -80,10 +99,14 @@ const rawSchema = z.object({
   UPSTASH_REDIS_REST_TOKEN: optionalString,
   TURNSTILE_SITE_KEY: optionalString,
   TURNSTILE_SECRET_KEY: optionalString,
+  /** Resend HTTP API key: delivers the outbox `email.notice` mails (alerts, support notices). Without it they fail with a clear reason. */
   RESEND_API_KEY: optionalString,
-  EMAIL_FROM: optionalString,
+  /** Sender of those mails. */
+  EMAIL_FROM: optionalString.transform((v) => v ?? "izcool pass <nao-responda@izcool.com.br>"),
+  /** D118: who receives the alert mails (new server error, critical event): one address or a comma-separated list. Change it in the dashboard, no code. Unset = no alerts. */
+  ALERT_EMAIL_TO: z.preprocess(alertRecipients, z.array(z.string()).optional()),
   ASAAS_API_KEY: optionalString,
-  ASAAS_ENV: z.enum(["sandbox", "production"]).optional(),
+  ASAAS_ENV: z.preprocess(blankIsUnset, z.enum(["sandbox", "production"]).optional()),
   ASAAS_WEBHOOK_TOKEN: optionalString,
 });
 

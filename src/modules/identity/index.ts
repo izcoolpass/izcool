@@ -3,9 +3,8 @@ export { PASSWORD_MIN } from "./domain/credentials";
 export { areaOf, homeOf, profileKey, profileLabel, type CardProfile, type Profile, type RoleProfile, type StaffRole } from "./domain/profiles";
 
 // Use cases (called by thin Server Action adapters in src/app with `identityDeps()`)
-export { suspendAccount } from "./application/accounts";
 export { completeActivation, startActivation } from "./application/activation";
-export type { IdentityDeps, RequestInfo } from "./application/deps";
+export { accountIpKey, normaliseIp, subjectTag, type DigestDomain, type IdentityDeps, type RequestInfo } from "./application/deps";
 export { confirmEmailLink } from "./application/email-link";
 export { acceptInvite } from "./application/invite";
 export { login } from "./application/login";
@@ -18,6 +17,7 @@ export { PHONE_HELP, readAccountProfile, updateAccountProfile, type AccountProfi
 export { requireActor, requireSession, sessionState, type Actor, type SessionState } from "./infrastructure/guard";
 export { endSession, homeFor, selectProfile } from "./infrastructure/profile-session";
 export { identityDeps } from "./infrastructure/wiring";
+export { confirmPassword, supabaseMailer } from "./infrastructure/supabase-mailer";
 export { accountProfileDeps } from "./infrastructure/account-profile-repo";
 export { deliverOutbox } from "./infrastructure/privileged-outbox-worker";
 

@@ -92,7 +92,6 @@ export interface IdentityStore {
   /** Binds the member to the account, consumes the code and drops the claim — one transaction. */
   completeActivation(accountId: string): Promise<"bound" | "none" | "expired">;
   recordPasswordChange(accountId: string, reason: "reset" | "change", ip: string | null): Promise<void>;
-  suspendAccount(input: { accountId: string; actorAccountId: string; reason: string }): Promise<void>;
   /** D115: the login e-mail and when it was last changed, or null when the account is gone. */
   emailChangeState(accountId: string): Promise<{ email: string; emailChangedAt: Date | null } | null>;
   /**

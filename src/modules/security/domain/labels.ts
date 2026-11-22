@@ -1,0 +1,97 @@
+import type { Severity } from "./filters";
+
+/** pt-BR names of the event kinds the app records; anything else shows its raw kind. */
+export const EVENT_KIND_LABEL: Readonly<Record<string, string>> = {
+  "app.error": "Erro do servidor",
+  "account.suspended": "Conta suspensa",
+  "auth.activation_blocked": "Ativação bloqueada",
+  "auth.activation_claim_kept": "Ativação: vínculo mantido",
+  "auth.activation_completed": "Ativação concluída",
+  "auth.activation_failed": "Ativação com falha",
+  "auth.activation_orphan_user": "Ativação: usuário sem conta",
+  "auth.email_change_failed": "Troca de e-mail com falha",
+  "auth.email_changed": "E-mail alterado",
+  "auth.invite_accepted": "Convite aceito",
+  "auth.link_invalid": "Link inválido ou expirado",
+  "auth.login_failed": "Login recusado",
+  "auth.password_change_failed": "Troca de senha com falha",
+  "auth.password_reset": "Senha redefinida",
+  "auth.recovery_ignored": "Recuperação ignorada",
+  "authz.area_denied": "Acesso negado a uma área",
+  "counter.pin_failed": "PIN do balcão errado",
+  "counter.pin_lockout": "Balcão bloqueado por PIN",
+  "counter.scan_blocked": "Leitura bloqueada no balcão",
+  "rate_limit.account_profile": "Limite: perfil da conta",
+  "email.not_configured": "Envio de e-mails não configurado",
+  "support.email_desync": "Suporte: e-mail fora de sincronia",
+  "support.reauth_failed": "Suporte: senha do admin errada",
+  "rate_limit.activation": "Limite: ativação",
+  "rate_limit.confirm": "Limite: confirmação",
+  "rate_limit.counter_write": "Limite: balcão",
+  "rate_limit.email_change": "Limite: troca de e-mail",
+  "rate_limit.erasure": "Limite: apagamento",
+  "rate_limit.history_export": "Limite: exportação do histórico",
+  "rate_limit.login": "Limite: login",
+  "rate_limit.network_report": "Limite: relatório da rede",
+  "rate_limit.photo_view": "Limite: ver fotos",
+  "rate_limit.recovery": "Limite: recuperação de senha",
+  "rate_limit.recovery_global": "Limite global: recuperação de senha",
+  "rate_limit.school_settings": "Limite: ajustes da escola",
+};
+
+/** Options of the "Tipo" filter: one exact kind and whole families (prefix). */
+export const KIND_FILTER_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
+  { value: "app.error", label: "Erros do servidor" },
+  { value: "auth", label: "Login e ativação" },
+  { value: "authz", label: "Acesso negado" },
+  { value: "counter", label: "Balcão" },
+  { value: "rate_limit", label: "Limites de uso" },
+  { value: "account", label: "Contas" },
+  { value: "support", label: "Suporte" },
+];
+
+export function kindLabel(kind: string): string {
+  return EVENT_KIND_LABEL[kind] ?? kind;
+}
+
+export const SEVERITY_LABEL: Readonly<Record<Severity, { label: string; tone: "info" | "warning" | "danger" }>> = {
+  info: { label: "Informação", tone: "info" },
+  warning: { label: "Atenção", tone: "warning" },
+  critical: { label: "Crítico", tone: "danger" },
+};
+
+/** pt-BR names of the audit actions; `support.*` falls back to a readable prefix, the rest to the raw action. */
+export const AUDIT_ACTION_LABEL: Readonly<Record<string, string>> = {
+  "account.activate": "Conta ativada",
+  "account.email_change": "E-mail de login alterado",
+  "account.erase": "Conta apagada",
+  "account.password_change": "Senha alterada",
+  "account.password_reset": "Senha redefinida",
+  "account.profile": "Perfil da conta atualizado",
+  "account.suspend": "Conta suspensa",
+  "activation_codes.issue": "Códigos de ativação emitidos",
+  "member.activate": "Carteirinha ativada",
+  "member.change_request": "Pedido de alteração de dados",
+  "member.change_request_cpf_reveal": "CPF consultado em pedido de alteração",
+  "member.cpf_reveal": "CPF consultado",
+  "member.create": "Carteirinha criada",
+  "member.erase": "Carteirinha apagada",
+  "member.import": "Importação de carteirinhas",
+  "member.photo_review": "Foto avaliada",
+  "member.status": "Situação da carteirinha alterada",
+  "partner.invite": "Loja convidada",
+  "partner.status": "Situação da loja alterada",
+  "redemption.cancel": "Desconto cancelado",
+  "redemption.courtesy": "Cortesia registrada",
+  "school.coordinator_email": "E-mail do coordenador corrigido",
+  "school.create": "Escola cadastrada",
+  "school.invite_resend": "Convite reenviado",
+  "school.status": "Situação da escola alterada",
+};
+
+export function actionLabel(action: string): string {
+  const known = AUDIT_ACTION_LABEL[action];
+  if (known) return known;
+  if (action.startsWith("support.")) return `Suporte: ${action.slice("support.".length).replaceAll("_", " ")}`;
+  return action;
+}

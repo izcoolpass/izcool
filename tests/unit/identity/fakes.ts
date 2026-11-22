@@ -41,7 +41,6 @@ export function fakeDeps(overrides: Partial<{ [K in keyof IdentityDeps]: Partial
       createActivationClaim: vi.fn(async () => "saved" as const),
       completeActivation: vi.fn(async () => "bound" as const),
       recordPasswordChange: vi.fn(async () => undefined),
-      suspendAccount: vi.fn(async () => undefined),
       emailChangeState: vi.fn(async () => ({ email: "maria@escola.com", emailChangedAt: null })),
       applyEmailChange: vi.fn(async () => ({ status: "ok" as const })),
       ...overrides.store,

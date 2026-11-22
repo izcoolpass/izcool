@@ -52,7 +52,12 @@ export function accountKey(email: string | null, identifier: LoginIdentifier): s
   return identifier.kind === "email" ? canonicalEmail(identifier.email) : `cpf:${identifier.cpf}`;
 }
 
-/** Strict per-(account, IP) key. Without a trusted IP (local, tests) it degrades to per account. */
+/** One spelling per address: trimmed, lowercase, and an IPv4-mapped IPv6 (`::ffff:1.2.3.4`) is the plain IPv4. */
+export function normaliseIp(ip: string): string {
+  return ip.trim().toLowerCase().replace(/^::ffff:(?=\d+\.\d+\.\d+\.\d+$)/, "");
+}
+
+/** Strict per-(account, IP) key. Without a trusted IP (local, tests) it degrades to per account. The IP is normalised, so the login limiter and the support unlock build the same key. */
 export function accountIpKey(account: string, ip: string | null): string {
-  return `${account}|${ip ?? "sem-ip"}`;
+  return `${account}|${ip ? normaliseIp(ip) : "sem-ip"}`;
 }
