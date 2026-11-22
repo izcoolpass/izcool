@@ -4,6 +4,7 @@ interface HostEnv {
   APP_ENV: "local" | "test" | "production";
   NEXT_PUBLIC_SITE_URL: string;
   ADMIN_SITE_URL?: string | undefined;
+  MARKETING_SITE_URL?: string | undefined;
 }
 
 /**
@@ -13,5 +14,5 @@ interface HostEnv {
  */
 export function requestHostKind(headers: Headers, env: HostEnv, fallback?: string): HostKind {
   const host = normalizeHost(headers.get("host")) ?? normalizeHost(fallback);
-  return classifyHost(host, { appUrl: env.NEXT_PUBLIC_SITE_URL, adminUrl: env.ADMIN_SITE_URL, appEnv: env.APP_ENV });
+  return classifyHost(host, { appUrl: env.NEXT_PUBLIC_SITE_URL, adminUrl: env.ADMIN_SITE_URL, marketingUrl: env.MARKETING_SITE_URL, appEnv: env.APP_ENV });
 }
