@@ -17,7 +17,7 @@ export function ActorCell({ actor }: { actor: ActorRef | null }) {
       <Link href={`/admin/contas/${actor.id}` as Route} className={linkClass}>
         {actor.name}
       </Link>
-      <span className="truncate text-label-sm text-muted-foreground">{actor.email}</span>
+      <span title={actor.email} className="cell-sub text-label-sm text-muted-foreground">{actor.email}</span>
     </span>
   );
 }
