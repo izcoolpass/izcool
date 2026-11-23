@@ -3,6 +3,9 @@ import { brandIconUrl } from "@/modules/brand";
 import { brand } from "@/shared/config/brand";
 import { currentBrandSlot } from "./_shell/brand-icons";
 
+// Per request: the icons depend on the host, and at build time (Vercel) the server env does not exist yet.
+export const dynamic = "force-dynamic";
+
 /** PWA install (D29, D92). The icons are the ones of the address the manifest was asked on (D131). `/login` sends a signed-in user straight to their own area. */
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const { slot, version } = await currentBrandSlot();
