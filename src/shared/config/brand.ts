@@ -11,7 +11,7 @@ export const brand = {
   description: "Clube de benefícios do bairro: a sua escola abre portas no comércio ao redor.",
   /** The card footer keeps the logo's lowercase spelling. */
   poweredBy: "by izcool pass",
-  supportEmail: "contato@izcool.app",
+  supportEmail: "contato@izcool.com.br",
   locale: "pt-BR",
   currency: "BRL",
   themeColor: "#1A4BFF",

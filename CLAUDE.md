@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](AGENTS.md) first (production passphrase, forbidden actions, commit identity).
 Source of truth: `SPECKS/` (architecture, data, security findings V01–V34) → `docs/DECISIONS.md`
-(D01–D124) → `docs/PRD.md`. Visual source of truth: `docs/design-system/izcool-pass-design-system.html`
+(D01–D125) → `docs/PRD.md`. Visual source of truth: `docs/design-system/izcool-pass-design-system.html`
 (the live `:root` block) + `docs/design-system/DESIGN-SYSTEM-IA.md`; Stitch screens are layout only (D69).
 UI copy is **pt-BR** ("você", no "!"); code, comments and identifiers are English.
 
