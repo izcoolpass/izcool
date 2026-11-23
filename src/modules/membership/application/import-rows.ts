@@ -1,6 +1,8 @@
 import { buildRawRows, binaryKindOf, decodeCsv, guessMapping, IMPORT_FIELDS, MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, missingRequired, parseCsv, type ImportField } from "../domain/csv";
 import { maskCpf, onlyDigits, parseCpf } from "@/shared/domain/cpf";
+import { canonicalEmail } from "@/shared/domain/email";
 import { repairEmail } from "../domain/email-repair";
+import { MAX_GUARDIAN_EMAILS, readGuardianCells } from "../domain/import-guardians";
 import type { LineError, LineWarning, ValidRow } from "../domain/import-plan";
 import { memberInput, type RegistrableKind } from "../domain/member";
 
@@ -19,7 +21,8 @@ const BINARY_MESSAGE: Record<string, string> = {
  * File → validated rows. Each row goes through the same `memberInput` as a single registration; a
  * CPF repeated inside the file is an error on the later line. The e-mail is optional, so it never
  * fails a row: a repairable one is fixed, an invalid or repeated one is dropped, each with a
- * warning. Fatal problems (not a CSV, too big, a required column missing) stop here with one message.
+ * warning. Students may name up to two guardians per line (D135): those never fail a row either, and
+ * a file with more than MAX_GUARDIAN_EMAILS distinct guardian e-mails is refused whole. Fatal problems (not a CSV, too big, a required column missing) stop here with one message.
  */
 export function readImport(kind: RegistrableKind, bytes: Uint8Array, today: string, digestCpf: (cpf: string) => string): ReadOutcome {
   if (bytes.byteLength === 0) return { ok: false, message: "O arquivo está vazio." };
@@ -46,6 +49,7 @@ export function readImport(kind: RegistrableKind, bytes: Uint8Array, today: stri
   const warnings: LineWarning[] = [];
   const seenCpf = new Map<string, number>();
   const seenEmail = new Map<string, number>();
+  const guardianEmails = new Set<string>();
 
   for (const { line, values } of raw) {
     const name = values.fullName?.trim() || undefined;
@@ -77,8 +81,13 @@ export function readImport(kind: RegistrableKind, bytes: Uint8Array, today: stri
     }
     seenCpf.set(digest, line);
     if (input.email) seenEmail.set(input.email, line);
+    const guardians = kind === "student" ? readGuardianCells(values, notes) : [];
+    for (const g of guardians) guardianEmails.add(canonicalEmail(g.email));
     for (const message of notes) warnings.push({ line, name, message });
-    rows.push({ line, digest, input });
+    rows.push(guardians.length > 0 ? { line, digest, input, guardians } : { line, digest, input });
+  }
+  if (guardianEmails.size > MAX_GUARDIAN_EMAILS) {
+    return { ok: false, message: `A planilha tem ${guardianEmails.size} e-mails de responsáveis diferentes; o máximo por arquivo é ${MAX_GUARDIAN_EMAILS}. Divida em partes.` };
   }
   return { ok: true, total: raw.length, rows, errors, warnings };
 }

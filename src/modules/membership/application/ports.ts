@@ -1,3 +1,4 @@
+import type { GuardianImportPort, GuardianPlan } from "@/modules/guardianship";
 import type { RateLimiter, SecurityEventSink } from "@/modules/security";
 import type { Analytics } from "@/shared/domain/analytics";
 import type { IssueCodesInput } from "../domain/activation-codes";
@@ -50,14 +51,32 @@ export interface ImportRequestMeta {
   total: number;
 }
 
+/** D135: what the apply transaction needs to write the guardians of the file. */
+export interface ImportGuardianApply {
+  /** Auth user id per canonical e-mail that had no account (created before the transaction). */
+  accountIds: ReadonlyMap<string, string>;
+  /** D121: only fictitious e-mails in the demo. */
+  demo: boolean;
+}
+
+export interface ImportApplied {
+  plan: ImportPlan;
+  jobId: string | null;
+  /** The guardian plan the transaction used (empty when the file names none). */
+  guardianPlan?: GuardianPlan;
+  /** Planned links that could not be written (no student or no account at that moment). */
+  guardianSkipped?: number;
+}
+
 export interface ImportStore {
   /** Read-only snapshot for the dry run (actor's session, RLS). */
   snapshot(schoolId: string, kind: RegistrableKind, mode: ImportMode, rows: readonly ValidRow[], actor: MembershipActor): Promise<Snapshot>;
   /**
    * ONE transaction under the school's import lock: re-snapshot, re-plan with `planImport`, and —
    * only when the plan is not blocked — write members, details, the job, its errors and the audit.
+   * With `guardians` (D135) the same transaction then creates the guardian accounts and links.
    */
-  apply(schoolId: string, meta: ImportRequestMeta, rows: readonly ValidRow[], errors: readonly LineError[], sealed: ReadonlyMap<string, string>, actor: MembershipActor): Promise<{ plan: ImportPlan; jobId: string | null }>;
+  apply(schoolId: string, meta: ImportRequestMeta, rows: readonly ValidRow[], errors: readonly LineError[], sealed: ReadonlyMap<string, string>, actor: MembershipActor, guardians?: ImportGuardianApply): Promise<ImportApplied>;
 }
 
 /** Tamper-evident token proving a dry run of this exact file (HMAC, with expiry in the payload). */
@@ -190,6 +209,8 @@ export interface MembershipDeps {
   /** Product metrics (anonymous, no personal data). Optional so tests can omit it. */
   analytics?: Analytics;
   imports: ImportStore;
+  /** D135: guardians named in the student sheet. Optional so tests can omit it. */
+  guardians?: GuardianImportPort;
   tokens: ImportTokens;
   codes: ActivationCodeStore;
   codeCrypto: ActivationCodeCrypto;

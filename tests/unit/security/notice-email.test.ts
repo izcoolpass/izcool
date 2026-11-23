@@ -128,4 +128,10 @@ describe("guardian_linked notice (D134)", () => {
   it("sends nothing without a child name", () => {
     expect(buildNotice({ kind: "guardian_linked", to: "a@b.co", data: {} }, SITE)).toBeNull();
   });
+
+  it("lists siblings in ONE notice when the school's import links several children (D135)", () => {
+    const mail = buildNotice({ kind: "guardian_linked", to: "a@b.co", data: { childFirstName: "Ana, Bia e Caio", childCount: "3", schoolName: "Escola X" } }, SITE)!;
+    expect(mail.subject).toBe("Você agora pode abrir as carteirinhas de Ana, Bia e Caio no Izcool pass");
+    expect(mail.text).toContain("responsável por Ana, Bia e Caio");
+  });
 });

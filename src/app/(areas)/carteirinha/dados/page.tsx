@@ -5,6 +5,7 @@ import { Card, CardHeader } from "@/shared/ui/card";
 import { formatDateTimeShort } from "@/shared/ui/format";
 import { PageHeader } from "@/shared/ui/navigation";
 import { requestChangeAction } from "../actions";
+import { wardFirstName } from "../_copy";
 
 export const metadata: Metadata = { title: "Corrigir meus dados" };
 
@@ -12,11 +13,19 @@ export const metadata: Metadata = { title: "Corrigir meus dados" };
 export default async function MyDataPage() {
   const actor = await requireActor("membro");
   const { memberId } = memberSelf(actor);
+  const child = wardFirstName(actor);
   const requests = memberId ? await ownChangeRequests({ accountId: actor.accountId }, memberId) : [];
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Corrigir meus dados" description="Nome, CPF ou data de nascimento errados na carteirinha? Peça a correção: a escola confere e responde por aqui." />
+      <PageHeader
+        title={child ? `Corrigir os dados de ${child}` : "Corrigir meus dados"}
+        description={
+          child
+            ? `Nome, CPF ou data de nascimento de ${child} errados na carteirinha? Peça a correção: a escola confere e responde por aqui.`
+            : "Nome, CPF ou data de nascimento errados na carteirinha? Peça a correção: a escola confere e responde por aqui."
+        }
+      />
       <Card>
         <ChangeRequestForm action={requestChangeAction} />
       </Card>

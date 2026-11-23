@@ -35,6 +35,11 @@ export const RATE_LIMITS = {
   // Guardian links (D134): each add or resend may send an e-mail.
   guardianWriteAccount: { bucket: "guardian_write.account", limit: 30, windowSeconds: HOUR },
   guardianWriteSchool: { bucket: "guardian_write.school", limit: 200, windowSeconds: HOUR },
+  // "Sou responsável por um aluno" (D136): every well-formed attempt counts, matched or not, so the form cannot
+  // be used to guess card codes and birth dates. Both buckets are spent on each attempt; both fail closed.
+  guardianClaimHour: { bucket: "guardian_claim.account_hour", limit: 5, windowSeconds: HOUR },
+  guardianClaimDay: { bucket: "guardian_claim.account_day", limit: 10, windowSeconds: 24 * HOUR },
+  guardianRequestCancelAccount: { bucket: "guardian_request_cancel.account", limit: 20, windowSeconds: HOUR },
   // "Does this CPF exist here?" answers (a create refused for a taken CPF, a full-CPF search).
   // Past the budget the answer is withheld, so the registry cannot be used as a CPF oracle.
   cpfProbeAccount: { bucket: "cpf_probe.account", limit: 30, windowSeconds: 15 * MIN },

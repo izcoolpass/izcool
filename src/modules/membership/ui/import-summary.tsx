@@ -14,6 +14,18 @@ const BLOCKED: Record<NonNullable<ImportSummary["blocked"]>, { title: string; te
   nothing_to_do: { title: "Nada a importar", text: "Todos os cadastros desta planilha já estão iguais no sistema." },
 };
 
+/** D135: how many guardians the sheet links, and to what. Counts only; the addresses stay masked in the lists below. */
+function GuardiansNote({ summary, applied }: { summary: ImportSummary; applied: boolean }) {
+  const g = summary.guardians;
+  if (g.links === 0 && g.skipped === 0) return null;
+  return (
+    <Alert tone="info" title={`Responsáveis: ${n(g.toExisting)} ${applied ? "ligados" : "serão ligados"} a contas existentes, ${n(g.toInvite)} ${applied ? "receberam" : "receberão"} convite`}>
+      {n(g.links)} {g.links === 1 ? "vínculo" : "vínculos"} com alunos. Irmãos com o mesmo e-mail ficam sob um só login, e quem tem vários filhos recebe um só e-mail.
+      {g.skipped > 0 ? ` ${n(g.skipped)} ${g.skipped === 1 ? "vínculo não pôde" : "vínculos não puderam"} ser criado${g.skipped === 1 ? "" : "s"}: confira na ficha do aluno.` : ""}
+    </Alert>
+  );
+}
+
 /** US3.3 summary: counts, who is created and updated, automatic fixes, lines with errors, and who a full sync would suspend. */
 export function ImportSummaryView({ summary, kind, applied, suspendedHref }: { summary: ImportSummary; kind: RegistrableKind; applied: boolean; suspendedHref: string }) {
   return (
@@ -45,6 +57,7 @@ export function ImportSummaryView({ summary, kind, applied, suspendedHref }: { s
           {summary.suspended > summary.suspendedSample.length ? ` e mais ${n(summary.suspended - summary.suspendedSample.length)}.` : "."}
         </Alert>
       ) : null}
+      <GuardiansNote summary={summary} applied={applied} />
       <p className="text-body-md text-muted-foreground">
         Depois da importação: {n(summary.activeAfter)} de {n(summary.memberLimit)} membros ativos no plano.
       </p>

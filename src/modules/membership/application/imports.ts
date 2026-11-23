@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { EMPTY_GUARDIAN_PLAN, guardianCounts, maskedGuardiansByLine, planGuardians, type GuardianPlan } from "@/modules/guardianship";
 import { RATE_LIMITS } from "@/modules/security";
 import { maskCpf } from "@/shared/domain/cpf";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
-import { failedLines, planImport, type FieldChange, type ImportPlan, type LineWarning } from "../domain/import-plan";
+import { failedLines, planImport, withGuardianWork, type FieldChange, type ImportPlan, type LineWarning } from "../domain/import-plan";
 import { REGISTRABLE_KINDS } from "../domain/member";
 import { readImport, type ReadOutcome } from "./import-rows";
-import type { ImportRequestMeta, MembershipActor, MembershipDeps } from "./ports";
+import type { ImportGuardianApply, ImportRequestMeta, MembershipActor, MembershipDeps } from "./ports";
 import { throttle } from "./throttle";
 
 export const TOKEN_TTL_MS = 30 * 60 * 1000;
@@ -40,6 +41,8 @@ export interface ImportPerson {
   /** Turma and curso (students) or cargo and setor (employees). */
   group: string | null;
   changes: FieldChange[];
+  /** D135: the guardians this line links, masked (`ma***@gmail.com`). Never the full address. */
+  guardians: string[];
 }
 
 /** All the problems of one line, so the school fixes the row once. */
@@ -76,6 +79,8 @@ export interface ImportSummary {
   updatedList: ImportPerson[];
   /** True when a list above was cut at 200 rows. */
   listsTruncated: boolean;
+  /** D135: links to make, distinct guardians linked to an existing account or invited, and links that could not be written. */
+  guardians: { links: number; toExisting: number; toInvite: number; skipped: number };
 }
 
 function groupErrors(errors: ImportPlan["errors"]): ImportErrorLine[] {
@@ -90,8 +95,10 @@ function groupErrors(errors: ImportPlan["errors"]): ImportErrorLine[] {
 
 const joinGroup = (...parts: Array<string | null>) => parts.filter(Boolean).join(" · ") || null;
 
-export function summarize(plan: ImportPlan): ImportSummary {
+export function summarize(plan: ImportPlan, guardianPlan: GuardianPlan = EMPTY_GUARDIAN_PLAN, guardianSkipped = 0): ImportSummary {
   const errorLines = groupErrors(plan.errors);
+  const masked = maskedGuardiansByLine(guardianPlan);
+  const warnings = guardianPlan.warnings.length === 0 ? plan.warnings : [...plan.warnings, ...guardianPlan.warnings].sort((a, b) => a.line - b.line);
   return {
     total: plan.total, created: plan.creates.length, updated: plan.updates.length,
     suspendedInFile: plan.suspendedInFile.length, suspendedInFileSample: plan.suspendedInFile.slice(0, SUSPENDED_SAMPLE).map((s) => s.fullName),
@@ -100,13 +107,14 @@ export function summarize(plan: ImportPlan): ImportSummary {
     activeAfter: plan.activeAfter, memberLimit: plan.memberLimit, blocked: plan.blocked,
     suspendedSample: plan.suspensions.slice(0, SUSPENDED_SAMPLE).map((s) => s.fullName),
     errors: errorLines.slice(0, ROWS_SHOWN), errorsTruncated: errorLines.length > ROWS_SHOWN,
-    warnings: plan.warnings.slice(0, ROWS_SHOWN), warningsTotal: plan.warnings.length,
+    warnings: warnings.slice(0, ROWS_SHOWN), warningsTotal: warnings.length,
+    guardians: { ...guardianCounts(guardianPlan), skipped: guardianSkipped },
     createdList: plan.creates.slice(0, ROWS_SHOWN).map((r) => ({
-      line: r.line, name: r.input.fullName, cpf: maskCpf(r.input.cpf), changes: [],
+      line: r.line, name: r.input.fullName, cpf: maskCpf(r.input.cpf), changes: [], guardians: masked.get(r.line) ?? [],
       group: r.input.kind === "student" ? joinGroup(r.input.classGroup, r.input.course) : joinGroup(r.input.jobTitle, r.input.department),
     })),
     updatedList: plan.updates.slice(0, ROWS_SHOWN).map((c) => ({
-      line: c.line, name: c.fullName, cpf: c.cpfMasked, changes: c.changes,
+      line: c.line, name: c.fullName, cpf: c.cpfMasked, changes: c.changes, guardians: masked.get(c.line) ?? [],
       group: c.values.classGroup || c.values.course ? joinGroup(c.values.classGroup, c.values.course) : joinGroup(c.values.jobTitle, c.values.department),
     })),
     listsTruncated: plan.creates.length > ROWS_SHOWN || plan.updates.length > ROWS_SHOWN,
@@ -142,9 +150,33 @@ export async function previewImport(deps: MembershipDeps, actor: MembershipActor
   if ("failure" in prepared) return prepared.failure;
   const { schoolId, meta, read, fingerprint } = prepared;
   const snapshot = await deps.imports.snapshot(schoolId, meta.kind, meta.mode, read.rows, actor);
-  const plan = planImport({ kind: meta.kind, mode: meta.mode, updateSuspended: meta.updateSuspended, total: read.total, rows: read.rows, errors: read.errors, warnings: read.warnings, snapshot });
+  const { plan, guardianPlan } = await planWithGuardians(deps, actor, schoolId, planImport({ kind: meta.kind, mode: meta.mode, updateSuspended: meta.updateSuspended, total: read.total, rows: read.rows, errors: read.errors, warnings: read.warnings, snapshot }));
   const token = plan.blocked ? null : deps.tokens.sign(`${fingerprint}|${deps.now() + TOKEN_TTL_MS}`);
-  return ok({ summary: summarize(plan), token });
+  return ok({ summary: summarize(plan, guardianPlan), token });
+}
+
+/**
+ * D135: the guardians the file would link, planned against the accounts and links that exist now.
+ * A file with guardians but no guardian port (tests) plans none. A file that only adds guardians to
+ * unchanged members is not "nothing to do".
+ */
+async function planWithGuardians(deps: MembershipDeps, actor: MembershipActor, schoolId: string, first: ImportPlan): Promise<{ plan: ImportPlan; guardianPlan: GuardianPlan }> {
+  if (!deps.guardians || first.guardianTargets.length === 0) return { plan: first, guardianPlan: EMPTY_GUARDIAN_PLAN };
+  const memberIds = [...new Set(first.guardianTargets.flatMap((t) => (t.memberId ? [t.memberId] : [])))];
+  const emails = [...new Set(first.guardianTargets.flatMap((t) => t.drafts.map((d) => d.email)))];
+  const facts = await deps.guardians.facts(schoolId, memberIds, emails, actor.accountId);
+  const guardianPlan = planGuardians(first.guardianTargets, facts, { demo: deps.guardians.demo });
+  return { plan: withGuardianWork(first, guardianPlan.links.length), guardianPlan };
+}
+
+/** Auth users for the guardian addresses that have no account yet; they exist before the transaction, which only links them. */
+async function prepareGuardianAccounts(deps: MembershipDeps, actor: MembershipActor, schoolId: string, meta: ImportRequestMeta, read: Extract<ReadOutcome, { ok: true }>): Promise<ImportGuardianApply | undefined> {
+  if (!deps.guardians || !read.rows.some((r) => r.guardians?.length)) return undefined;
+  const snapshot = await deps.imports.snapshot(schoolId, meta.kind, meta.mode, read.rows, actor);
+  const { plan, guardianPlan } = await planWithGuardians(deps, actor, schoolId, planImport({ kind: meta.kind, mode: meta.mode, updateSuspended: meta.updateSuspended, total: read.total, rows: read.rows, errors: read.errors, snapshot }));
+  const missing = plan.blocked ? [] : guardianPlan.accounts.filter((a) => a.accountId === null);
+  const accountIds = missing.length === 0 ? new Map<string, string>() : await deps.guardians.ensureAccounts(missing.map((a) => ({ key: a.key, email: a.email, name: a.name })));
+  return { accountIds, demo: deps.guardians.demo };
 }
 
 /**
@@ -163,7 +195,8 @@ export async function applyImport(deps: MembershipDeps, actor: MembershipActor, 
   }
 
   const sealed = new Map(read.rows.map((r) => [r.digest, deps.cpf.seal(r.input.cpf)]));
-  const { plan, jobId } = await deps.imports.apply(schoolId, meta, read.rows, read.errors, sealed, actor);
+  const guardians = await prepareGuardianAccounts(deps, actor, schoolId, meta, read);
+  const { plan, jobId, guardianPlan, guardianSkipped } = await deps.imports.apply(schoolId, meta, read.rows, read.errors, sealed, actor, guardians);
   if (!jobId) {
     return fail("PRECONDITION_FAILED", {
       message: plan.blocked === "over_limit" ? "A importação passaria do limite de membros do plano. Nada foi gravado."
@@ -172,5 +205,6 @@ export async function applyImport(deps: MembershipDeps, actor: MembershipActor, 
     });
   }
   // The store re-plans without the reading step, so the warnings found there are added back.
-  return ok({ summary: summarize({ ...plan, warnings: [...read.warnings, ...plan.warnings].sort((a, b) => a.line - b.line) }), jobId });
+  if (guardians) deps.guardians?.deliverSoon(); // the invites and notices queued by this import
+  return ok({ summary: summarize({ ...plan, warnings: [...read.warnings, ...plan.warnings].sort((a, b) => a.line - b.line) }, guardianPlan, guardianSkipped ?? 0), jobId });
 }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { firstValues, historyDeps, memberHistory, MemberHistoryView, memberViewer } from "@/modules/history";
 import { requireActor } from "@/modules/identity";
 import { PageHeader } from "@/shared/ui/navigation";
+import { wardFirstName } from "../_copy";
 
 export const metadata: Metadata = { title: "Histórico" };
 
@@ -11,9 +12,10 @@ export default async function MemberHistoryPage({ searchParams }: PageProps<"/ca
   const actor = await requireActor("membro");
   const result = await memberHistory(historyDeps(), memberViewer(actor), firstValues(await searchParams));
   if (!result.success) notFound();
+  const child = wardFirstName(actor);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Histórico" description="Cada benefício que você usou nas lojas parceiras e quanto você economizou." />
+      <PageHeader title="Histórico" description={child ? `Cada benefício que ${child} usou nas lojas parceiras e quanto a família economizou.` : "Cada benefício que você usou nas lojas parceiras e quanto você economizou."} />
       <MemberHistoryView {...result.data} />
     </div>
   );

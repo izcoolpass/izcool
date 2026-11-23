@@ -15,7 +15,7 @@ import { memberSelf, membershipActor } from "./wiring";
 export interface SchoolPendingWork {
   /** Photos in the moderation queue. */
   photos: number;
-  /** Corrections of name or CPF waiting for a decision. */
+  /** Corrections of name or CPF, plus "sou responsável por…" requests (D136), waiting for a decision. */
   changeRequests: number;
   /** Store offers waiting for approval; always 0 for the office, which cannot moderate them. */
   offersToReview: number;
@@ -30,7 +30,9 @@ export interface MemberPendingWork {
 export async function schoolQueuesSql(tx: SqlExecutor, schoolId: string): Promise<Pick<SchoolPendingWork, "photos" | "changeRequests">> {
   const [row] = await tx.execute<{ photos: number; change_requests: number }>(sql`
     select (select count(*)::int from app.member_photos p where p.school_id = ${schoolId} and p.status = 'pending' and p.is_current) as photos,
-           (select count(*)::int from app.change_requests r where r.school_id = ${schoolId} and r.status = 'pending') as change_requests`);
+           ((select count(*)::int from app.change_requests r where r.school_id = ${schoolId} and r.status = 'pending')
+            -- D136: "Sou responsável por…" requests wait in the same queue (Solicitações).
+            + (select count(*)::int from app.guardian_requests g where g.school_id = ${schoolId} and g.status = 'pending')) as change_requests`);
   return { photos: Number(row?.photos ?? 0), changeRequests: Number(row?.change_requests ?? 0) };
 }
 

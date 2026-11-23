@@ -1,4 +1,5 @@
 import { maskCpf } from "@/shared/domain/cpf";
+import type { GuardianCell } from "./import-guardians";
 import type { MemberInput, MemberStatus, RegistrableKind } from "./member";
 
 /**
@@ -32,6 +33,21 @@ export interface ValidRow {
   line: number;
   digest: string;
   input: MemberInput;
+  /** D135: guardians named on this line (students only), already read and validated. */
+  guardians?: readonly GuardianCell[];
+}
+
+/** A student of the file that can take guardians (same shape as the guardianship module's `GuardianTarget`). */
+export interface PlanGuardianTarget {
+  /** CPF digest of the line. */
+  key: string;
+  line: number;
+  studentName: string;
+  /** Null while the student is still to be created. */
+  memberId: string | null;
+  birthDate: string;
+  ownEmail: string | null;
+  drafts: readonly GuardianCell[];
 }
 
 /** The current state of a member this file matched by CPF digest. */
@@ -98,6 +114,8 @@ export interface ImportPlan {
   suspensions: ReadonlyArray<{ id: string; fullName: string }>;
   errors: LineError[];
   warnings: LineWarning[];
+  /** D135: the lines of students that are created or kept and name guardians. */
+  guardianTargets: PlanGuardianTarget[];
   activeAfter: number;
   memberLimit: number;
   /** Why apply must be refused, or null when the plan can be applied. */
@@ -168,6 +186,10 @@ export function planImport(input: {
   const updates: MemberChange[] = [];
   const suspendedInFile: Array<{ id: string; fullName: string; line: number }> = [];
   const suspendedUpdates: MemberChange[] = [];
+  const guardianTargets: PlanGuardianTarget[] = [];
+  const addTarget = (r: ValidRow, memberId: string | null, v: { fullName: string; birthDate: string; email: string | null }) => {
+    if (r.guardians && r.guardians.length > 0) guardianTargets.push({ key: r.digest, line: r.line, studentName: v.fullName, memberId, birthDate: v.birthDate, ownEmail: v.email, drafts: r.guardians });
+  };
   let unchanged = 0;
   let closed = 0;
 
@@ -183,6 +205,7 @@ export function planImport(input: {
     }
     if (!current) {
       creates.push(row);
+      addTarget(row, null, row.input);
       continue;
     }
     if (current.kind !== kind) {
@@ -195,6 +218,7 @@ export function planImport(input: {
       continue;
     }
     const values = mergeValues(current, row.input);
+    addTarget(row, current.id, values);
     if (current.activated && (current.fullName !== row.input.fullName || current.birthDate !== row.input.birthDate) && (current.status === "active" || input.updateSuspended)) {
       warnings.push({ line: row.line, name, message: "Nome/data de nascimento diferentes ignorados: a pessoa já ativou a conta e pede a correção pelo app." });
     }
@@ -216,5 +240,13 @@ export function planImport(input: {
     : changes === 0 ? "nothing_to_do"
     : null;
 
-  return { total: input.total, creates, updates, suspendedInFile, suspendedUpdates, unchanged, closed, suspensions, errors, warnings, activeAfter, memberLimit: snapshot.memberLimit, blocked };
+  return { total: input.total, creates, updates, suspendedInFile, suspendedUpdates, unchanged, closed, suspensions, errors, warnings, guardianTargets, activeAfter, memberLimit: snapshot.memberLimit, blocked };
+}
+
+/**
+ * D135: a file whose members are all unchanged is not "nothing to do" when it still links guardians
+ * (siblings added to an existing roster). Every other block stays.
+ */
+export function withGuardianWork(plan: ImportPlan, links: number): ImportPlan {
+  return plan.blocked === "nothing_to_do" && links > 0 ? { ...plan, blocked: null } : plan;
 }

@@ -53,7 +53,7 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, cardTitle, acti
           {rows.map((row) => (
             <tr key={rowKey(row)} className="hover:bg-subtle">
               {columns.map((c) => (
-                <td key={c.key} className={cn("h-13 border-t border-border px-4 py-2 align-middle", c.align === "right" && "tabular text-right", c.className)}>
+                <td key={c.key} className={cn("h-13 border-t border-border px-4 py-2 align-middle [&_.tabular]:whitespace-nowrap", c.align === "right" && "tabular text-right whitespace-nowrap", c.className)}>
                   {c.cell(row)}
                 </td>
               ))}
