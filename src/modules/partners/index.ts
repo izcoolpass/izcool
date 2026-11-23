@@ -22,3 +22,10 @@ export { SchoolPartnerList } from "./ui/school-partner-list";
 export { StaffList } from "./ui/staff-list";
 export { StorePartnershipList } from "./ui/store-partnership-list";
 export { parseLocationSearch } from "./domain/location-filter";
+
+// D133 · the super admin edits a store (support edit with a reason and a history)
+export { adminEditPartner } from "./application/partner-edit";
+export type { PartnerAdminDetail, PlatformPartnerActor } from "./application/edit-ports";
+export { partnerAdminDetail, partnerEditStore } from "./infrastructure/partner-edit-store";
+export { partnerEditDeps } from "./infrastructure/wiring";
+export { PartnerEditForm } from "./ui/partner-edit-form";

@@ -1,6 +1,8 @@
 import { Camera, KeyRound, Lock, Mail, Store, type LucideIcon } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
 import { cn } from "@/shared/ui/cn";
+import { heroImageOf } from "../../domain/content";
+import { getSiteContent } from "../../infrastructure/site-reader";
 import { Cta } from "../cta";
 import { SubHero } from "../hero";
 import { Balloon, SCHOOL_COLOURS, SchoolCard, ZecaAvatar } from "../mocks-card";
@@ -41,21 +43,24 @@ function BenefitCards() {
 }
 
 export async function StudentsPage() {
+  const site = await getSiteContent();
+  const c = site.copy;
   return (
     <>
       <SubHero
         active="/alunos"
-        kicker="para alunos e famílias"
-        title={"Sua carteirinha\nno {celular}"}
-        lead="Ative com o código que a escola entregou, envie a sua foto e use os benefícios das lojas perto da escola."
+        kicker={c["alunos.eyebrow"]}
+        title={c["alunos.title"]}
+        lead={c["alunos.subtitle"]}
         className="md:min-h-165"
         actions={
           <>
-            <Pill to="app:/ativar" kind="mint">Ativar com o código da escola</Pill>
+            <Pill to="app:/ativar" kind="mint">{c["alunos.ctaLabel"]}</Pill>
             <Pill to="demo" kind="ghost">Ver demonstração</Pill>
           </>
         }
         arch={<SchoolCard width={300} />}
+        image={heroImageOf(site, "alunos")}
       />
       <main id="conteudo">
         <Section tone="background" to="card" labelledBy="ativar">
@@ -131,8 +136,8 @@ export async function StudentsPage() {
           </Split>
         </Section>
         <Cta
-          title={"Recebeu o código\nda escola?"}
-          lead="Ative a carteirinha agora. Se a sua escola ainda não usa o Izcool pass, mostre este site para a coordenação."
+          title={c["alunos.finalTitle"]}
+          lead={c["alunos.finalText"]}
           primary={["Ativar com o código", "app:/ativar"]}
           secondary={["Falar com a gente", "site:/contato"]}
         />

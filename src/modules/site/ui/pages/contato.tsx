@@ -1,5 +1,7 @@
-import { Mail } from "lucide-react";
-import { CONTACT_EMAIL, DEMO_URL } from "../../domain/links";
+import { Mail, MessageCircle } from "lucide-react";
+import { formatBrPhone, whatsappLink } from "@/shared/domain/phone";
+import { DEMO_URL } from "../../domain/links";
+import { getSiteContent } from "../../infrastructure/site-reader";
 import { ContactForm } from "../contact-form";
 import { SubHero } from "../hero";
 import { hrefOf } from "../links";
@@ -10,6 +12,9 @@ type Action = Parameters<typeof ContactForm>[0]["action"];
 /** Contact: the form (sent through the mail outbox) and the other ways to talk. `action` is the server action, passed by the route. */
 export async function ContactPage({ action }: { action: Action }) {
   const home = await hrefOf("site:/");
+  const { copy } = await getSiteContent();
+  const email = copy["contact.email"];
+  const whatsapp = copy["contact.whatsapp"];
   return (
     <>
       <SubHero
@@ -34,9 +39,18 @@ export async function ContactPage({ action }: { action: Action }) {
                 <IconChip icon={Mail} size={44} />
                 <div className="flex flex-col">
                   <span className="text-xs text-muted-foreground">E-mail</span>
-                  <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex min-h-6 items-center font-display text-base font-semibold text-foreground no-underline hover:underline">{CONTACT_EMAIL}</a>
+                  <a href={`mailto:${email}`} className="inline-flex min-h-6 items-center font-display text-base font-semibold text-foreground no-underline hover:underline">{email}</a>
                 </div>
               </div>
+              {whatsapp ? (
+                <div className="flex items-center gap-3">
+                  <IconChip icon={MessageCircle} size={44} />
+                  <div className="flex flex-col">
+                    <span className="text-xs text-muted-foreground">WhatsApp</span>
+                    <a href={whatsappLink(whatsapp)} className="inline-flex min-h-6 items-center font-display text-base font-semibold text-foreground no-underline hover:underline">{formatBrPhone(whatsapp)}</a>
+                  </div>
+                </div>
+              ) : null}
             </aside>
           </div>
         </Section>

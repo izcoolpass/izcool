@@ -81,9 +81,13 @@ migração `20261123000300` antes do código. A cadeia de auditoria do banco de 
 (cortesia de 21/11) e o teste `legal-documents` falha por uma versão publicada no admin de teste: dados do banco
 de teste, a investigar.
 
-Próximo, PR B: configurações do site (textos, imagens), favicons por endereço, planos e valores no admin (com
-"mostrar no site"), edição de escolas e parceiros pelo admin com autoria. Depois (PR C, a decidir com o dono):
-login compartilhado entre irmãos e dependentes.
+Rodada de 2026-11-23, PR B (D130–D133): textos e imagens do site no admin, ícones por endereço (app, admin, site,
+teste), planos e valores (chave "mostrar preços no site" desligada), Financeiro com estimativa pelo preço de tabela,
+edição de escolas e parceiros pelo admin com motivo e quadro de alterações. Produção precisa das migrações
+`20261123000400`, `20261123000500` e `20261123000600` antes do código.
+
+Próximo, PR C: responsável (até 2 por aluno, confirmado pela escola, pode enviar foto e pedir correção, acesso até
+os 18 anos do aluno), com seletor "Qual carteirinha abrir?"; o aluno menor também pode ter login próprio.
 
 ## Semana seguinte ao piloto (DevOps)
 

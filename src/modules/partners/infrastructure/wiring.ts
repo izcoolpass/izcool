@@ -6,10 +6,12 @@ import { rateLimiter, securityEvents } from "@/modules/security";
 import { digest } from "@/shared/infrastructure/crypto/pii";
 import { isDemoMode, serverEnv } from "@/shared/infrastructure/env";
 import { log } from "@/shared/infrastructure/logger";
+import type { PartnerEditDeps } from "../application/edit-ports";
 import type { PartnerActor, PartnersDeps, SchoolPartnersActor } from "../application/ports";
 import { privilegedInviteStore } from "./privileged-invite-store";
 import { partnerAuthUsers } from "./privileged-partner-auth";
 import { partnerLogoFiles } from "./privileged-partner-files";
+import { partnerEditStore } from "./partner-edit-store";
 import { locationStore, partnerLogoProcessor, partnerProfileStore, partnershipStore, staffStore } from "./partner-store";
 
 export function partnersDeps(): PartnersDeps {
@@ -44,4 +46,9 @@ export function schoolPartnersActor(actor: Actor): SchoolPartnersActor {
   const p = actor.profile;
   const staff = p.kind === "role" && (p.role === "school_admin" || p.role === "school_staff");
   return { accountId: actor.accountId, requestIp: actor.requestIp, schoolId: staff ? p.schoolId : null, isCoordinator: staff && p.role === "school_admin" };
+}
+
+/** D133: what the super admin's store edit needs. */
+export function partnerEditDeps(): PartnerEditDeps {
+  return { edits: partnerEditStore };
 }

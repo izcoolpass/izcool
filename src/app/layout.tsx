@@ -7,12 +7,14 @@ import { DemoBanner } from "@/shared/ui/demo-banner";
 import { Toaster } from "@/shared/ui/toaster";
 import { Analytics } from "./_shell/analytics";
 import { ServiceWorker } from "./_shell/service-worker";
+import { brandIconsMetadata } from "./_shell/brand-icons";
 import { inter, jetbrainsMono, outfit } from "./fonts";
 import "./globals.css";
 
-/** Icons, manifest, Open Graph and Twitter image come from the file conventions in src/app (brand kit v1.3). */
-export function generateMetadata(): Metadata {
+/** Open Graph and Twitter image come from the file conventions in src/app (brand kit v1.3); the icons depend on the address (D131). */
+export async function generateMetadata(): Promise<Metadata> {
   return {
+    icons: await brandIconsMetadata(),
     metadataBase: new URL(serverEnv().NEXT_PUBLIC_SITE_URL),
     title: { default: brand.name, template: `%s · ${brand.name}` },
     description: brand.description,

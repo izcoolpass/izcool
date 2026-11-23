@@ -51,14 +51,14 @@ describe("route-access map (fail closed)", () => {
   });
 
   it("keeps health, the Sentry tunnel and the PostHog proxy public", () => {
-    for (const path of ["/api/health", "/monitoring", "/monitoring/envelope", "/ingest/e", "/ingest/static/array.js"]) {
+    for (const path of ["/api/health", "/api/site-assets/og-x.jpg", "/api/brand-icon/app/32", "/favicon.ico", "/monitoring", "/monitoring/envelope", "/ingest/e", "/ingest/static/array.js"]) {
       expect(findRouteRule(ROUTE_ACCESS, path)?.access.kind, path).toBe("public");
     }
   });
 
   it("D124: every app page is either sent to the app address from the marketing address, or deliberately not", () => {
     // Served by the marketing address itself (site pages, files, health), shared infrastructure, or 404 there on purpose.
-    const handledElsewhere = ["/", "/site", "/api", "/admin", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/manutencao", "/design-system", "/sentry-tunnel"];
+    const handledElsewhere = ["/", "/site", "/api", "/admin", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/manutencao", "/design-system", "/sentry-tunnel", "/favicon.ico"];
     const top = new Set(servedRoutes().map((p) => `/${p.split("/")[1] ?? ""}`).filter((p) => p !== "/" || false));
     const missing = [...top].filter((p) => !handledElsewhere.includes(p) && !APP_PATHS_ON_MARKETING.includes(p as (typeof APP_PATHS_ON_MARKETING)[number]));
     expect(missing).toEqual([]);

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireActor, type FormState } from "@/modules/identity";
 import { adminEditMember, memberEditDeps, platformActor } from "@/modules/membership";
+import { adminEditSchool, schoolEditDeps, tenancyActor } from "@/modules/tenancy";
 import { formText, formTexts } from "@/shared/kernel/form-data";
 
 const EDIT_FIELDS = ["memberId", "kind", "fullName", "cpf", "birthDate", "email", "phone", "enrollmentCode", "course", "classGroup", "validUntil", "jobTitle", "department", "reason"] as const;
@@ -13,5 +14,15 @@ export async function adminEditMemberAction(_: FormState, data: FormData): Promi
   const schoolId = formText(data, "schoolId");
   const result = await adminEditMember(memberEditDeps(), actor, schoolId, formTexts(data, EDIT_FIELDS));
   if (result.success) revalidatePath(`/admin/escolas/${schoolId}`, "layout");
+  return result;
+}
+
+const SCHOOL_EDIT_FIELDS = ["schoolId", "name", "city", "state", "planId", "networkId", "whatsapp", "memberLimit", "slug", "memberCodePrefix", "reason"] as const;
+
+/** D133 - the super admin edits a school as support; the reason is mandatory and audited with the changed fields. */
+export async function adminEditSchoolAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = tenancyActor(await requireActor("admin"));
+  const result = await adminEditSchool(schoolEditDeps(), actor, formTexts(data, SCHOOL_EDIT_FIELDS));
+  if (result.success) revalidatePath(`/admin/escolas/${formText(data, "schoolId")}`, "layout");
   return result;
 }

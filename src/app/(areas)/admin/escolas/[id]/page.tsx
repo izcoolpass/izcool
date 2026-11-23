@@ -1,11 +1,14 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { Pencil } from "lucide-react";
 import { requireActor, SubmitForm } from "@/modules/identity";
-import { CoordinatorEmailDialog, inviteStatuses, schoolDetail, SchoolStatusBadge, SchoolStatusDialog, type InviteStatus, type SchoolDetail } from "@/modules/tenancy";
+import { CoordinatorEmailDialog, inviteStatuses, schoolDetail, schoolEditStore, SchoolStatusBadge, SchoolStatusDialog, type InviteStatus, type SchoolDetail } from "@/modules/tenancy";
 import { formatBrPhone } from "@/shared/domain/phone";
 import { Alert } from "@/shared/ui/alert";
 import { Badge } from "@/shared/ui/badge";
+import { ButtonLink } from "@/shared/ui/button-link";
+import { ChangeHistoryCard } from "@/shared/ui/change-history";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { formatDate, formatInteger } from "@/shared/ui/format";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
@@ -50,6 +53,7 @@ export default async function SchoolDetailPage({ params, searchParams }: PagePro
   if (!id.success) notFound();
   const school = await schoolDetail({ accountId: actor.accountId }, id.data);
   if (!school) notFound();
+  const history = await schoolEditStore.history({ accountId: actor.accountId }, school.id);
   const invites = new Map((await inviteStatuses(school.staff.map((s) => s.accountId))).map((i) => [i.accountId, i]));
   const query = await searchParams;
   const justCreated = query.criada === "1";
@@ -75,11 +79,21 @@ export default async function SchoolDetailPage({ params, searchParams }: PagePro
       </Card>
       <AdminMemberList accountId={actor.accountId} schoolId={school.id} searchParams={query} />
       <Card aria-labelledby="dados">
-        <CardHeader id="dados" title="Dados da escola" />
+        <CardHeader
+          id="dados"
+          title="Dados da escola"
+          action={
+            <ButtonLink href={`/admin/escolas/${school.id}/editar` as Route} variant="secondary" size="sm">
+              <Pencil aria-hidden />
+              Editar dados
+            </ButtonLink>
+          }
+        />
         <div className="mt-4">
           <Facts school={school} />
         </div>
       </Card>
+      <ChangeHistoryCard entries={history} empty="Nenhuma alteração de dados ou de situação depois do cadastro." />
       <Card aria-labelledby="equipe">
         <CardHeader id="equipe" title="Coordenação e secretaria" description="O convite vai sempre para o e-mail da pessoa; o link nunca aparece aqui." />
         <ul className="mt-3 flex flex-col divide-y divide-border">
