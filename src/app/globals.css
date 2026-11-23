@@ -435,6 +435,15 @@
    Tailwind v4 has no `--text-*--font-family` theme key, so each display style also registers a
    font-family through @utility (a plain `@layer utilities` rule is not a utility: no variants, no ordering).
    Elements whose type style gets swapped (e.g. a large button) use `font-display` directly. */
+/* Secondary line of a table cell: one line, ellipsis, width follows the screen; the full text goes in `title`. */
+@utility cell-sub {
+  display: block;
+  max-width: clamp(9rem, 18vw, 26rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @utility text-headline-lg {
   font-family: var(--font-display);
 }

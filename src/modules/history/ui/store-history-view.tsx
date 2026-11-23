@@ -24,7 +24,7 @@ const columns: readonly Column<StoreUse>[] = [
     cell: (u) => (
       <span className="flex flex-col">
         {u.memberCode ? <span className="tabular font-semibold">{u.memberCode}</span> : <span className="text-subtle-foreground">{ERASED_MEMBER_LABEL}</span>}
-        {u.memberKind ? <span className="text-xs text-subtle-foreground">{MEMBER_KIND_LABEL[u.memberKind]}</span> : null}
+        {u.memberKind ? <span className="cell-sub text-xs text-subtle-foreground">{MEMBER_KIND_LABEL[u.memberKind]}</span> : null}
       </span>
     ),
   },

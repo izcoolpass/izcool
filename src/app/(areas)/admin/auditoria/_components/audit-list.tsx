@@ -48,7 +48,7 @@ const columns: readonly Column<AuditRow>[] = [
     cell: (r) => (
       <span className="flex flex-col">
         <span className="font-semibold">{actionLabel(r.action)}</span>
-        <span className="tabular text-label-sm text-muted-foreground">{r.action}</span>
+        <span title={r.action} className="cell-sub tabular text-label-sm text-muted-foreground">{r.action}</span>
       </span>
     ),
   },
@@ -57,10 +57,10 @@ const columns: readonly Column<AuditRow>[] = [
     key: "entity",
     header: "Registro",
     cell: (r) => (
-      <span className="flex min-w-44 flex-col">
+      <span className="flex min-w-0 flex-col">
         <span>{r.entity}</span>
         {r.entityId ? <ShortId id={r.entityId} /> : null}
-        {scope(r) ? <span className="text-label-sm text-muted-foreground">{scope(r)}</span> : null}
+        {scope(r) ? <span title={scope(r)} className="cell-sub text-label-sm text-muted-foreground">{scope(r)}</span> : null}
       </span>
     ),
   },
