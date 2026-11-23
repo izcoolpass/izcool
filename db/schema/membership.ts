@@ -178,3 +178,23 @@ export const guardianships = app.table("guardianships", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+export const GUARDIAN_REQUEST_STATUSES = ["pending", "approved", "rejected", "cancelled"] as const;
+
+/** D136 — a signed-in account asks to become a guardian of a student; the school decides. Written only by the app on the privileged connection. */
+export const guardianRequests = app.table("guardian_requests", {
+  id: uuid().primaryKey().defaultRandom(),
+  schoolId: uuid().notNull(),
+  memberId: uuid().notNull(),
+  memberKind: memberKind().notNull().default("student"),
+  requesterAccountId: uuid().notNull(),
+  requesterName: text().notNull(),
+  requesterEmailMasked: text().notNull(),
+  relationship: text().$type<(typeof GUARDIAN_RELATIONSHIPS)[number]>().notNull(),
+  status: text().$type<(typeof GUARDIAN_REQUEST_STATUSES)[number]>().notNull().default("pending"),
+  decidedBy: uuid(),
+  decidedAt: timestamp({ withTimezone: true }),
+  decisionReason: text(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});

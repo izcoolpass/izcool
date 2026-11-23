@@ -10,6 +10,7 @@ import { InstallAppPrompt } from "@/shared/ui/install/install-app-prompt";
 import { EmptyState } from "@/shared/ui/feedback";
 import { CARD_STATUS, MemberCard } from "@/shared/ui/member-card";
 import { PageHeader } from "@/shared/ui/navigation";
+import { wardFirstName } from "./_copy";
 
 export const metadata: Metadata = { title: "Carteirinha" };
 
@@ -24,6 +25,7 @@ const day = (iso: string) => iso.split("-").reverse().join("/");
 export default async function CardHome() {
   const actor = await requireActor("membro");
   const { memberId } = memberSelf(actor);
+  const child = wardFirstName(actor);
   const card = memberId ? await memberCard({ accountId: actor.accountId }, memberId) : null;
 
   if (!card) {
@@ -40,8 +42,11 @@ export default async function CardHome() {
   const validUntil = card.validUntil ? day(card.validUntil) : null;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Carteirinha" description="Mostre esta tela ou diga o seu código no balcão. O atendente confere a foto." />
-      <CardNotice state={card.state} />
+      <PageHeader
+        title="Carteirinha"
+        description={child ? `Mostre esta tela ou diga o código de ${child} no balcão. O atendente confere a foto.` : "Mostre esta tela ou diga o seu código no balcão. O atendente confere a foto."}
+      />
+      <CardNotice state={card.state} ward={child} />
       <MemberCard
         className="mx-auto"
         status={card.state}

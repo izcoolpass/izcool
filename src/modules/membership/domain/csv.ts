@@ -10,7 +10,11 @@ export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 export const MAX_IMPORT_ROWS: Record<RegistrableKind, number> = { student: 5000, employee: 1000 };
 export const MAX_CELL_LENGTH = 200;
 
-export type ImportField = "fullName" | "cpf" | "birthDate" | "email" | "phone" | "enrollmentCode" | "course" | "classGroup" | "validUntil" | "jobTitle" | "department";
+export type ImportField = "fullName" | "cpf" | "birthDate" | "email" | "phone" | "enrollmentCode" | "course" | "classGroup" | "validUntil" | "jobTitle" | "department" | GuardianField;
+
+/** D135: the optional guardian columns of the student sheet (two guardians per student). */
+export const GUARDIAN_FIELDS = ["guardianName", "guardianEmail", "guardianRelationship", "guardian2Name", "guardian2Email", "guardian2Relationship"] as const;
+export type GuardianField = (typeof GUARDIAN_FIELDS)[number];
 
 export interface FieldSpec {
   key: ImportField;
@@ -18,10 +22,25 @@ export interface FieldSpec {
   required: boolean;
   /** Already normalized (no accents, lower case, single spaces). */
   aliases: readonly string[];
+  /** Only a header equal to an alias matches (no "starts with"): guardian titles share words with the student's own. */
+  exact?: boolean;
 }
 
 const BIRTH_ALIASES = ["data nascimento", "data de nascimento", "nascimento", "dt nascimento", "data nasc", "birth date"];
 const PHONE_ALIASES = ["telefone", "celular", "whatsapp", "fone", "telefone celular"];
+
+const guardianSpecs = (n: "" | "2", index: 1 | 2, who: string): FieldSpec[] => {
+  const tail = n === "" ? ["", " 1"] : [" 2", "2"];
+  const variants = (parts: (suffix: string) => string[]) => tail.flatMap((t) => parts(t));
+  return [
+    { key: `guardian${n}Name` as GuardianField, label: `Nome do ${who}`, required: false, exact: true,
+      aliases: variants((t) => [`responsavel${t} nome`, `responsavel${t} nome completo`, `nome do responsavel${t}`, `nome responsavel${t}`, ...(index === 1 ? ["responsavel", "nome do responsavel"] : [])]) },
+    { key: `guardian${n}Email` as GuardianField, label: `E-mail do ${who}`, required: false, exact: true,
+      aliases: variants((t) => [`responsavel${t} email`, `responsavel${t} e mail`, `email do responsavel${t}`, `email responsavel${t}`, `e mail do responsavel${t}`, `e mail responsavel${t}`]) },
+    { key: `guardian${n}Relationship` as GuardianField, label: `Parentesco do ${who}`, required: false, exact: true,
+      aliases: variants((t) => [`responsavel${t} parentesco`, `parentesco do responsavel${t}`, `parentesco responsavel${t}`, ...(index === 1 ? ["parentesco"] : [])]) },
+  ];
+};
 
 export const IMPORT_FIELDS: Record<RegistrableKind, readonly FieldSpec[]> = {
   student: [
@@ -34,6 +53,8 @@ export const IMPORT_FIELDS: Record<RegistrableKind, readonly FieldSpec[]> = {
     { key: "course", label: "Curso", required: false, aliases: ["curso", "idioma", "programa"] },
     { key: "classGroup", label: "Turma", required: false, aliases: ["turma", "classe", "sala", "grupo"] },
     { key: "validUntil", label: "Validade", required: false, aliases: ["validade", "valido ate", "vencimento", "valid until"] },
+    ...guardianSpecs("", 1, "responsável"),
+    ...guardianSpecs("2", 2, "2º responsável"),
   ],
   employee: [
     { key: "fullName", label: "Nome completo", required: true, aliases: ["nome", "nome completo", "funcionario", "nome do funcionario", "colaborador", "servidor"] },
@@ -49,8 +70,8 @@ export const IMPORT_FIELDS: Record<RegistrableKind, readonly FieldSpec[]> = {
 /** The template the school downloads. `;` because that is what Excel pt-BR opens. */
 export const IMPORT_TEMPLATE: Record<RegistrableKind, string> = {
   student: [
-    "nome;cpf;data_nascimento;email;telefone;matricula;curso;turma;validade",
-    "Maria Souza Silva;529.982.247-25;14/03/2004;maria@exemplo.com;(15) 99999-0000;2026001;Inglês;ING-4B;31/12/2027",
+    "nome;cpf;data_nascimento;email;telefone;matricula;curso;turma;validade;responsavel_nome;responsavel_email;responsavel_parentesco;responsavel2_nome;responsavel2_email;responsavel2_parentesco",
+    "Maria Souza Silva;529.982.247-25;14/03/2011;maria@exemplo.com;(15) 99999-0000;2026001;Inglês;ING-4B;31/12/2027;Carla Souza;carla@exemplo.com;mãe;Paulo Silva;paulo@exemplo.com;pai",
   ].join("\r\n"),
   employee: [
     "nome;cpf;data_nascimento;email;telefone;cargo;setor",
@@ -137,8 +158,10 @@ export function guessMapping(headers: readonly string[], kind: RegistrableKind):
   const normalized = headers.map(normalizeHeader);
   const taken = new Set<number>();
   const mapping: ImportMapping = {};
-  for (const field of IMPORT_FIELDS[kind]) {
-    const index = normalized.findIndex((h, i) => !taken.has(i) && field.aliases.some((a) => h === a || h.startsWith(`${a} `)));
+  // Guardian columns first (exact titles only): "email do responsavel" must not become the student's e-mail.
+  const ordered = [...IMPORT_FIELDS[kind]].sort((a, b) => Number(b.exact === true) - Number(a.exact === true));
+  for (const field of ordered) {
+    const index = normalized.findIndex((h, i) => !taken.has(i) && field.aliases.some((a) => h === a || (!field.exact && h.startsWith(`${a} `))));
     if (index >= 0) {
       mapping[field.key] = index;
       taken.add(index);

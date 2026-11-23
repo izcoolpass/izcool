@@ -1,5 +1,6 @@
 import { Inbox } from "lucide-react";
 import type { Metadata } from "next";
+import { GuardianRequestsSection, pendingGuardianRequests } from "@/modules/guardianship";
 import { requireActor } from "@/modules/identity";
 import { CHANGE_FIELD_LABEL, ChangeRequestReview, CpfReveal, membershipActor, pendingChangeRequests, type PendingChangeRequest } from "@/modules/membership";
 import { Badge } from "@/shared/ui/badge";
@@ -8,6 +9,7 @@ import { EmptyState } from "@/shared/ui/feedback";
 import { formatDateTimeShort } from "@/shared/ui/format";
 import { PageHeader } from "@/shared/ui/navigation";
 import { revealRequestedCpfAction, reviewChangeRequestAction } from "../actions";
+import { decideGuardianRequestAction } from "./actions";
 
 export const metadata: Metadata = { title: "Solicitações" };
 
@@ -17,18 +19,21 @@ const KIND_LABEL = { student: "Aluno", employee: "Funcionário", dependent: "Dep
 export default async function RequestsPage() {
   const actor = await requireActor("escola");
   const { schoolId } = membershipActor(actor);
-  const requests = schoolId ? await pendingChangeRequests({ accountId: actor.accountId }, schoolId) : [];
+  const [requests, guardianRequests] = schoolId
+    ? await Promise.all([pendingChangeRequests({ accountId: actor.accountId }, schoolId), pendingGuardianRequests({ accountId: actor.accountId }, schoolId)])
+    : [[], []];
+  const waiting = requests.length + guardianRequests.length;
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Solicitações"
-        actions={requests.length > 0 ? <Badge tone="warning">{requests.length === 1 ? "1 pedido aguardando" : `${requests.length} pedidos aguardando`}</Badge> : undefined}
+        actions={waiting > 0 ? <Badge tone="warning">{waiting === 1 ? "1 pedido aguardando" : `${waiting} pedidos aguardando`}</Badge> : undefined}
         description="Correções de nome, CPF ou data de nascimento pedidas pelos membros. Confira com um documento (use Mostrar completo no CPF): ao aprovar, a carteirinha muda na hora."
       />
-      {requests.length === 0 ? (
-        <EmptyState icon={<Inbox />} title="Nenhum pedido aguardando" reason="Quando um membro pedir para corrigir o nome, o CPF ou a data de nascimento, o pedido aparece aqui." />
-      ) : (
+      {waiting === 0 ? (
+        <EmptyState icon={<Inbox />} title="Nenhum pedido aguardando" reason="Quando um membro pedir para corrigir o nome, o CPF ou a data de nascimento, ou alguém pedir para ser responsável por um aluno, o pedido aparece aqui." />
+      ) : requests.length > 0 ? (
         <ul aria-label="Pedidos de correção aguardando decisão" className="flex flex-col gap-4">
           {requests.map((r) => (
             <li key={r.id}>
@@ -36,7 +41,8 @@ export default async function RequestsPage() {
             </li>
           ))}
         </ul>
-      )}
+      ) : null}
+      <GuardianRequestsSection requests={guardianRequests} action={decideGuardianRequestAction} />
     </div>
   );
 }

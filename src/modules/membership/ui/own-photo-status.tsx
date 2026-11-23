@@ -22,24 +22,25 @@ function Shown({ url, alt, badge, caption }: { url: string | null; alt: string; 
  * Where the member's photo stands (D89): the approved one still in force, the one waiting for the
  * school, and the latest rejection with its reason and how to fix it.
  */
-export function OwnPhotoStatus({ photos }: { photos: OwnPhotos }) {
+export function OwnPhotoStatus({ photos, ward = null }: { photos: OwnPhotos; /** The child's first name under a guardian profile (D134). */ ward?: string | null }) {
   const { approved, pending, rejected } = photos;
+  const photoOf = ward ? `a foto de ${ward}` : "sua foto";
   return (
     <div className="flex flex-col gap-4">
       {rejected ? (
-        <Alert tone="danger" title={`A escola recusou sua última foto: ${REJECTION_LABEL[rejected.reason]}`}>
+        <Alert tone="danger" title={`A escola recusou ${ward ? `a última foto de ${ward}` : "sua última foto"}: ${REJECTION_LABEL[rejected.reason]}`}>
           <p>{REJECTION_TIP[rejected.reason]}</p>
           {rejected.note ? <p className="mt-1">Observação da escola: {rejected.note}</p> : null}
-          {approved ? <p className="mt-1">Sua foto aprovada continua valendo.</p> : null}
+          {approved ? <p className="mt-1">{ward ? `A foto aprovada de ${ward} continua valendo.` : "Sua foto aprovada continua valendo."}</p> : null}
         </Alert>
       ) : null}
       {approved || pending ? (
         <div className="flex flex-wrap justify-center gap-4 rounded-card bg-card p-5 shadow-sm ring-1 ring-card-ring">
           {approved ? (
-            <Shown url={approved.url} alt="Sua foto aprovada" badge={<Badge tone="success">Foto aprovada</Badge>} caption={`Aprovada em ${formatDate(approved.approvedAt)}`} />
+            <Shown url={approved.url} alt={`${photoOf.charAt(0).toUpperCase()}${photoOf.slice(1)} aprovada`} badge={<Badge tone="success">Foto aprovada</Badge>} caption={`Aprovada em ${formatDate(approved.approvedAt)}`} />
           ) : null}
           {pending ? (
-            <Shown url={pending.url} alt="Sua foto aguardando a escola" badge={<Badge tone="warning">Aguardando a escola</Badge>} caption={`Enviada em ${formatDateTimeShort(pending.submittedAt)}`} />
+            <Shown url={pending.url} alt={`${photoOf.charAt(0).toUpperCase()}${photoOf.slice(1)} aguardando a escola`} badge={<Badge tone="warning">Aguardando a escola</Badge>} caption={`Enviada em ${formatDateTimeShort(pending.submittedAt)}`} />
           ) : null}
         </div>
       ) : null}

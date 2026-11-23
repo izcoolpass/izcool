@@ -90,42 +90,75 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
   ],
   rede: [{ items: [{ href: "/rede", label: "Minhas unidades", icon: <LayoutDashboard />, exact: true }] }],
   escola: [
+    { items: [{ href: "/escola", label: "Painel", icon: <LayoutDashboard />, exact: true }] },
     {
+      title: "Cadastro",
       items: [
-        { href: "/escola", label: "Painel", icon: <LayoutDashboard />, exact: true },
         { href: "/escola/alunos", label: "Alunos", icon: <GraduationCap /> },
         { href: "/escola/funcionarios", label: "Funcionários", icon: <Briefcase /> },
+      ],
+    },
+    {
+      title: "Para analisar",
+      items: [
         { href: "/escola/moderacao", label: "Fotos", icon: <Camera /> },
         { href: "/escola/solicitacoes", label: "Solicitações", icon: <Inbox /> },
+      ],
+    },
+    {
+      title: "Lojas e benefícios",
+      items: [
         { href: "/escola/parceiros", label: "Lojas parceiras", icon: <Store /> },
         { href: "/escola/ofertas", label: "Ofertas das lojas", icon: <Ticket /> },
+      ],
+    },
+    {
+      title: "Escola",
+      items: [
         { href: "/escola/codigos", label: "Códigos de ativação", icon: <KeyRound /> },
         { href: "/escola/config", label: "Configurações", icon: <Settings /> },
       ],
     },
   ],
   parceiro: [
+    { items: [{ href: "/parceiro", label: "Painel", icon: <LayoutDashboard />, exact: true }] },
     {
+      title: "Atendimento",
       items: [
-        { href: "/parceiro", label: "Painel", icon: <LayoutDashboard />, exact: true },
         { href: "/parceiro/balcao", label: "Balcão", icon: <ScanLine /> },
         { href: "/parceiro/historico", label: "Histórico", icon: <History /> },
-        { href: "/parceiro/perfil", label: "Perfil da loja", icon: <Store /> },
+      ],
+    },
+    {
+      title: "Benefícios",
+      items: [
         { href: "/parceiro/ofertas", label: "Ofertas", icon: <Ticket /> },
+        { href: "/parceiro/escolas", label: "Escolas parceiras", icon: <School /> },
+      ],
+    },
+    {
+      title: "Loja",
+      items: [
+        { href: "/parceiro/perfil", label: "Perfil da loja", icon: <Store /> },
         { href: "/parceiro/enderecos", label: "Endereços", icon: <MapPin /> },
         { href: "/parceiro/equipe", label: "Atendentes", icon: <UsersRound /> },
-        { href: "/parceiro/escolas", label: "Escolas parceiras", icon: <School /> },
       ],
     },
   ],
   membro: [
     {
+      title: "Usar",
       items: [
         { href: "/carteirinha", label: "Carteirinha", icon: <CreditCard />, exact: true },
         { href: "/carteirinha/beneficios", label: "Benefícios", icon: <Ticket /> },
         { href: "/carteirinha/historico", label: "Histórico", icon: <History /> },
-        { href: "/carteirinha/foto", label: "Minha foto", icon: <Camera /> },
-        { href: "/carteirinha/dados", label: "Meus dados", icon: <UserRound /> },
+      ],
+    },
+    {
+      title: "Cadastro",
+      items: [
+        { href: "/carteirinha/foto", label: "Foto", icon: <Camera /> },
+        { href: "/carteirinha/dados", label: "Dados", icon: <UserRound /> },
       ],
     },
   ],

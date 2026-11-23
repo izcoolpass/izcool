@@ -5,6 +5,7 @@ import { requireActor } from "@/modules/identity";
 import { catalog, CatalogList, memberCard } from "@/modules/offers";
 import { partnerCategories } from "@/modules/partners";
 import { PageHeader } from "@/shared/ui/navigation";
+import { wardFirstName } from "../_copy";
 
 export const metadata: Metadata = { title: "Benefícios" };
 
@@ -19,11 +20,12 @@ export default async function BenefitsPage({ searchParams }: PageProps<"/carteir
   const card = memberCard(actor);
   if (!card) notFound();
   const params = query.parse(Object.fromEntries(Object.entries(await searchParams).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])));
+  const child = wardFirstName(actor);
   const viewer = { accountId: actor.accountId };
   const [offers, categories] = await Promise.all([catalog(viewer, card, { q: params.q, category: params.categoria }), partnerCategories(viewer)]);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Benefícios" description="Descontos das lojas parceiras da sua escola. Mostre a carteirinha no balcão para usar." />
+      <PageHeader title="Benefícios" description={child ? `Descontos das lojas parceiras da escola de ${child}. Mostre a carteirinha no balcão para usar.` : "Descontos das lojas parceiras da sua escola. Mostre a carteirinha no balcão para usar."} />
       <CatalogList offers={offers} filters={{ q: params.q, category: params.categoria }} categories={categories} />
     </div>
   );

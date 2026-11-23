@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { guardianImportPort } from "@/modules/guardianship";
 import { openCardOf, type Actor } from "@/modules/identity";
 import { rateLimiter, securityEvents } from "@/modules/security";
 import { analytics } from "@/shared/infrastructure/analytics";
@@ -20,7 +21,7 @@ import { photoFiles } from "./privileged-photo-files";
 export function membershipDeps(): MembershipDeps {
   return {
     store: memberStore, cpf: cpfProtector, limiter: rateLimiter, events: securityEvents, analytics: analytics(),
-    imports: importStore, tokens: importTokens, codes: activationCodeStore, codeCrypto: activationCodeCrypto,
+    imports: importStore, guardians: guardianImportPort, tokens: importTokens, codes: activationCodeStore, codeCrypto: activationCodeCrypto,
     requests: changeRequestStore, requestedValue: requestedValueSealer, photos: photoStore, photoFiles, images: photoProcessor,
     demo: isDemoMode(), newId: () => randomUUID(), hash: sha256Hex, now: () => Date.now(),
   };

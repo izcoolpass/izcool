@@ -4,5 +4,5 @@ import { AreaLayout } from "../../../_shell/area-layout";
 
 export default async function Layout({ children }: { children: ReactNode }) {
   await requireAcceptance("parceiro");
-  return <AreaLayout area="parceiro">{children}</AreaLayout>;
+  return <AreaLayout area="parceiro" wide>{children}</AreaLayout>;
 }

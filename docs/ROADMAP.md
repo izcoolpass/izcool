@@ -90,8 +90,11 @@ Rodada de 2026-11-24, PR C (D134): responsável (até 2 por aluno, ligado pela e
 abre a carteirinha do filho, envia foto e pede correção, acesso até os 18 anos). Produção precisa da migração
 `20261124000100` antes do código.
 
-Próximo, PR D: colunas de responsável no CSV e pedido "sou responsável por…" feito pelo pai; no app e na demo,
-tabelas que se ajustam à largura e menus em seções como no admin.
+Rodada de 2026-11-24, PR D (D135, D136): responsáveis nas colunas do CSV de alunos (irmãos sob um login, um aviso
+ou convite por pessoa), pedido "sou responsável por um aluno" em Minha conta com decisão da escola em Solicitações,
+textos da carteirinha falando do filho para o responsável, menus da escola, da loja e da carteirinha em seções,
+coluna larga em escola, rede e loja e tabelas sem quebra em códigos, CPF e números. Produção precisa da migração
+`20261124000200` antes do código.
 
 ## Semana seguinte ao piloto (DevOps)
 

@@ -76,6 +76,7 @@ export function ImportWizard({ kind, action, templateHref, suspendedHref, listHr
           ) : (
             <input type="hidden" name="mode" value="upsert" />
           )}
+          {kind === "student" ? <p className="text-label-sm font-normal text-muted-foreground">A importação só adiciona responsáveis; para remover, use a ficha do aluno. As colunas de responsável são opcionais e valem só para menores de 18 anos.</p> : null}
           <div className="flex flex-col gap-1">
             <Switch name="updateSuspended" isSelected={updateSuspended} onChange={(v) => { setUpdateSuspended(v); discard(); }}>
               Atualizar os dados de cadastros suspensos (sem reativar)

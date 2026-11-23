@@ -1,6 +1,7 @@
 import { Repeat } from "lucide-react";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { GuardianClaim } from "@/modules/guardianship";
 import { AccountEmail, accountProfileDeps, AccountProfileForm, formatEmailChangeDate, nextEmailChangeAt, NewPasswordForm, profileKey, profileLabel, readAccountProfile, requireActor } from "@/modules/identity";
 import type { Area } from "@/shared/domain/access";
 import { formatBrPhone } from "@/shared/domain/phone";
@@ -11,6 +12,7 @@ import { Card } from "@/shared/ui/card";
 import { InstallAppPrompt } from "@/shared/ui/install/install-app-prompt";
 import { PageHeader } from "@/shared/ui/navigation";
 import { changePasswordAction, requestEmailChangeAction, updateAccountProfileAction } from "../(auth)/actions";
+import { cancelGuardianRequestAction, claimGuardianAction } from "./guardian-request-actions";
 
 /**
  * "Minha conta" for any area, drawn inside that area's own shell: the person's data, the profiles
@@ -62,6 +64,13 @@ export async function AccountPage({ area, emailOutcome, after }: { area: Area; e
               Trocar perfil
             </ButtonLink>
           ) : null}
+        </Section>
+        <Section
+          id="responsavel"
+          title="Sou responsável por um aluno"
+          description="Já tem login e a escola ainda não ligou você ao seu filho? Peça aqui: a escola confere e responde por e-mail."
+        >
+          <GuardianClaim accountId={actor.accountId} claim={claimGuardianAction} cancel={cancelGuardianRequestAction} />
         </Section>
         {after}
         <InstallAppPrompt variant="inline" />

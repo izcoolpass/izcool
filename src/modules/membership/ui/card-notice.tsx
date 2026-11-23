@@ -27,10 +27,19 @@ const NOTICE: Record<Exclude<CardState, "active">, { tone: AlertTone; title: str
   dismissed: { tone: "neutral", title: "Carteirinha encerrada", body: "O vínculo com a escola terminou, então a carteirinha não dá mais acesso aos descontos." },
 };
 
-/** What the card's state means for the member, and the next step when there is one (D89). */
-export function CardNotice({ state }: { state: CardState }) {
+/** Under a guardian profile (D134) the photo notices name the child instead of "sua foto". */
+const WARD_TITLE: Partial<Record<Exclude<CardState, "active">, (ward: string) => string>> = {
+  photo_missing: (w) => `Envie a foto de ${w} para usar os descontos`,
+  photo_pending: (w) => `A foto de ${w} está com a escola`,
+  photo_rejected: (w) => `A escola recusou a foto de ${w}`,
+};
+
+/** What the card's state means for the member, and the next step when there is one (D89). `ward`: the child's first name for a guardian. */
+export function CardNotice({ state, ward = null }: { state: CardState; ward?: string | null }) {
   if (state === "active") return null;
-  const n = NOTICE[state];
+  const base = NOTICE[state];
+  const wardTitle = ward ? WARD_TITLE[state] : undefined;
+  const n = wardTitle && ward ? { ...base, title: wardTitle(ward) } : base;
   return (
     <Alert
       tone={n.tone}
