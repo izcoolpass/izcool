@@ -178,7 +178,7 @@ pasta por bucket (`member-photos`, `school-logos`, `partner-logos`).
 6. **Verificação automática.** Quando a Vercel termina a publicação, o fluxo `Post-deploy check`
    abre `/login` e `/` e testa uma página que não existe (sem login, ela deve mandar para `/login`:
    é a trava que fecha tudo o que o sistema não conhece). Ele roda sozinho nos dois
-   ambientes; veja em **Actions → Post-deploy check**. Configure uma vez, em cada repositório:
+   ambientes, disparado pelo aviso da Vercel no commit ("Vercel – izcool"); veja em **Actions → Post-deploy check**. Para rodar na mão: **Run workflow**. Configure uma vez, em cada repositório:
    **Settings → Secrets and variables → Actions → aba Variables → New repository variable**, nome
    `SMOKE_BASE_URL`, valor `https://app.izcool.com.br` no `izcool` e o endereço `*.vercel.app` do projeto
    `izcool-teste` (https://izcool-teste-alpha.vercel.app) no `izcool-teste`. Sem ela, o teste usa o endereço provisório da publicação, que a Vercel protege com
