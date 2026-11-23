@@ -22,3 +22,8 @@ export { actionLabel, kindLabel, KIND_FILTER_OPTIONS, SEVERITY_LABEL } from "./d
 export type { ActorRef, AuditList, AuditRow, FilterOptions, NamedOption, SecurityEventDetail, SecurityEventList, SecurityEventRow, SecuritySummary } from "./application/read-models";
 export { listAuditLogs, listSecurityEvents, securityEventDetail, securitySummary, type SecurityReads, type SecurityViewer } from "./application/views";
 export { securityReads } from "./infrastructure/privileged-security-reads";
+export { auditChainStatus, type AuditChainReader, type AuditChainStatus } from "./application/audit-chain";
+export { auditChainReader } from "./infrastructure/privileged-audit-chain";
+export { lastAuditChainStatus, requestAuditChainCheck } from "./infrastructure/audit-chain-last";
+export { AuditChainCard } from "./ui/audit-chain-card";
+export { AuditChainCheckButton } from "./ui/audit-chain-check-button";

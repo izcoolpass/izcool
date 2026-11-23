@@ -70,6 +70,10 @@ Riscos aceitos no fim de semana do piloto: ainda sem backup automático (o cadas
 reimportado do CSV), erros guardados só 1 hora pela Vercel, uma única pessoa com acesso às contas.
 Revisão jurídica dos textos legais (D43) depois do piloto.
 
+Rodada de 2026-11-23 (D125, D126): e-mail de suporte `contato@izcool.com.br`; textos legais editados no admin
+(versões agendadas, novo aceite, contratos da escola e do parceiro), indicador da cadeia de auditoria e filtros
+recolhíveis em Segurança e Auditoria. Produção precisa da migração `20261123000100` antes do código.
+
 ## Semana seguinte ao piloto (DevOps)
 
 1. **Backup diário no R2** e verificação depois de cada publicação: `.github/workflows/backup.yml` e

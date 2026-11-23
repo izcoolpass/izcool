@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cn } from "../cn";
 import { Logo, Monogram } from "../brand";
 import { MobileMenu, PanelTabBar } from "./mobile-nav";
 import { SidebarLink, type NavGroup } from "./nav-link";
@@ -31,7 +32,7 @@ function TopBarBrand({ tenantName }: { tenantName: ReactNode }) {
  * Below lg: glass top bar with ☰ (full menu in a drawer) and a bottom tab bar with the area's
  * first four pages — the order of NAV_BY_AREA is the order of importance (D85).
  */
-export function PanelShell({ tenantName, groups, footer, banner, menuMark, children }: { tenantName: ReactNode; groups: readonly NavGroup[]; footer: ReactNode; banner?: ReactNode; /** Total of waiting work, on the ☰ button. */ menuMark?: ReactNode; children: ReactNode }) {
+export function PanelShell({ tenantName, groups, footer, banner, menuMark, wide = false, children }: { tenantName: ReactNode; groups: readonly NavGroup[]; footer: ReactNode; banner?: ReactNode; /** Total of waiting work, on the ☰ button. */ menuMark?: ReactNode; /** Wider content column (data tables). */ wide?: boolean; children: ReactNode }) {
   const items = groups.flatMap((g) => g.items);
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
@@ -60,7 +61,7 @@ export function PanelShell({ tenantName, groups, footer, banner, menuMark, child
       </aside>
       <div className="min-w-0">
         {banner}
-        <main id="conteudo" className="mx-auto w-full max-w-(--container-content) px-4 pt-6 pb-28 sm:px-8 lg:pt-10 lg:pb-24">
+        <main id="conteudo" className={cn("mx-auto w-full px-4 pt-6 pb-28 sm:px-8 lg:pt-10 lg:pb-24", wide ? "max-w-(--container-wide)" : "max-w-(--container-content)")}>
           {children}
         </main>
       </div>

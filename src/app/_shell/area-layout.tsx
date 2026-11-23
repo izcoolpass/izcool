@@ -67,7 +67,7 @@ const footerFallback = (
  * they can never be the gate; actions that change a count revalidate the area's layout, and coming
  * back to the tab refreshes the page and the marks, for work that someone else created meanwhile).
  */
-export function AreaLayout({ area, children }: { area: Area; children: ReactNode }) {
+export function AreaLayout({ area, wide = false, children }: { area: Area; /** Wider content column, for list-heavy areas. */ wide?: boolean; children: ReactNode }) {
   const name = (
     <Suspense fallback={nameFallback}>
       <ScopeName area={area} />
@@ -94,7 +94,7 @@ export function AreaLayout({ area, children }: { area: Area; children: ReactNode
     );
   }
   return (
-    <PanelShell tenantName={name} groups={groups} footer={footer} menuMark={menuMark}>
+    <PanelShell tenantName={name} groups={groups} footer={footer} menuMark={menuMark} wide={wide}>
       <RefreshOnFocus />
       {children}
     </PanelShell>

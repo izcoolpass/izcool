@@ -309,6 +309,7 @@
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 
   --container-content: 64rem; /* panels: 1024px */
+  --container-wide: 96rem; /* admin data pages: 1536px */
   --container-app: 28rem; /* student app column: 448px */
   --container-credential: 26.25rem; /* student card: 420px */
   --container-site: 81rem; /* marketing site: 1200px of content + 48px margins (PRINCIPIOS-DE-DESIGN §8) */

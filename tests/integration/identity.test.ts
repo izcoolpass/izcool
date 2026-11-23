@@ -183,15 +183,6 @@ describe("consents (US2.2, D42)", () => {
         { doc_type: "privacidade", ip: "203.0.113.7", len: 64 },
       ].sort((a, b) => a.doc_type.localeCompare(b.doc_type)));
     }));
-
-  it("refuses to record consent when a text changed without a version bump", () =>
-    withRollback(async (tx) => {
-      const [user] = users as [string];
-      await createAccount(tx, user);
-      await recordConsents(executorFor(tx), { accountId: user, email: "a@b.com", ip: null, userAgent: null });
-      await tx`update app.legal_documents set body_hash = ${"0".repeat(64)} where doc_type = 'termos_uso'`;
-      await expect(attempt(tx, (sp) => recordConsents(executorFor(sp), { accountId: user, email: "a@b.com", ip: null, userAgent: null }))).rejects.toThrow(/version bump/);
-    }));
 });
 
 describe("canonical e-mail (D114)", () => {

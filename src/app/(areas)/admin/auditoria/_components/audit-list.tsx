@@ -3,13 +3,14 @@ import { actionLabel, type AuditRow } from "@/modules/security";
 import { DataTable, type Column } from "@/shared/ui/data-table";
 import { EmptyState } from "@/shared/ui/feedback";
 import { whenLabel } from "../../_filters/filter-fields";
+import { ShortId } from "../../_filters/short-id";
 import { ActorCell } from "../../seguranca/_components/events-table";
 
 const pretty = (value: unknown) => JSON.stringify(value, null, 2);
 
 /** Before and after as the chain stored them (already masked). Native <details>: keyboard and screen reader friendly. */
 function Changes({ row }: { row: AuditRow }) {
-  if (row.before === null && row.after === null) return <span className="text-muted-foreground">—</span>;
+  if (row.before === null && row.after === null) return null;
   return (
     <details className="group min-w-0">
       <summary className="inline-flex min-h-9 cursor-pointer items-center text-label-md font-semibold text-brand-text pointer-coarse:min-h-11">Ver antes e depois</summary>
@@ -22,6 +23,17 @@ function Changes({ row }: { row: AuditRow }) {
         ))}
       </div>
     </details>
+  );
+}
+
+/** Justification and the before/after diff share one column so the table fits the admin width. */
+function Details({ row }: { row: AuditRow }) {
+  if (!row.justification && row.before === null && row.after === null) return <span className="text-muted-foreground">—</span>;
+  return (
+    <span className="flex flex-col gap-1">
+      {row.justification ? <span>{row.justification}</span> : null}
+      <Changes row={row} />
+    </span>
   );
 }
 
@@ -45,15 +57,14 @@ const columns: readonly Column<AuditRow>[] = [
     key: "entity",
     header: "Registro",
     cell: (r) => (
-      <span className="flex flex-col">
+      <span className="flex min-w-44 flex-col">
         <span>{r.entity}</span>
-        {r.entityId ? <span className="tabular break-all text-label-sm text-muted-foreground">{r.entityId}</span> : null}
+        {r.entityId ? <ShortId id={r.entityId} /> : null}
         {scope(r) ? <span className="text-label-sm text-muted-foreground">{scope(r)}</span> : null}
       </span>
     ),
   },
-  { key: "why", header: "Justificativa", cell: (r) => r.justification ?? <span className="text-muted-foreground">—</span> },
-  { key: "changes", header: "Mudanças", cell: (r) => <Changes row={r} /> },
+  { key: "details", header: "Detalhes", className: "min-w-48", cell: (r) => <Details row={r} /> },
 ];
 
 export function AuditList({ rows }: { rows: readonly AuditRow[] }) {

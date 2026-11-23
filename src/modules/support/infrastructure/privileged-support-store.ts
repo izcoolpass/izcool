@@ -5,7 +5,7 @@ import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
 import { serverEnv } from "@/shared/infrastructure/env";
 import type { StoreActor, SupportStore } from "../application/ports";
 import { changeEmailSql, recordPasswordResetSql, resendInviteSql, setStatusSql, signOutEverywhereSql, unlockAttemptsSql } from "./support-commands";
-import { accountDetailSql, emailTakenSql, partnerIdsSql, recentLoginIpsSql, searchAccountsSql, targetSql } from "./support-queries";
+import { accountDetailSql, listAccountsSql, emailTakenSql, partnerIdsSql, recentLoginIpsSql, searchAccountsSql, targetSql } from "./support-queries";
 
 /**
  * Support tools run on the privileged connection (they touch Auth tables and other people's rows).
@@ -22,6 +22,7 @@ function rateKeyDigest(bucket: string, key: string): string {
 
 export const privilegedSupportStore: SupportStore = {
   search: (query) => withSystemTransaction(read("support: account search"), (tx) => searchAccountsSql(executorOf(tx), query)),
+  list: (filter, page) => withSystemTransaction(read("support: account list"), (tx) => listAccountsSql(executorOf(tx), filter, page)),
   detail: (accountId) => withSystemTransaction(read("support: account detail"), (tx) => accountDetailSql(executorOf(tx), accountId)),
   target: (accountId) => withSystemTransaction(read("support: action target"), (tx) => targetSql(executorOf(tx), accountId)),
   emailTaken: (email, exceptAccountId) => withSystemTransaction(read("support: email pre-check"), (tx) => emailTakenSql(executorOf(tx), email, exceptAccountId)),

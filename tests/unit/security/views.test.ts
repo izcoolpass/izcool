@@ -119,5 +119,8 @@ describe("labels", () => {
     expect(actionLabel("account.password_change")).toBe("Senha alterada");
     expect(actionLabel("support.reset_password")).toBe("Suporte: reset password");
     expect(actionLabel("other.thing")).toBe("other.thing");
+    expect(actionLabel("legal_document.published")).toBe("Documento legal publicado");
+    expect(actionLabel("legal_document.schedule_cancelled")).toBe("Agendamento de documento cancelado");
+    expect(actionLabel("consent.accepted")).toBe("Documentos aceitos");
   });
 });

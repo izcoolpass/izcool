@@ -1,33 +1,24 @@
 import type { Metadata } from "next";
-import { LEGAL_DOCUMENTS, type LegalDocumentType } from "@/modules/privacy";
-import { formatDate } from "@/shared/ui/format";
+import { getPublicTerms, privacyDeps } from "@/modules/privacy";
 import { BackLink } from "@/shared/ui/navigation";
+import { TermsSection } from "./terms-section";
 
 export const metadata: Metadata = { title: "Termos de Uso e Privacidade" };
+export const dynamic = "force-dynamic"; // the texts live in the database (D126)
 
-const ORDER: readonly LegalDocumentType[] = ["termos_uso", "privacidade"];
+const ORDER = ["termos_uso", "privacidade"] as const;
 
-/** The exact texts whose hashes are stored with each consent (D42). */
-export default function TermsPage() {
+/** The versions in force, from the same rows whose hashes are stored with each consent (D42). */
+export default async function TermsPage() {
+  const terms = await getPublicTerms(privacyDeps(), ORDER);
+  if (!terms.success) throw new Error(`legal documents unavailable: ${terms.error.code}`);
   return (
     <main id="conteudo" className="mx-auto flex w-full max-w-(--container-app) flex-col gap-8 px-5 py-10">
       <BackLink href="/login">Entrar</BackLink>
       <h1 className="text-headline-md">Termos de Uso e Privacidade</h1>
       {ORDER.map((type) => {
-        const doc = LEGAL_DOCUMENTS[type];
-        return (
-          <section key={type} id={type === "termos_uso" ? "termos" : "privacidade"} aria-labelledby={`${type}-title`} className="flex flex-col gap-3">
-            <h2 id={`${type}-title`} className="text-title-md">
-              {doc.title}
-            </h2>
-            <p className="text-label-sm font-normal text-muted-foreground">Versão de {formatDate(`${doc.version}T12:00:00Z`)}</p>
-            {doc.text.map((paragraph) => (
-              <p key={paragraph.slice(0, 32)} className="text-body-lg">
-                {paragraph}
-              </p>
-            ))}
-          </section>
-        );
+        const doc = terms.data.effective.find((d) => d.docType === type);
+        return doc ? <TermsSection key={type} doc={doc} scheduled={terms.data.scheduled[type] ?? null} /> : null;
       })}
     </main>
   );

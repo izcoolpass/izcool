@@ -1,7 +1,8 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import { SEARCH_LIMIT } from "../application/read";
-import type { AccountAuditEntry, AccountCard, AccountDetail, AccountRole, AccountSearch, AccountSecurityEvent, AccountSummary, SupportTarget } from "../application/ports";
+import type { AccountAuditEntry, AccountPage, AccountCard, AccountDetail, AccountRole, AccountSearch, AccountSecurityEvent, AccountSummary, SupportTarget } from "../application/ports";
+import { ACCOUNTS_PAGE_SIZE, pageWindow } from "../domain/account-list";
 import { escapeLike, type AccountStatus } from "../domain/support";
 
 /** ISO-8601 text of a timestamptz (keeps the microseconds out of JS Date handling until display). */
@@ -22,16 +23,43 @@ function searchCondition(query: AccountSearch): SQL {
   }
 }
 
+type SummaryRow = { id: string; full_name: string; email: string; status: AccountStatus; roles: string[]; member_count: number; created_at: string };
+
+/**
+ * Account summaries in a fixed number of queries: the page of accounts is picked first (`page` CTE), then
+ * roles and card counts are aggregated for those ids only (joins, never a query per row).
+ */
+async function summariesSql(tx: SqlExecutor, where: SQL, order: "name" | "newest", limit: number, offset: number): Promise<AccountSummary[]> {
+  const rows = await tx.execute<SummaryRow>(sql`
+    with page as (
+      select a.id, a.full_name, a.email::text as email, a.status::text as status, a.created_at
+        from app.accounts a
+       where ${where}
+       order by ${order === "name" ? sql`a.full_name, a.id` : sql`a.created_at desc, a.id desc`}
+       limit ${limit} offset ${offset})
+    select p.id, p.full_name, p.email, p.status, ${iso(sql`p.created_at`)} as created_at,
+           coalesce(r.roles, '{}') as roles, coalesce(c.n, 0) as member_count
+      from page p
+      left join (select ra.account_id, array_agg(distinct ra.role::text order by ra.role::text) as roles
+                   from app.role_assignments ra where ra.status = 'active' and ra.account_id in (select id from page) group by ra.account_id) r on r.account_id = p.id
+      left join (select m.account_id, count(*)::int as n
+                   from app.members m where m.account_id in (select id from page) group by m.account_id) c on c.account_id = p.id
+     order by ${order === "name" ? sql`p.full_name, p.id` : sql`p.created_at desc, p.id desc`}`);
+  return rows.map((r) => ({ id: r.id, fullName: r.full_name, email: r.email, status: r.status, roles: r.roles, memberCount: r.member_count, createdAt: r.created_at }));
+}
+
 export async function searchAccountsSql(tx: SqlExecutor, query: AccountSearch): Promise<AccountSummary[]> {
-  const rows = await tx.execute<{ id: string; full_name: string; email: string; status: AccountStatus; roles: string[]; member_count: number }>(sql`
-    select a.id, a.full_name, a.email::text as email, a.status::text as status,
-           coalesce((select array_agg(distinct ra.role::text order by ra.role::text) from app.role_assignments ra where ra.account_id = a.id and ra.status = 'active'), '{}') as roles,
-           (select count(*)::int from app.members m where m.account_id = a.id) as member_count
-      from app.accounts a
-     where ${searchCondition(query)}
-     order by a.full_name, a.id
-     limit ${SEARCH_LIMIT}`);
-  return rows.map((r) => ({ id: r.id, fullName: r.full_name, email: r.email, status: r.status, roles: r.roles, memberCount: r.member_count }));
+  return summariesSql(tx, searchCondition(query), "name", SEARCH_LIMIT, 0);
+}
+
+/** Newest accounts first (`created_at desc, id desc` is stable); a filter narrows it with the search conditions. The page is clamped to the real total. */
+export async function listAccountsSql(tx: SqlExecutor, filter: AccountSearch | null, requestedPage: number): Promise<AccountPage> {
+  const where = filter ? searchCondition(filter) : sql`true`;
+  const [count] = await tx.execute<{ total: number }>(sql`select count(*)::int as total from app.accounts a where ${where}`);
+  const total = count?.total ?? 0;
+  const window = pageWindow(total, requestedPage);
+  const rows = await summariesSql(tx, where, "newest", ACCOUNTS_PAGE_SIZE, window.offset);
+  return { rows, total, page: window.page, pageCount: window.pageCount };
 }
 
 export async function targetSql(tx: SqlExecutor, accountId: string): Promise<SupportTarget | null> {

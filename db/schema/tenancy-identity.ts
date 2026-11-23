@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, char, inet, integer, jsonb, numeric, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, char, date, inet, integer, jsonb, numeric, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import {
   accountStatus, app, appRole, assignmentStatus, billingCycle, citext, consentDoc, createdAt, networkStatus,
   promoApprovalMode, schoolStatus, updatedAt, valueCaptureMode,
@@ -98,9 +98,26 @@ export const legalDocuments = app.table(
     bodyHash: text().notNull(),
     publishedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     requiresReacceptance: boolean().notNull().default(false),
+    /** D126: the exact text (null only for legacy versions whose text was never recovered); `body_hash` must match it. */
+    title: text(),
+    body: text(),
+    /** D126: when the version takes effect (a version can be scheduled); the effective one has the greatest effective_at <= now. */
+    effectiveAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    publishedBy: uuid(),
   },
   (t) => [primaryKey({ columns: [t.docType, t.version] })],
 );
+
+/** D126: one draft per document, server-only (RLS on, no policy, no grant). */
+export const legalDocumentDrafts = app.table("legal_document_drafts", {
+  docType: consentDoc().primaryKey(),
+  title: text().notNull().default(""),
+  body: text().notNull().default(""),
+  requiresReacceptance: boolean().notNull().default(false),
+  effectiveOn: date({ mode: "string" }),
+  updatedBy: uuid(),
+  updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
 
 export const consents = app.table("consents", {
   id: uuid().primaryKey().defaultRandom(),
