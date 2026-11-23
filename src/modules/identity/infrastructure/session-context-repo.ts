@@ -4,7 +4,7 @@ import { z } from "zod";
 import { brand } from "@/shared/config/brand";
 import { withUserTransaction } from "@/shared/infrastructure/db/session";
 import type { AuthClaims, SessionContext } from "../application/ports";
-import { STAFF_ROLES, type Profile } from "../domain/profiles";
+import { guardianScopeName, STAFF_ROLES, type Profile } from "../domain/profiles";
 
 const uuid = z.uuid();
 const contextSchema = z.object({
@@ -35,6 +35,19 @@ const contextSchema = z.object({
       scope_name: z.string(),
     }),
   ),
+  /** D134: open wards of a responsável (absent before the migration: none). */
+  guardians: z
+    .array(
+      z.object({
+        id: uuid,
+        member_id: uuid,
+        school_id: uuid,
+        status: z.enum(["active", "suspended", "cancelled", "graduated", "dismissed"]),
+        first_name: z.string(),
+        scope_name: z.string(),
+      }),
+    )
+    .default([]),
 });
 
 /** Pure: raw JSON from `app.my_session_context` → typed context. Malformed ⇒ throws (fail closed). */
@@ -52,6 +65,10 @@ export function parseSessionContext(raw: unknown): SessionContext | null {
       scopeName: r.scope_name ?? brand.name,
     })),
     ...data.cards.map((c) => ({ kind: "card" as const, id: c.id, memberKind: c.kind, status: c.status, schoolId: c.school_id, scopeName: c.scope_name })),
+    ...data.guardians.map((g) => ({
+      kind: "guardian" as const, id: g.id, memberId: g.member_id, schoolId: g.school_id, memberStatus: g.status, firstName: g.first_name,
+      scopeName: guardianScopeName(g.first_name, g.scope_name),
+    })),
   ];
   return {
     account: {

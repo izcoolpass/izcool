@@ -50,6 +50,7 @@ function RequestCard({ request: r }: { request: PendingChangeRequest }) {
           <p className="font-semibold">{r.fullName}</p>
           <p className="tabular text-label-sm text-muted-foreground">{KIND_LABEL[r.memberKind]} · {r.memberCode}</p>
           <p className="tabular text-label-sm text-muted-foreground">Pedido em {formatDateTimeShort(r.createdAt)}</p>
+          {r.guardianName ? <p className="text-label-sm text-muted-foreground">Pedido feito por {r.guardianName} (responsável)</p> : null}
         </div>
         <div className="flex min-w-0 flex-col gap-2">
           <p className="text-label-md text-subtle-foreground">Corrigir {CHANGE_FIELD_LABEL[r.field].toLowerCase()}</p>

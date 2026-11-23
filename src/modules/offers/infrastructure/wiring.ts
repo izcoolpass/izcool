@@ -1,5 +1,5 @@
 import "server-only";
-import type { Actor } from "@/modules/identity";
+import { openCardOf, type Actor } from "@/modules/identity";
 import { analytics } from "@/shared/infrastructure/analytics";
 import { rateLimiter, securityEvents } from "@/modules/security";
 import type { ModeratorActor, OfferOwnerActor, OffersDeps } from "../application/ports";
@@ -24,6 +24,6 @@ export function offerModerator(actor: Actor): ModeratorActor {
 
 /** The card the member is using: its school and whether it is an employee card (the audience of the offers it may see). */
 export function memberCard(actor: Actor): { schoolId: string; employee: boolean } | null {
-  const p = actor.profile;
-  return p.kind === "card" ? { schoolId: p.schoolId, employee: p.memberKind === "employee" } : null;
+  const card = openCardOf(actor.profile);
+  return card ? { schoolId: card.schoolId, employee: card.memberKind === "employee" } : null;
 }

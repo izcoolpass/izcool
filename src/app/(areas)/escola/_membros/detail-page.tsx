@@ -3,6 +3,7 @@ import type { Route } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { z } from "zod";
+import { GuardiansCard, memberGuardians } from "@/modules/guardianship";
 import { requireActor } from "@/modules/identity";
 import { CpfReveal, editHistory, MemberEditHistoryCard, memberDetail, MemberStatusBadge, MemberStatusDialog, membershipActor, type MemberDetail, type RegistrableKind } from "@/modules/membership";
 import { formatBrPhone } from "@/shared/domain/phone";
@@ -11,7 +12,7 @@ import { ButtonLink } from "@/shared/ui/button-link";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { formatDate } from "@/shared/ui/format";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
-import { changeMemberStatusAction, revealCpfAction } from "../actions";
+import { addGuardianAction, changeMemberStatusAction, resendGuardianAction, revealCpfAction, revokeGuardianAction } from "../actions";
 import { MEMBER_AREA } from "./copy";
 import { AccessBadge, PhotoBadge } from "./member-badges";
 
@@ -49,7 +50,11 @@ export async function MemberDetailPage({ kind, params, searchParams }: {
   if (!schoolId || !id.success) notFound();
   const member = await memberDetail({ accountId: actor.accountId }, schoolId, kind, id.data);
   if (!member) notFound();
-  const history = await editHistory.forMember({ accountId: actor.accountId }, member.id);
+  const [history, guardians] = await Promise.all([
+    editHistory.forMember({ accountId: actor.accountId }, member.id),
+    // D134: only students have responsáveis (the card is not shown on an employee).
+    kind === "student" ? memberGuardians({ accountId: actor.accountId }, member.id) : Promise.resolve([]),
+  ]);
   const copy = MEMBER_AREA[kind];
   const justCreated = (await searchParams).criado === "1";
 
@@ -97,6 +102,9 @@ export async function MemberDetailPage({ kind, params, searchParams }: {
           <Facts rows={linkRows(member)} />
         </div>
       </Card>
+      {kind === "student" ? (
+        <GuardiansCard memberId={member.id} memberName={member.fullName} guardians={guardians} addAction={addGuardianAction} removeAction={revokeGuardianAction} resendAction={resendGuardianAction} />
+      ) : null}
       <MemberEditHistoryCard entries={history} />
     </div>
   );

@@ -20,6 +20,8 @@ export interface PendingChangeRequest {
   current: string;
   requested: string;
   createdAt: string;
+  /** D134: the responsável who asked (their name as the school registered it), or null when the member asked. */
+  guardianName: string | null;
 }
 
 export interface OwnChangeRequest {
@@ -49,10 +51,13 @@ export async function pendingChangeRequests(viewer: SessionIdentity, schoolId: s
   const rows = await withUserTransaction(viewer, (tx) =>
     tx.execute<{
       id: string; member_id: string; kind: PendingChangeRequest["memberKind"]; full_name: string; member_code: string;
-      cpf_ciphertext: string; birth_date: string; field: ChangeField; requested_value_ciphertext: string; created_at: string;
+      cpf_ciphertext: string; birth_date: string; field: ChangeField; requested_value_ciphertext: string; created_at: string; guardian_name: string | null;
     }>(sql`
       select r.id, r.member_id, m.kind, m.full_name, m.member_code, m.cpf_ciphertext, m.birth_date::text as birth_date, r.field, r.requested_value_ciphertext,
-             r.created_at::text as created_at
+             r.created_at::text as created_at,
+             (select g.guardian_name from app.guardianships g
+               where g.member_id = r.member_id and g.guardian_account_id = r.requester_account_id
+               order by g.created_at desc limit 1) as guardian_name
         from app.change_requests r
         join app.members m on m.id = r.member_id and m.school_id = r.school_id
        where r.school_id = ${schoolId} and r.status = 'pending'
@@ -64,6 +69,7 @@ export async function pendingChangeRequests(viewer: SessionIdentity, schoolId: s
     current: r.field === "cpf" ? maskedCpfOf(r.cpf_ciphertext) : r.field === "birth_date" ? day(r.birth_date) : r.full_name,
     requested: shownValue(r.field, r.requested_value_ciphertext),
     createdAt: r.created_at,
+    guardianName: r.guardian_name,
   }));
 }
 

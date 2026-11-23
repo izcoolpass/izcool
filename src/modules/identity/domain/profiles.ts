@@ -30,7 +30,41 @@ export interface CardProfile {
   scopeName: string;
 }
 
-export type Profile = RoleProfile | CardProfile;
+/**
+ * D134 — a responsável opens a student's card from their own login. `id` is the guardianship, `memberId` the
+ * ward's card. The list only holds wards that are still open (active link, card active or suspended,
+ * student under 18), so a guardian profile never outlives the right behind it.
+ */
+export interface GuardianProfile {
+  kind: "guardian";
+  id: string;
+  memberId: string;
+  schoolId: string;
+  memberStatus: MemberStatus;
+  firstName: string;
+  scopeName: string;
+}
+
+export type Profile = RoleProfile | CardProfile | GuardianProfile;
+
+/** The member card a profile opens in the member area: its own card, or the ward's. Null for staff profiles. */
+export interface OpenCard {
+  memberId: string;
+  schoolId: string;
+  memberKind: MemberKind;
+  viaGuardian: boolean;
+}
+
+export function openCardOf(profile: Profile): OpenCard | null {
+  if (profile.kind === "card") return { memberId: profile.id, schoolId: profile.schoolId, memberKind: profile.memberKind, viaGuardian: false };
+  if (profile.kind === "guardian") return { memberId: profile.memberId, schoolId: profile.schoolId, memberKind: "student", viaGuardian: true };
+  return null;
+}
+
+/** Scope shown under a guardian profile: "Ana · Escola Modelo". */
+export function guardianScopeName(firstName: string, schoolName: string): string {
+  return `${firstName} · ${schoolName}`;
+}
 
 const ROLE_AREA: Record<StaffRole, Area> = {
   super_admin: "admin",
@@ -41,16 +75,16 @@ const ROLE_AREA: Record<StaffRole, Area> = {
 };
 
 export function areaOf(profile: Profile): Area {
-  return profile.kind === "card" ? "membro" : ROLE_AREA[profile.role];
+  return profile.kind === "role" ? ROLE_AREA[profile.role] : "membro";
 }
 
 export function homeOf(profile: Profile): (typeof AREA_HOME)[Area] {
   return AREA_HOME[areaOf(profile)];
 }
 
-/** Stable key stored (signed) in the profile cookie: "r:<assignment id>" or "c:<member id>". */
+/** Stable key stored (signed) in the profile cookie: "r:<assignment id>", "c:<member id>" or "g:<guardianship id>". */
 export function profileKey(profile: Profile): string {
-  return `${profile.kind === "role" ? "r" : "c"}:${profile.id}`;
+  return `${profile.kind === "role" ? "r" : profile.kind === "card" ? "c" : "g"}:${profile.id}`;
 }
 
 const ROLE_LABEL: Record<StaffRole, string> = {
@@ -68,6 +102,7 @@ const CARD_LABEL: Record<MemberKind, string> = {
 };
 
 export function profileLabel(profile: Profile): string {
+  if (profile.kind === "guardian") return `Carteirinha de ${profile.firstName}`;
   return profile.kind === "role" ? ROLE_LABEL[profile.role] : CARD_LABEL[profile.memberKind];
 }
 

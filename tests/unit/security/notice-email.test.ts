@@ -116,3 +116,16 @@ describe("mfa_changed notice (D120)", () => {
     expect(noticePayload.safeParse({ kind: "mfa_changed", to: "a@b.co", data: { what: "reset" } }).success).toBe(true);
   });
 });
+
+describe("guardian_linked notice (D134)", () => {
+  it("names the child by first name and escapes the school name", () => {
+    const mail = buildNotice({ kind: "guardian_linked", to: "a@b.co", data: { childFirstName: "Ana", schoolName: "Escola <b>X</b>" } }, SITE)!;
+    expect(mail.subject).toBe("Você agora pode abrir a carteirinha de Ana no Izcool pass");
+    expect(mail.html).toContain("Escola &lt;b&gt;X&lt;/b&gt;");
+    expect(mail.html).toContain('href="https://app.izcool.com.br/login"');
+  });
+
+  it("sends nothing without a child name", () => {
+    expect(buildNotice({ kind: "guardian_linked", to: "a@b.co", data: {} }, SITE)).toBeNull();
+  });
+});

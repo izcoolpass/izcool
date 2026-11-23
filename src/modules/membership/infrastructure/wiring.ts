@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import type { Actor } from "@/modules/identity";
+import { openCardOf, type Actor } from "@/modules/identity";
 import { rateLimiter, securityEvents } from "@/modules/security";
 import { analytics } from "@/shared/infrastructure/analytics";
 import { isDemoMode, serverEnv } from "@/shared/infrastructure/env";
@@ -36,11 +36,13 @@ export function membershipActor(actor: Actor): MembershipActor {
   return { accountId: actor.accountId, requestIp: actor.requestIp, schoolId };
 }
 
-/** The card a member acts on: the active card profile, or nothing (every member use case refuses it). */
+/**
+ * The card a member acts on: the active card profile, the ward's card of a guardian profile (D134), or
+ * nothing (every member use case refuses it). The ids come from the session, never from input.
+ */
 export function memberSelf(actor: Actor): MemberSelf {
-  const p = actor.profile;
-  const card = p.kind === "card" ? p : null;
-  return { accountId: actor.accountId, requestIp: actor.requestIp, memberId: card?.id ?? null, schoolId: card?.schoolId ?? null };
+  const card = openCardOf(actor.profile);
+  return { accountId: actor.accountId, requestIp: actor.requestIp, memberId: card?.memberId ?? null, schoolId: card?.schoolId ?? null };
 }
 
 /** Who asks for a photo file (D90): the active card's holder, or staff of the active school. */

@@ -32,6 +32,9 @@ export const RATE_LIMITS = {
   // compromised staff accounts acting together.
   memberWriteAccount: { bucket: "member_write.account", limit: 60, windowSeconds: 15 * MIN },
   memberWriteSchool: { bucket: "member_write.school", limit: 600, windowSeconds: HOUR },
+  // Guardian links (D134): each add or resend may send an e-mail.
+  guardianWriteAccount: { bucket: "guardian_write.account", limit: 30, windowSeconds: HOUR },
+  guardianWriteSchool: { bucket: "guardian_write.school", limit: 200, windowSeconds: HOUR },
   // "Does this CPF exist here?" answers (a create refused for a taken CPF, a full-CPF search).
   // Past the budget the answer is withheld, so the registry cannot be used as a CPF oracle.
   cpfProbeAccount: { bucket: "cpf_probe.account", limit: 30, windowSeconds: 15 * MIN },
