@@ -1,14 +1,15 @@
 import { z } from "zod";
 import { RATE_LIMITS } from "@/modules/security";
+import { maskCpf } from "@/shared/domain/cpf";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
-import { planImport, type ImportPlan } from "../domain/import-plan";
+import { failedLines, planImport, type FieldChange, type ImportPlan, type LineWarning } from "../domain/import-plan";
 import { REGISTRABLE_KINDS } from "../domain/member";
 import { readImport, type ReadOutcome } from "./import-rows";
 import type { ImportRequestMeta, MembershipActor, MembershipDeps } from "./ports";
 import { throttle } from "./throttle";
 
 export const TOKEN_TTL_MS = 30 * 60 * 1000;
-const ERRORS_SHOWN = 200;
+const ROWS_SHOWN = 200;
 const SUSPENDED_SAMPLE = 10;
 const IMPORT_RULES = { account: RATE_LIMITS.memberImportAccount, school: RATE_LIMITS.memberImportSchool };
 
@@ -31,6 +32,23 @@ export interface ImportRequest {
   bytes: Uint8Array;
 }
 
+/** One person in the "who will be created / updated" lists. Masked CPF only, nothing else sensitive. */
+export interface ImportPerson {
+  line: number;
+  name: string;
+  cpf: string;
+  /** Turma and curso (students) or cargo and setor (employees). */
+  group: string | null;
+  changes: FieldChange[];
+}
+
+/** All the problems of one line, so the school fixes the row once. */
+export interface ImportErrorLine {
+  line: number;
+  name: string | null;
+  issues: Array<{ field: string | null; message: string }>;
+}
+
 export interface ImportSummary {
   total: number;
   created: number;
@@ -43,25 +61,55 @@ export interface ImportSummary {
   suspendedUpdated: number;
   closed: number;
   suspended: number;
+  /** Distinct lines with an error (not the number of problems). */
   failed: number;
   activeAfter: number;
   memberLimit: number;
   blocked: ImportPlan["blocked"];
   /** First names of who a full sync would suspend, so the school sees them before applying. */
   suspendedSample: string[];
-  errors: ImportPlan["errors"];
+  errors: ImportErrorLine[];
   errorsTruncated: boolean;
+  warnings: LineWarning[];
+  warningsTotal: number;
+  createdList: ImportPerson[];
+  updatedList: ImportPerson[];
+  /** True when a list above was cut at 200 rows. */
+  listsTruncated: boolean;
 }
 
+function groupErrors(errors: ImportPlan["errors"]): ImportErrorLine[] {
+  const byLine = new Map<number, ImportErrorLine>();
+  for (const e of errors) {
+    const entry = byLine.get(e.line) ?? { line: e.line, name: e.name ?? null, issues: [] };
+    entry.issues.push({ field: e.field, message: e.message });
+    byLine.set(e.line, entry);
+  }
+  return [...byLine.values()];
+}
+
+const joinGroup = (...parts: Array<string | null>) => parts.filter(Boolean).join(" · ") || null;
+
 export function summarize(plan: ImportPlan): ImportSummary {
+  const errorLines = groupErrors(plan.errors);
   return {
     total: plan.total, created: plan.creates.length, updated: plan.updates.length,
     suspendedInFile: plan.suspendedInFile.length, suspendedInFileSample: plan.suspendedInFile.slice(0, SUSPENDED_SAMPLE).map((s) => s.fullName),
     suspendedUpdated: plan.suspendedUpdates.length,
-    unchanged: plan.unchanged, closed: plan.closed, suspended: plan.suspensions.length, failed: plan.errors.length,
+    unchanged: plan.unchanged, closed: plan.closed, suspended: plan.suspensions.length, failed: failedLines(plan.errors),
     activeAfter: plan.activeAfter, memberLimit: plan.memberLimit, blocked: plan.blocked,
     suspendedSample: plan.suspensions.slice(0, SUSPENDED_SAMPLE).map((s) => s.fullName),
-    errors: plan.errors.slice(0, ERRORS_SHOWN), errorsTruncated: plan.errors.length > ERRORS_SHOWN,
+    errors: errorLines.slice(0, ROWS_SHOWN), errorsTruncated: errorLines.length > ROWS_SHOWN,
+    warnings: plan.warnings.slice(0, ROWS_SHOWN), warningsTotal: plan.warnings.length,
+    createdList: plan.creates.slice(0, ROWS_SHOWN).map((r) => ({
+      line: r.line, name: r.input.fullName, cpf: maskCpf(r.input.cpf), changes: [],
+      group: r.input.kind === "student" ? joinGroup(r.input.classGroup, r.input.course) : joinGroup(r.input.jobTitle, r.input.department),
+    })),
+    updatedList: plan.updates.slice(0, ROWS_SHOWN).map((c) => ({
+      line: c.line, name: c.fullName, cpf: c.cpfMasked, changes: c.changes,
+      group: c.values.classGroup || c.values.course ? joinGroup(c.values.classGroup, c.values.course) : joinGroup(c.values.jobTitle, c.values.department),
+    })),
+    listsTruncated: plan.creates.length > ROWS_SHOWN || plan.updates.length > ROWS_SHOWN,
   };
 }
 
@@ -94,7 +142,7 @@ export async function previewImport(deps: MembershipDeps, actor: MembershipActor
   if ("failure" in prepared) return prepared.failure;
   const { schoolId, meta, read, fingerprint } = prepared;
   const snapshot = await deps.imports.snapshot(schoolId, meta.kind, meta.mode, read.rows, actor);
-  const plan = planImport({ kind: meta.kind, mode: meta.mode, updateSuspended: meta.updateSuspended, total: read.total, rows: read.rows, errors: read.errors, snapshot });
+  const plan = planImport({ kind: meta.kind, mode: meta.mode, updateSuspended: meta.updateSuspended, total: read.total, rows: read.rows, errors: read.errors, warnings: read.warnings, snapshot });
   const token = plan.blocked ? null : deps.tokens.sign(`${fingerprint}|${deps.now() + TOKEN_TTL_MS}`);
   return ok({ summary: summarize(plan), token });
 }
@@ -123,5 +171,6 @@ export async function applyImport(deps: MembershipDeps, actor: MembershipActor, 
         : "Os cadastros mudaram desde a prévia e não há mais nada a importar. Nada foi gravado.",
     });
   }
-  return ok({ summary: summarize(plan), jobId });
+  // The store re-plans without the reading step, so the warnings found there are added back.
+  return ok({ summary: summarize({ ...plan, warnings: [...read.warnings, ...plan.warnings].sort((a, b) => a.line - b.line) }), jobId });
 }

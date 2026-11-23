@@ -55,13 +55,19 @@ export function withBadges(groups: readonly NavGroup[], badgeFor: (href: string)
  */
 export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
   admin: [
+    { items: [{ href: "/admin", label: "Visão geral", icon: <LayoutDashboard />, exact: true }] },
     {
+      title: "Rede",
       items: [
-        { href: "/admin", label: "Visão geral", icon: <LayoutDashboard />, exact: true },
         { href: "/admin/escolas", label: "Escolas", icon: <Building2 /> },
         { href: "/admin/parceiros", label: "Parceiros", icon: <Store /> },
-        { href: "/admin/financeiro", label: "Financeiro", icon: <Wallet /> },
         { href: "/admin/contas", label: "Contas", icon: <UserSearch /> },
+      ],
+    },
+    { title: "Financeiro", items: [{ href: "/admin/financeiro", label: "Financeiro", icon: <Wallet /> }] },
+    {
+      title: "Segurança e conformidade",
+      items: [
         { href: "/admin/seguranca", label: "Segurança", icon: <ShieldAlert /> },
         { href: "/admin/auditoria", label: "Auditoria", icon: <ScrollText /> },
         { href: "/admin/documentos", label: "Documentos", icon: <FileText /> },

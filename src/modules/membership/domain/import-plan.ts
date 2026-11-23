@@ -1,3 +1,4 @@
+import { maskCpf } from "@/shared/domain/cpf";
 import type { MemberInput, MemberStatus, RegistrableKind } from "./member";
 
 /**
@@ -9,8 +10,22 @@ export type ImportMode = "upsert" | "full_sync";
 
 export interface LineError {
   line: number;
+  /** The name written on that line of the file, so the school can find the row. */
+  name?: string;
   field: string | null;
   message: string;
+}
+
+/** An automatic adjustment the school should know about; the row still imports. */
+export interface LineWarning {
+  line: number;
+  name?: string;
+  message: string;
+}
+
+/** Distinct lines with at least one error: what the school counts as "linhas com erro". */
+export function failedLines(errors: ReadonlyArray<{ line: number }>): number {
+  return new Set(errors.map((e) => e.line)).size;
 }
 
 export interface ValidRow {
@@ -34,6 +49,8 @@ export interface ExistingMember {
   classGroup: string | null;
   jobTitle: string | null;
   department: string | null;
+  /** The person already has an account: name and birth date are theirs to correct (via request). */
+  activated: boolean;
 }
 
 export interface Snapshot {
@@ -48,10 +65,21 @@ export interface Snapshot {
 
 export type Values = Pick<ExistingMember, "fullName" | "birthDate" | "email" | "phone" | "validUntil" | "enrollmentCode" | "course" | "classGroup" | "jobTitle" | "department">;
 
+/** One field that changes in an update. Both sides null: changed, but the value is not shown (e-mail, phone). */
+export interface FieldChange {
+  label: string;
+  from: string | null;
+  to: string | null;
+}
+
 export interface MemberChange {
   id: string;
   line: number;
   values: Values;
+  fullName: string;
+  /** Masked: this travels to the browser (D39). */
+  cpfMasked: string;
+  changes: FieldChange[];
 }
 
 export interface ImportPlan {
@@ -69,6 +97,7 @@ export interface ImportPlan {
   closed: number;
   suspensions: ReadonlyArray<{ id: string; fullName: string }>;
   errors: LineError[];
+  warnings: LineWarning[];
   activeAfter: number;
   memberLimit: number;
   /** Why apply must be refused, or null when the plan can be applied. */
@@ -78,12 +107,16 @@ export interface ImportPlan {
 const KIND_LABEL = { student: "aluno", employee: "funcionário", dependent: "dependente" } as const;
 const CLOSED: readonly MemberStatus[] = ["cancelled", "graduated", "dismissed"];
 
-/** Empty cells never erase data: a value from the file wins only when it is present. */
+/**
+ * Empty cells never erase data: a value from the file wins only when it is present. Name and birth
+ * date are required in the file, so they update — except for someone who already activated the
+ * account: those two are then corrected by the person through a request.
+ */
 export function mergeValues(current: ExistingMember, input: MemberInput): Values {
   const pick = <T>(next: T | null | undefined, now: T | null) => (next === null || next === undefined ? now : next);
   return {
-    fullName: input.fullName,
-    birthDate: input.birthDate,
+    fullName: current.activated ? current.fullName : input.fullName,
+    birthDate: current.activated ? current.birthDate : input.birthDate,
     email: pick(input.email, current.email),
     phone: pick(input.phone, current.phone),
     validUntil: input.kind === "student" ? pick(input.validUntil, current.validUntil) : null,
@@ -93,6 +126,23 @@ export function mergeValues(current: ExistingMember, input: MemberInput): Values
     jobTitle: input.kind === "employee" ? pick(input.jobTitle, current.jobTitle) : current.jobTitle,
     department: input.kind === "employee" ? pick(input.department, current.department) : current.department,
   };
+}
+
+const CHANGE_LABELS: ReadonlyArray<{ key: keyof Values; label: string; hidden?: boolean; date?: boolean }> = [
+  { key: "fullName", label: "Nome" }, { key: "birthDate", label: "Nascimento", date: true }, { key: "email", label: "E-mail", hidden: true },
+  { key: "phone", label: "Telefone", hidden: true }, { key: "validUntil", label: "Validade", date: true }, { key: "enrollmentCode", label: "Matrícula" },
+  { key: "course", label: "Curso" }, { key: "classGroup", label: "Turma" }, { key: "jobTitle", label: "Cargo" }, { key: "department", label: "Setor" },
+];
+
+const shortDate = (iso: string | null) => (iso ? iso.split("-").reverse().join("/") : null);
+
+/** What an update changes, for the preview. E-mail and phone only say "changed". */
+export function describeChanges(current: ExistingMember, next: Values): FieldChange[] {
+  return CHANGE_LABELS.filter((f) => current[f.key] !== next[f.key]).map((f) => {
+    if (f.hidden) return { label: f.label, from: null, to: null };
+    const show = (v: string | null) => (f.date ? shortDate(v) : v);
+    return { label: f.label, from: show(current[f.key]), to: show(next[f.key]) };
+  });
 }
 
 function sameValues(current: ExistingMember, next: Values): boolean {
@@ -107,10 +157,13 @@ export function planImport(input: {
   total: number;
   rows: readonly ValidRow[];
   errors: readonly LineError[];
+  /** Adjustments already made while reading the file (repaired or dropped e-mails). */
+  warnings?: readonly LineWarning[];
   snapshot: Snapshot;
 }): ImportPlan {
   const { kind, mode, rows, snapshot } = input;
   const errors: LineError[] = [...input.errors];
+  const warnings: LineWarning[] = [...(input.warnings ?? [])];
   const creates: ValidRow[] = [];
   const updates: MemberChange[] = [];
   const suspendedInFile: Array<{ id: string; fullName: string; line: number }> = [];
@@ -118,12 +171,15 @@ export function planImport(input: {
   let unchanged = 0;
   let closed = 0;
 
-  for (const row of rows) {
+  for (const original of rows) {
+    let row = original;
+    const name = row.input.fullName;
     const current = snapshot.byDigest.get(row.digest);
     const owner = row.input.email ? snapshot.emailOwners.get(row.input.email) : undefined;
     if (owner !== undefined && owner !== current?.id) {
-      errors.push({ line: row.line, field: "email", message: "Este e-mail já é usado por outro membro desta escola." });
-      continue;
+      // The e-mail is unique per school; the person still imports and can activate with a code.
+      warnings.push({ line: row.line, name, message: `E-mail ${row.input.email} já é usado por outro cadastro da escola. Importado sem e-mail.` });
+      row = { ...row, input: { ...row.input, email: null } };
     }
     if (!current) {
       creates.push(row);
@@ -131,7 +187,7 @@ export function planImport(input: {
     }
     if (current.kind !== kind) {
       // D49: a role conflict is rejected, never converted.
-      errors.push({ line: row.line, field: "cpf", message: `Este CPF já está cadastrado como ${KIND_LABEL[current.kind]} nesta escola.` });
+      errors.push({ line: row.line, name, field: "cpf", message: `Este CPF já está cadastrado como ${KIND_LABEL[current.kind]} nesta escola.` });
       continue;
     }
     if (CLOSED.includes(current.status)) {
@@ -139,21 +195,26 @@ export function planImport(input: {
       continue;
     }
     const values = mergeValues(current, row.input);
+    if (current.activated && (current.fullName !== row.input.fullName || current.birthDate !== row.input.birthDate) && (current.status === "active" || input.updateSuspended)) {
+      warnings.push({ line: row.line, name, message: "Nome/data de nascimento diferentes ignorados: a pessoa já ativou a conta e pede a correção pelo app." });
+    }
+    const change = { id: current.id, line: row.line, values, fullName: values.fullName, cpfMasked: maskCpf(row.input.cpf), changes: describeChanges(current, values) };
     if (current.status === "suspended") {
       suspendedInFile.push({ id: current.id, fullName: current.fullName, line: row.line });
-      if (input.updateSuspended && !sameValues(current, values)) suspendedUpdates.push({ id: current.id, line: row.line, values });
+      if (input.updateSuspended && !sameValues(current, values)) suspendedUpdates.push(change);
     } else if (sameValues(current, values)) unchanged += 1;
-    else updates.push({ id: current.id, line: row.line, values });
+    else updates.push(change);
   }
 
   const suspensions = mode === "full_sync" && kind === "student" ? snapshot.missingActive : [];
   const activeAfter = snapshot.activeCount - suspensions.length + creates.length;
   errors.sort((a, b) => a.line - b.line);
+  warnings.sort((a, b) => a.line - b.line);
   const changes = creates.length + updates.length + suspendedUpdates.length + suspensions.length;
   const blocked = mode === "full_sync" && errors.length > 0 ? "errors_in_full_sync"
     : activeAfter > snapshot.memberLimit && creates.length > 0 ? "over_limit"
     : changes === 0 ? "nothing_to_do"
     : null;
 
-  return { total: input.total, creates, updates, suspendedInFile, suspendedUpdates, unchanged, closed, suspensions, errors, activeAfter, memberLimit: snapshot.memberLimit, blocked };
+  return { total: input.total, creates, updates, suspendedInFile, suspendedUpdates, unchanged, closed, suspensions, errors, warnings, activeAfter, memberLimit: snapshot.memberLimit, blocked };
 }

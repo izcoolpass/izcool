@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { readImport } from "@/modules/membership/application/import-rows";
-import { applyImport, previewImport } from "@/modules/membership/application/imports";
+import { applyImport, previewImport, summarize } from "@/modules/membership/application/imports";
 import type { MembershipDeps } from "@/modules/membership/application/ports";
 import { binaryKindOf, buildRawRows, decodeCsv, detectDelimiter, guessMapping, IMPORT_FIELDS, IMPORT_TEMPLATE, normalizeDate, parseCsv } from "@/modules/membership/domain/csv";
-import { planImport, type ExistingMember, type Snapshot, type ValidRow } from "@/modules/membership/domain/import-plan";
+import { failedLines, planImport, type ExistingMember, type Snapshot, type ValidRow } from "@/modules/membership/domain/import-plan";
 import { memberInput } from "@/modules/membership/domain/member";
 
 const TODAY = "2026-09-29";
@@ -67,16 +67,63 @@ describe("readImport", () => {
     if (!out.ok) throw new Error(out.message);
     expect(out.total).toBe(2);
     expect(out.rows.map((r) => r.line)).toEqual([2]);
-    expect(out.errors.map((e) => `${e.line}:${e.field}`)).toEqual(["3:fullName", "3:cpf", "3:birthDate", "3:email"]);
+    expect(out.errors.map((e) => `${e.line}:${e.field}`)).toEqual(["3:fullName", "3:cpf", "3:birthDate"]);
+    expect(out.errors[0]).toMatchObject({ name: "Bi" });
   });
 
-  it("flags a CPF or e-mail repeated in the file on the later line", () => {
+  it("an invalid e-mail never fails the row: it imports without e-mail and a warning says so", () => {
+    const out = readImport("student", sheet([`Ana Souza;${cpf(5)};14/03/2008;ana arroba`]), TODAY, digestOf);
+    if (!out.ok) throw new Error(out.message);
+    expect(out.errors).toEqual([]);
+    expect(out.rows[0]!.input.email).toBeNull();
+    expect(out.warnings).toEqual([{ line: 2, name: "Ana Souza", message: "E-mail inválido ignorado: ana arroba. A pessoa pode ativar por código." }]);
+  });
+
+  it("repairs the dot Excel swallowed and warns about the correction", () => {
+    const out = readImport("student", sheet([`Ana Souza;${cpf(5)};14/03/2008;ana@gmailcom`]), TODAY, digestOf);
+    if (!out.ok) throw new Error(out.message);
+    expect(out.rows[0]!.input.email).toBe("ana@gmail.com");
+    expect(out.warnings.map((w) => w.message)).toEqual(["E-mail corrigido de ana@gmailcom para ana@gmail.com."]);
+  });
+
+  it("restores the leading zero Excel dropped only when the check digits confirm the CPF", () => {
+    const out = readImport("student", sheet([`Ana Souza;3391619147;14/03/2008;`, `Bia Souza;3391619148;14/03/2008;`]), TODAY, digestOf);
+    if (!out.ok) throw new Error(out.message);
+    expect(out.rows.map((r) => r.input.cpf)).toEqual(["03391619147"]);
+    expect(out.warnings.map((w) => w.message)).toEqual(["CPF completado com zero à esquerda: ***.916.191-**."]);
+    expect(out.errors.map((e) => e.line)).toEqual([3]);
+  });
+
+  it("CPF messages: blank, invalid (masked, never whole), repeated line", () => {
+    const out = readImport("student", sheet([`Ana Souza;;14/03/2008;`, `Bia Souza;755349.401-16;14/03/2008;`, `Caio Souza;12345;14/03/2008;`]), TODAY, digestOf);
+    if (!out.ok) throw new Error(out.message);
+    expect(out.errors.map((e) => e.message)).toEqual([
+      "CPF em branco. O CPF identifica a pessoa.",
+      "CPF inválido: ***.349.401-** não confere.",
+      "CPF inválido: tem 5 dígitos e precisa de 11.",
+    ]);
+    expect(out.errors.map((e) => e.message).join()).not.toContain("755349");
+  });
+
+  it("counts lines, not problems: a line with two bad fields is one failed line", () => {
+    const out = readImport("student", sheet([`Ana Souza;${cpf(1)};14/03/2008;`, "Bi;;31/02/2008;"]), TODAY, digestOf);
+    if (!out.ok) throw new Error(out.message);
+    expect(out.errors.length).toBe(3);
+    expect(failedLines(out.errors)).toBe(1);
+    const plan = planImport({ kind: "student", updateSuspended: false, mode: "upsert", total: out.total, rows: out.rows, errors: out.errors, snapshot: { byDigest: new Map(), emailOwners: new Map(), missingActive: [], activeCount: 0, memberLimit: 10 } });
+    const summary = summarize(plan);
+    expect(summary.failed).toBe(1);
+    expect(summary.errors).toHaveLength(1);
+    expect(summary.errors[0]!.issues).toHaveLength(3);
+    expect(summary.created + summary.updated + summary.unchanged + summary.closed + summary.suspendedInFile + summary.failed).toBe(summary.total);
+  });
+
+  it("a CPF repeated in the file is an error on the later line; a repeated e-mail only a warning (siblings)", () => {
     const out = readImport("student", sheet([`Ana Souza;${cpf(1)};14/03/2008;a@x.com`, `Ana Clone;${cpf(1)};14/03/2008;`, `Caio Lima;${cpf(2)};14/03/2008;A@X.com`]), TODAY, digestOf);
     if (!out.ok) throw new Error(out.message);
-    expect(out.errors).toEqual([
-      { line: 3, field: "cpf", message: expect.stringContaining("linha 2") },
-      { line: 4, field: "email", message: expect.stringContaining("linha 2") },
-    ]);
+    expect(out.errors).toEqual([{ line: 3, name: "Ana Clone", field: "cpf", message: expect.stringContaining("linha 2") }]);
+    expect(out.rows.map((r) => [r.line, r.input.email])).toEqual([[2, "a@x.com"], [4, null]]);
+    expect(out.warnings).toEqual([{ line: 4, name: "Caio Lima", message: expect.stringContaining("linha 2") }]);
   });
 
   it("stops with one message for an xlsx, a missing required column, an empty sheet or too many rows", () => {
@@ -96,7 +143,7 @@ describe("planImport", () => {
   };
   const existing = (r: ValidRow, over: Partial<ExistingMember> = {}): ExistingMember => ({
     id: `id-${r.line}`, kind: "student", status: "active", fullName: r.input.fullName, birthDate: r.input.birthDate, email: null, phone: null,
-    validUntil: null, enrollmentCode: null, course: "Direito", classGroup: null, jobTitle: null, department: null, ...over,
+    validUntil: null, enrollmentCode: null, course: "Direito", classGroup: null, jobTitle: null, department: null, activated: false, ...over,
   });
   const snap = (members: Array<[ValidRow, ExistingMember]>, over: Partial<Snapshot> = {}): Snapshot => ({
     byDigest: new Map(members.map(([r, m]) => [r.digest, m])), emailOwners: new Map(), missingActive: [], activeCount: members.length, memberLimit: 100, ...over,
@@ -114,14 +161,36 @@ describe("planImport", () => {
     expect(plan.suspendedInFile).toEqual([{ id: "id-5", fullName: "Pessoa 5", line: 5 }]);
     expect(plan.suspendedUpdates).toEqual([]);
     expect(plan.closed).toBe(1);
-    expect(plan.errors).toEqual([{ line: 7, field: "cpf", message: expect.stringContaining("funcionário") }]);
+    expect(plan.errors).toEqual([{ line: 7, name: "Pessoa 7", field: "cpf", message: expect.stringContaining("funcionário") }]);
     expect(plan.blocked).toBeNull();
   });
 
-  it("an e-mail owned by another member of the school is a line error", () => {
+  it("an e-mail owned by another member of the school imports without e-mail, with a warning", () => {
     const r = row(2, 1, { email: "ana@x.com" });
     const plan = planImport({ kind: "student", updateSuspended: false, mode: "upsert", total: 1, rows: [r], errors: [], snapshot: snap([], { emailOwners: new Map([["ana@x.com", "someone-else"]]) }) });
-    expect(plan.errors).toEqual([{ line: 2, field: "email", message: expect.any(String) }]);
+    expect(plan.errors).toEqual([]);
+    expect(plan.creates[0]!.input.email).toBeNull();
+    expect(plan.warnings).toEqual([{ line: 2, name: "Pessoa 2", message: expect.stringContaining("ana@x.com") }]);
+  });
+
+  it("name and birth date update for someone who has not activated; an activated person keeps them, with a warning", () => {
+    const [a, b] = [row(2, 1), row(3, 2)];
+    const renamed = (r: ValidRow) => ({ ...r, input: { ...r.input, fullName: "Nome Corrigido", birthDate: "2008-04-15" } });
+    const plan = planImport({
+      kind: "student", updateSuspended: false, mode: "upsert", total: 2, rows: [renamed(a!), renamed(b!)], errors: [],
+      snapshot: snap([[a!, existing(a!)], [b!, existing(b!, { activated: true })]]),
+    });
+    expect(plan.updates).toHaveLength(1);
+    expect(plan.updates[0]).toMatchObject({ id: "id-2", fullName: "Nome Corrigido", cpfMasked: expect.stringContaining("***") });
+    expect(plan.updates[0]!.changes).toEqual([{ label: "Nome", from: "Pessoa 2", to: "Nome Corrigido" }, { label: "Nascimento", from: "14/03/2008", to: "15/04/2008" }]);
+    expect(plan.unchanged).toBe(1);
+    expect(plan.warnings).toEqual([{ line: 3, name: "Nome Corrigido", message: expect.stringContaining("já ativou a conta") }]);
+  });
+
+  it("describes changes without revealing e-mail or phone values", () => {
+    const r = row(2, 1, { classGroup: "3B", email: "novo@x.com" });
+    const plan = planImport({ kind: "student", updateSuspended: false, mode: "upsert", total: 1, rows: [r], errors: [], snapshot: snap([[r, existing(r, { classGroup: "3A" })]]) });
+    expect(plan.updates[0]!.changes).toEqual([{ label: "E-mail", from: null, to: null }, { label: "Turma", from: "3A", to: "3B" }]);
   });
 
   it("full sync suspends active students missing from the file, and any row error blocks it", () => {

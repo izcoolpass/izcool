@@ -11,6 +11,7 @@ import { formatDate, formatInteger } from "@/shared/ui/format";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
 import { Meter } from "@/shared/ui/stats";
 import { changeSchoolStatusAction, correctCoordinatorEmailAction, resendInviteAction } from "../../actions";
+import { AdminMemberList } from "./_member-list";
 
 export const metadata: Metadata = { title: "Escola" };
 
@@ -50,7 +51,8 @@ export default async function SchoolDetailPage({ params, searchParams }: PagePro
   const school = await schoolDetail({ accountId: actor.accountId }, id.data);
   if (!school) notFound();
   const invites = new Map((await inviteStatuses(school.staff.map((s) => s.accountId))).map((i) => [i.accountId, i]));
-  const justCreated = (await searchParams).criada === "1";
+  const query = await searchParams;
+  const justCreated = query.criada === "1";
 
   return (
     <div className="flex flex-col gap-6">
@@ -71,6 +73,7 @@ export default async function SchoolDetailPage({ params, searchParams }: PagePro
           <Meter label="Membros da escola" value={school.members} max={school.memberLimit} tone={school.members >= school.memberLimit * 0.9 ? "warning" : "brand"} />
         </div>
       </Card>
+      <AdminMemberList accountId={actor.accountId} schoolId={school.id} searchParams={query} />
       <Card aria-labelledby="dados">
         <CardHeader id="dados" title="Dados da escola" />
         <div className="mt-4">

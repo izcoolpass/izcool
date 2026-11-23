@@ -24,6 +24,23 @@ export interface MemberPage {
   counts: { all: number; active: number; activated: number; suspended: number; closed: number; memberLimit: number; schoolActive: number };
 }
 
+/** One line of the platform admin's member list of a school (D128). */
+export interface AdminMemberRow {
+  id: string;
+  fullName: string;
+  memberCode: string;
+  kind: RegistrableKind;
+  status: MemberStatus;
+  /** Always masked. */
+  cpfMasked: string;
+  activated: boolean;
+}
+
+export interface AdminMemberPage {
+  rows: AdminMemberRow[];
+  total: number;
+}
+
 export interface MemberDetail extends MemberRow {
   kind: RegistrableKind;
   birthDate: string;

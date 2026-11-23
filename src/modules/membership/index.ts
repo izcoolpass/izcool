@@ -6,6 +6,7 @@ export { JUSTIFICATION_MAX, KIND_LABEL as ERASURE_KIND_LABEL, RETENTION_BATCH, R
 
 // Use cases
 export { changeMemberStatus, createMember } from "./application/members";
+export { adminEditMember, editMember } from "./application/member-edit";
 export { authorizeCpfSearch, revealMemberCpf, revealRequestedCpf } from "./application/cpf-access";
 export { applyImport, previewImport, type ImportSummary } from "./application/imports";
 export { issueActivationCodes, type CodeBatch } from "./application/activation-codes";
@@ -16,11 +17,14 @@ export type { RetentionCandidate, RetentionList } from "./application/ports";
 export { IMPORT_TEMPLATE } from "./domain/csv";
 export type { MemberCardView, MemberDetail, MemberPage, MemberRow, OwnPhotos, PhotoState, QueuedPhoto } from "./application/read-models";
 export type { CardState } from "./domain/card";
+export type { AdminMemberPage, AdminMemberRow } from "./application/read-models";
+export { LOCKED_MESSAGE as MEMBER_LOCKED_MESSAGE, type MemberEditEntry } from "./domain/member-edit";
 
 // Reads (RLS-scoped to the viewer and filtered by the viewer's school) and wiring
 export { listMembers, memberDetail, recentImports, type ImportJobRow } from "./infrastructure/member-queries";
+export { ADMIN_MEMBERS_PAGE_SIZE, adminSchoolMembers } from "./infrastructure/admin-member-queries";
 export { codeCandidates, ownChangeRequests, pendingChangeRequests, type OwnChangeRequest, type PendingChangeRequest } from "./infrastructure/request-queries";
-export { activationUrl, erasureActor, erasureDeps, memberSelf, membershipActor, membershipDeps, photoViewer } from "./infrastructure/wiring";
+export { activationUrl, editHistory, erasureActor, erasureDeps, memberEditDeps, memberSelf, membershipActor, membershipDeps, photoViewer, platformActor } from "./infrastructure/wiring";
 export { runRetentionJob } from "./infrastructure/retention-job";
 export { ownPhotos, photoQueue, QUEUE_PAGE_SIZE } from "./infrastructure/photo-queries";
 export { memberCard } from "./infrastructure/card-queries";
@@ -45,4 +49,7 @@ export { PhotoUploader } from "./ui/photo-uploader";
 export { SavedCardEraser, SavedCardWriter } from "./ui/saved-card";
 export { ImportWizard, type ImportState } from "./ui/import-wizard";
 export { MemberForm } from "./ui/member-form";
+export { MemberEditForm, type MemberEditFormValues } from "./ui/member-edit-form";
+export { memberEditValues } from "./ui/member-edit-values";
+export { MemberEditHistoryCard } from "./ui/member-edit-history";
 export { MEMBER_STATUS_LABEL, MemberStatusBadge, MemberStatusDialog } from "./ui/member-status";

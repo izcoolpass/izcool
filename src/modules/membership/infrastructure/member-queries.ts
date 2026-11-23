@@ -94,14 +94,16 @@ type DetailRecord = RowRecord & {
   job_title: string | null; department: string | null;
 };
 
-export async function memberDetail(viewer: SessionIdentity, schoolId: string, kind: RegistrableKind, memberId: string): Promise<MemberDetail | null> {
+/** `kind` null: either registrable kind (the platform admin opens a card without knowing its kind). Dependents never match. */
+export async function memberDetail(viewer: SessionIdentity, schoolId: string, kind: RegistrableKind | null, memberId: string): Promise<MemberDetail | null> {
   const [r] = await withUserTransaction(viewer, (tx) =>
     tx.execute<DetailRecord>(sql`
       select ${SELECT_ROW}, m.kind, m.cpf_digest, m.birth_date::text as birth_date, m.email::text as email, m.phone,
              m.created_at::text as created_at, m.closed_at::text as closed_at,
              sd.enrollment_code, sd.course, sd.class_group, ed.job_title, ed.department
       ${FROM_MEMBERS}
-       where m.id = ${memberId} and m.school_id = ${schoolId} and m.kind = ${kind}::app.member_kind`),
+       where m.id = ${memberId} and m.school_id = ${schoolId} and m.kind in ('student', 'employee')
+         and (${kind}::text is null or m.kind::text = ${kind}::text)`),
   );
   if (!r) return null;
   return {

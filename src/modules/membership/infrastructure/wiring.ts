@@ -4,11 +4,13 @@ import type { Actor } from "@/modules/identity";
 import { rateLimiter, securityEvents } from "@/modules/security";
 import { analytics } from "@/shared/infrastructure/analytics";
 import { isDemoMode, serverEnv } from "@/shared/infrastructure/env";
+import type { MemberEditDeps, MemberEditHistory, PlatformActor } from "../application/edit-ports";
 import type { ErasureActor, ErasureDeps, MemberSelf, MembershipActor, MembershipDeps, PhotoViewer } from "../application/ports";
 import { activationCodeCrypto, activationCodeStore } from "./activation-code-store";
 import { changeRequestStore } from "./change-request-store";
 import { cpfProtector, requestedValueSealer } from "./cpf-crypto";
 import { importStore, importTokens, sha256Hex } from "./import-store";
+import { memberEditHistory, memberEditStore } from "./member-edit-store";
 import { memberStore } from "./member-store";
 import { photoProcessor, photoStore } from "./photo-store";
 import { erasureStore } from "./privileged-erasure-store";
@@ -57,5 +59,17 @@ export function erasureDeps(): ErasureDeps {
 
 /** Erasure is platform work: only the super admin profile may ask for it (D100). */
 export function erasureActor(actor: Actor): ErasureActor {
+  return { accountId: actor.accountId, requestIp: actor.requestIp, isSuperAdmin: actor.profile.kind === "role" && actor.profile.role === "super_admin" };
+}
+
+/** D128 — what editing a member needs (a separate bag, so the other use cases keep their small one). */
+export function memberEditDeps(): MemberEditDeps {
+  return { store: memberStore, cpf: cpfProtector, limiter: rateLimiter, events: securityEvents, edits: memberEditStore };
+}
+
+export const editHistory: MemberEditHistory = memberEditHistory;
+
+/** D128 — the platform admin editing a member as support; every other profile is refused by the use case. */
+export function platformActor(actor: Actor): PlatformActor {
   return { accountId: actor.accountId, requestIp: actor.requestIp, isSuperAdmin: actor.profile.kind === "role" && actor.profile.role === "super_admin" };
 }
