@@ -389,6 +389,17 @@ recriação da noite. Se alguém gastou uma cortesia (ou estragou um caso) antes
 
 Nada disso mexe na produção: os scripts recusam qualquer banco que não seja o projeto da demonstração.
 
+## 12. Textos legais (Termos, Privacidade, contratos)
+
+Os textos ficam no banco e são editados em **admin.izcool.com.br → Documentos** (D126). Não precisa de PR.
+
+1. Abra o documento, edite o texto e veja a prévia. Formatação: `## Título`, `### Subtítulo`, `- item`, `1. item`, `**negrito**`.
+2. **Salvar rascunho** guarda sem publicar. **Publicar…** mostra um resumo e pede confirmação.
+3. **Vigente a partir de:** hoje vale na hora; uma data futura agenda a versão (só uma agendada por documento; dá para cancelar enquanto ninguém aceitou).
+4. **Pedir novo aceite:** marque em mudança importante. No próximo acesso, quem aceitou a versão anterior vê o texto novo e precisa aceitar para continuar. Correção pequena (vírgula, nome): deixe desmarcado; a versão nova vale para as ativações seguintes.
+5. **Contrato da escola e Termo do parceiro:** a primeira publicação pede o aceite de todas as coordenações (papel de administrador da escola) e de todos os donos de loja no próximo acesso. Publique só o texto revisado pelo advogado.
+6. Versão publicada não muda nem some: cada aceite guarda o hash do texto exato. Para corrigir, publique outra versão.
+
 ## Registro dos testes de restauração
 
 | Data | Backup usado | Quem fez | Resultado |

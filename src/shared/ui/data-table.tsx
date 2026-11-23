@@ -31,7 +31,8 @@ export interface DataTableProps<Row> {
 export function DataTable<Row>({ caption, columns, rows, rowKey, cardTitle, actions, empty }: DataTableProps<Row>) {
   if (rows.length === 0 && empty) return <>{empty}</>;
   return (
-    <div className="@container overflow-hidden rounded-card bg-card shadow-sm ring-1 ring-card-ring">
+    // overflow-x-auto: a wide table scrolls inside its own frame instead of clipping its last column; the page never scrolls sideways.
+    <div className="@container overflow-x-auto rounded-card bg-card shadow-sm ring-1 ring-card-ring">
       <table className="hidden w-full border-collapse text-sm @[600px]:table">
         <caption className="sr-only">{caption}</caption>
         <thead>

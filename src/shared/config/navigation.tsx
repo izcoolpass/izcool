@@ -1,4 +1,4 @@
-import { Briefcase, Building2, Camera, CreditCard, GraduationCap, History, Inbox, KeyRound, LayoutDashboard, MapPin, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserSearch, UsersRound, Wallet } from "lucide-react";
+import { Briefcase, Building2, Camera, CreditCard, FileText, GraduationCap, History, Inbox, KeyRound, LayoutDashboard, MapPin, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserSearch, UsersRound, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Area } from "@/shared/domain/access";
 import type { NavGroup, NavItem } from "@/shared/ui/shell/nav-link";
@@ -64,6 +64,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
         { href: "/admin/contas", label: "Contas", icon: <UserSearch /> },
         { href: "/admin/seguranca", label: "Segurança", icon: <ShieldAlert /> },
         { href: "/admin/auditoria", label: "Auditoria", icon: <ScrollText /> },
+        { href: "/admin/documentos", label: "Documentos", icon: <FileText /> },
         { href: "/admin/retencao", label: "Retenção de dados", icon: <ShieldCheck /> },
       ],
     },

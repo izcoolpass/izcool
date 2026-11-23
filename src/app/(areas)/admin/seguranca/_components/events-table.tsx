@@ -25,9 +25,16 @@ export function ActorCell({ actor }: { actor: ActorRef | null }) {
 export function WhereCell({ row }: { row: Pick<SecurityEventRow, "method" | "path" | "statusCode"> }) {
   if (!row.method && !row.path && row.statusCode === null) return <span className="text-muted-foreground">—</span>;
   return (
-    <span className="tabular break-all text-label-sm">
-      {[row.method, row.path].filter(Boolean).join(" ")}
-      {row.statusCode !== null ? <span className="text-muted-foreground"> · {row.statusCode}</span> : null}
+    // Breaks only at "/" (wbr), never inside a word, and keeps "· 401" together.
+    <span className="tabular text-label-sm">
+      {[row.method, row.path].filter(Boolean).join(" ").split("/").map((part, i) => (
+        <span key={i}>
+          {i > 0 ? <wbr /> : null}
+          {i > 0 ? "/" : ""}
+          {part}
+        </span>
+      ))}
+      {row.statusCode !== null ? <span className="whitespace-nowrap text-muted-foreground"> · {row.statusCode}</span> : null}
     </span>
   );
 }

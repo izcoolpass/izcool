@@ -19,6 +19,7 @@ export const ROUTE_ACCESS: readonly RouteRule[] = [
   { prefix: "/auth/confirm", access: PUBLIC },
   { prefix: "/link-expirado", access: PUBLIC },
   { prefix: "/termos", access: PUBLIC },
+  { prefix: "/termos/proxima", access: PUBLIC }, // D126: the scheduled version, read-only
   { prefix: "/acesso-negado", access: PUBLIC },
   { prefix: "/muitas-tentativas", access: PUBLIC },
   { prefix: "/manutencao", access: PUBLIC },
@@ -41,6 +42,7 @@ export const ROUTE_ACCESS: readonly RouteRule[] = [
   { prefix: "/redefinir-senha", access: SESSION },
   { prefix: "/escolher-perfil", access: SESSION },
   { prefix: "/conta", access: SESSION },
+  { prefix: "/aceite", access: SESSION }, // D126: legal documents to accept; any signed-in role
 
   // Areas
   { prefix: "/admin", access: { kind: "area", areas: ["admin"] } },

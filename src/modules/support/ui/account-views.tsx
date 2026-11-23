@@ -36,12 +36,13 @@ const columns: readonly Column<AccountSummary>[] = [
   { key: "email", header: "E-mail", cell: (a) => <span className="break-all">{a.email}</span> },
   { key: "status", header: "Situação", cell: (a) => <AccountStatusBadge status={a.status} /> },
   { key: "roles", header: "Perfis", cell: (a) => rolesSummary(a.roles, a.memberCount) },
+  { key: "created", header: "Criada em", cell: (a) => <span className="tabular whitespace-nowrap">{formatDate(a.createdAt)}</span> },
 ];
 
-export function AccountResults({ rows, empty }: { rows: readonly AccountSummary[]; empty: React.ReactNode }) {
+export function AccountResults({ rows, empty, caption = "Contas encontradas" }: { rows: readonly AccountSummary[]; empty: React.ReactNode; caption?: string }) {
   return (
     <DataTable
-      caption="Contas encontradas"
+      caption={caption}
       columns={columns}
       rows={rows}
       rowKey={(a) => a.id}

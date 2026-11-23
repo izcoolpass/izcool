@@ -4,6 +4,7 @@ import { counterActor, counterDeps, currentAttendant } from "@/modules/counter";
 import { requireActor, SubmitForm } from "@/modules/identity";
 import { CounterNav } from "@/shared/ui/shell/counter-nav";
 import { CounterShell } from "@/shared/ui/shell/counter-shell";
+import { requireAcceptance } from "../../../_shell/acceptance-gate";
 import { endShiftAction } from "./actions";
 
 /**
@@ -11,6 +12,7 @@ import { endShiftAction } from "./actions";
  * of the live shift and "Encerrar turno". It sits beside the store's panel, not inside it.
  */
 export default async function CounterLayout({ children }: { children: ReactNode }) {
+  await requireAcceptance("parceiro");
   const actor = await requireActor("parceiro");
   const attendant = await currentAttendant(counterDeps(), counterActor(actor));
   return (

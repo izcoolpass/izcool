@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { accountDetailSql, emailTakenSql, partnerIdsSql, recentLoginIpsSql, searchAccountsSql, targetSql } from "@/modules/support/infrastructure/support-queries";
+import { accountDetailSql, emailTakenSql, partnerIdsSql, recentLoginIpsSql, listAccountsSql, searchAccountsSql, targetSql } from "@/modules/support/infrastructure/support-queries";
 import { changeEmailSql, resendInviteSql, setStatusSql, signOutEverywhereSql, unlockAttemptsSql } from "@/modules/support/infrastructure/support-commands";
 import { closeDatabase } from "@/shared/infrastructure/db/connection";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
@@ -350,6 +350,27 @@ describe("support search and detail queries", () => {
   it("caps a search at 30 rows", () =>
     withRollback(async (tx) => {
       expect((await searchAccountsSql(executorFor(tx), { kind: "name", value: "a" })).length).toBeLessThanOrEqual(30);
+    }));
+
+  it("lists newest first with a stable page, a total, a clamped page and an optional filter", () =>
+    withRollback(async (tx) => {
+      const [, target] = users as [string, string];
+      await createAccount(tx, target);
+      const local = `lista${tag()}`;
+      await tx`update app.accounts set full_name = ${`Zeca ${local}`}, created_at = now() + interval '1 day' where id = ${target}`;
+      const ex = executorFor(tx);
+
+      const first = await listAccountsSql(ex, null, 1);
+      expect(first.rows[0]?.id).toBe(target);
+      expect(first.rows.length).toBeLessThanOrEqual(25);
+      expect(first.total).toBeGreaterThanOrEqual(1);
+      const times = first.rows.map((r) => Date.parse(r.createdAt));
+      expect(times).toEqual([...times].sort((a, b) => b - a));
+      const past = await listAccountsSql(ex, null, 99_999);
+      expect(past.page).toBe(past.pageCount);
+      const filtered = await listAccountsSql(ex, { kind: "name", value: local }, 1);
+      expect(filtered.rows.map((r) => r.id)).toEqual([target]);
+      expect(filtered).toMatchObject({ total: 1, page: 1, pageCount: 1 });
     }));
 
   it("detail returns roles with scope names, cards, sessions, events and audit; null when missing", () =>

@@ -28,6 +28,8 @@ export interface AccountSummary {
   status: AccountStatus;
   roles: string[];
   memberCount: number;
+  /** ISO-8601 creation time. */
+  createdAt: string;
 }
 
 export interface AccountRole {
@@ -103,8 +105,18 @@ export interface UnlockPlan {
   partnerIds: readonly string[];
 }
 
+/** One page of the account list, newest first; `page` is the clamped page actually returned. */
+export interface AccountPage {
+  rows: AccountSummary[];
+  total: number;
+  page: number;
+  pageCount: number;
+}
+
 export interface SupportStore {
   search(query: AccountSearch): Promise<AccountSummary[]>;
+  /** The paginated list (newest first), optionally narrowed by the same search as `search`. */
+  list(filter: AccountSearch | null, page: number): Promise<AccountPage>;
   detail(accountId: string): Promise<AccountDetail | null>;
   target(accountId: string): Promise<SupportTarget | null>;
   /** Whether ANOTHER account already has this e-mail (canonical form, D114). */

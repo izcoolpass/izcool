@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { ACTIVATION_DOCUMENTS, LEGAL_DOCUMENTS, legalBody } from "@/modules/privacy";
+import { ACTIVATION_TYPES, effectiveVersionsIn } from "@/modules/privacy";
 import { digest } from "@/shared/infrastructure/crypto/pii";
 import { sha256Hex } from "@/shared/infrastructure/crypto/timing-safe";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
@@ -57,19 +57,15 @@ export async function savePendingClaim(tx: SqlExecutor, accountId: string, match
   return rows.length > 0 ? "saved" : "kept_other";
 }
 
+/** D126: consent is recorded against the versions IN FORCE now (read from the database, never from the code). */
 export async function recordConsents(tx: SqlExecutor, input: ConsentInput): Promise<void> {
   const subject = digest(input.email.trim().toLowerCase(), serverEnv().PII_HMAC_KEY, "subject");
-  for (const type of ACTIVATION_DOCUMENTS) {
-    const { version } = LEGAL_DOCUMENTS[type];
-    const hash = sha256Hex(legalBody(type));
-    await tx.execute(sql`insert into app.legal_documents (doc_type, version, body_hash)
-      values (${type}::app.consent_doc, ${version}, ${hash}) on conflict (doc_type, version) do nothing`);
-    const [stored] = await tx.execute<{ body_hash: string }>(sql`
-      select body_hash from app.legal_documents where doc_type = ${type}::app.consent_doc and version = ${version}`);
-    // An edited text with the same version would make the stored proof lie: refuse loudly.
-    if (stored?.body_hash !== hash) throw new Error(`legal document ${type}@${version} changed without a version bump`);
+  for (const doc of await effectiveVersionsIn(tx, ACTIVATION_TYPES)) {
+    // The stored proof must be the hash of the stored text (the table check enforces it; refuse loudly if it ever lied).
+    if (doc.body === null) throw new Error(`legal document ${doc.docType}@${doc.version} has no stored text to prove consent against`);
+    if (sha256Hex(doc.body) !== doc.bodyHash) throw new Error(`legal document ${doc.docType}@${doc.version} does not match its hash`);
     await tx.execute(sql`insert into app.consents (account_id, subject_digest, doc_type, version, ip, user_agent)
-      values (${input.accountId}, ${subject}, ${type}::app.consent_doc, ${version}, ${input.ip}::inet, ${input.userAgent?.slice(0, 400) ?? null})
+      values (${input.accountId}, ${subject}, ${doc.docType}::app.consent_doc, ${doc.version}, ${input.ip}::inet, ${input.userAgent?.slice(0, 400) ?? null})
       on conflict (account_id, doc_type, version) where account_id is not null do nothing`);
   }
 }

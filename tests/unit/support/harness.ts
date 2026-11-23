@@ -16,6 +16,7 @@ export function makeDeps(overrides: { store?: Partial<SupportDeps["store"]>; aut
   const deps = {
     store: {
       search: vi.fn(async () => []),
+      list: vi.fn(async () => ({ rows: [], total: 0, page: 1, pageCount: 1 })),
       detail: vi.fn(async () => null),
       target: vi.fn(async () => TARGET),
       emailTaken: vi.fn(async () => false),

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireActor, type FormState } from "@/modules/identity";
-import { changeEmailAssisted, resendInvite, searchAccounts, sendPasswordReset, setAccountStatus, signOutEverywhere, supportActor, supportDeps, unlockAttempts, type SearchState } from "@/modules/support";
+import { changeEmailAssisted, resendInvite, searchAccounts, sendPasswordReset, setAccountStatus, signOutEverywhere, supportActor, supportDeps, unlockAttempts, type AccountSearchOutcome } from "@/modules/support";
 import { formText } from "@/shared/kernel/form-data";
 import type { Result } from "@/shared/kernel/result";
 
@@ -47,8 +47,8 @@ export async function unlockAttemptsAction(_: FormState, data: FormData): Promis
   return run(data, BASE, (raw, actor) => unlockAttempts(supportDeps(), actor, raw));
 }
 
-/** The account search is an action, not a GET: the query (a CPF included) never reaches the URL or the logs. */
-export async function searchAccountsAction(_: SearchState, data: FormData): Promise<SearchState> {
+/** A CPF-like search is an action, not a GET: the digits never reach the URL or the logs. Safe text is sent back so the page can filter the list by `?q=`. */
+export async function searchAccountsAction(data: FormData): Promise<Result<AccountSearchOutcome>> {
   const actor = supportActor(await requireActor("admin"));
   return searchAccounts(supportDeps(), actor, formText(data, "q"));
 }
