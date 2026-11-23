@@ -9,12 +9,12 @@
 export const LEGAL_DOCUMENTS = {
   termos_uso: {
     title: "Termos de Uso",
-    version: "2026-09-30",
+    version: "2026-11-22",
     text: [
       "A carteirinha digital é pessoal e intransferível. O uso do benefício exige a apresentação do código de membro ou do CPF no balcão do parceiro, com conferência da foto pelo atendente.",
       "A foto enviada é usada exclusivamente para essa conferência e passa por aprovação da escola. Enquanto não houver foto aprovada, o benefício não é liberado.",
       "Suspensão em cascata: se a matrícula do titular for suspensa ou cancelada, todos os dependentes vinculados a ele são suspensos junto, inclusive os de vagas pagas, sem devolução dos valores já cobrados.",
-      "O desconto é concedido pelo parceiro, não pelo izcool pass. Regras, horários e limites de uso são definidos por cada parceiro e podem mudar.",
+      "O desconto é concedido pelo parceiro, não pela Izcool pass. Regras, horários e limites de uso são definidos por cada parceiro e podem mudar.",
     ],
   },
   privacidade: {
