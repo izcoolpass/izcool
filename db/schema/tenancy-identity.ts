@@ -11,9 +11,21 @@ export const plans = app.table("plans", {
   maxMembers: integer().notNull(),
   monthlyPrice: numeric({ precision: 10, scale: 2 }).notNull(),
   features: jsonb().$type<Record<string, unknown>>().notNull(),
+  description: text(),
   isPublic: boolean().notNull(),
   sortOrder: smallint().notNull(),
   createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/** D132: the single row of platform-level prices and the "show prices on the site" switch (server-only). */
+export const platformPrices = app.table("platform_prices", {
+  id: boolean().primaryKey().default(true),
+  showPublicPrices: boolean().notNull().default(false),
+  dependentPackPrice: numeric({ precision: 10, scale: 2 }),
+  freeDependents: smallint().notNull().default(2),
+  packSize: smallint().notNull().default(2),
+  updatedBy: uuid(),
   updatedAt: updatedAt(),
 });
 

@@ -33,3 +33,10 @@ export { SchoolForm } from "./ui/school-form";
 export { SettingsForm } from "./ui/settings-form";
 export { SchoolStatusBadge, SchoolStatusDialog } from "./ui/school-status-dialog";
 export { CoordinatorEmailDialog } from "./ui/coordinator-email-dialog";
+
+// D133 · the super admin edits a school (support edit with a reason and a history)
+export { adminEditSchool } from "./application/school-edit";
+export type { SchoolEditView } from "./application/edit-ports";
+export { schoolEditStore } from "./infrastructure/school-edit-store";
+export { schoolEditDeps } from "./infrastructure/wiring";
+export { SchoolEditForm } from "./ui/school-edit-form";

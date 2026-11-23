@@ -6,12 +6,14 @@ import { rateLimiter, securityEvents } from "@/modules/security";
 import { isDemoMode } from "@/shared/infrastructure/env";
 import { log } from "@/shared/infrastructure/logger";
 import type { NetworkReportDeps } from "../application/network-report";
+import type { SchoolEditDeps } from "../application/edit-ports";
 import type { TenancyActor, TenancyDeps } from "../application/ports";
 import type { SettingsActor, SettingsDeps } from "../application/settings-ports";
 import { privilegedAuthUsers } from "./privileged-auth-users";
 import { networkSchools } from "./network-queries";
 import { logoFiles } from "./privileged-logo-files";
 import { privilegedSchoolStore } from "./privileged-school-store";
+import { schoolEditStore } from "./school-edit-store";
 import { schoolStatusStore } from "./school-status-store";
 import { logoProcessor, schoolSettingsStore } from "./settings-store";
 
@@ -51,4 +53,9 @@ export function settingsActor(actor: Actor): SettingsActor {
   const p = actor.profile;
   const staff = p.kind === "role" && (p.role === "school_admin" || p.role === "school_staff");
   return { accountId: actor.accountId, requestIp: actor.requestIp, schoolId: staff ? p.schoolId : null, isCoordinator: staff && p.role === "school_admin" };
+}
+
+/** D133: what the super admin's school edit needs. */
+export function schoolEditDeps(): SchoolEditDeps {
+  return { edits: schoolEditStore };
 }

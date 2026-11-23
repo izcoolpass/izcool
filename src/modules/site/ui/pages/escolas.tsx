@@ -1,4 +1,6 @@
 import { BadgeCheck, Briefcase, Camera, GraduationCap, IdCard, Inbox, KeyRound, LayoutDashboard, Settings, Store, Ticket, type LucideIcon } from "lucide-react";
+import { heroImageOf } from "../../domain/content";
+import { getSiteContent } from "../../infrastructure/site-reader";
 import { Cta } from "../cta";
 import { SubHero } from "../hero";
 import { Check, Checks, Feature, Grid, Num, Pill, Section, SectionHead, Split } from "../parts";
@@ -29,20 +31,23 @@ const PANEL: readonly [LucideIcon, string, string][] = [
 ];
 
 export async function SchoolsPage() {
+  const site = await getSiteContent();
+  const c = site.copy;
   return (
     <>
       <SubHero
         active="/escolas"
-        kicker="para escolas"
-        title={"Uma rede de benefícios\n{da sua escola}"}
-        lead="O Izcool pass entrega a carteirinha digital dos alunos e uma rede própria de lojas parceiras, com um painel para a escola cuidar de tudo."
+        kicker={c["escolas.eyebrow"]}
+        title={c["escolas.title"]}
+        lead={c["escolas.subtitle"]}
         actions={
           <>
-            <Pill to="site:/contato" kind="mint">Quero levar para minha escola</Pill>
+            <Pill to="site:/contato" kind="mint">{c["escolas.ctaLabel"]}</Pill>
             <Pill to="demo" kind="ghost">Ver demonstração</Pill>
           </>
         }
         arch={<Checklist />}
+        image={heroImageOf(site, "escolas")}
       />
       <main id="conteudo">
         <Section tone="background" to="night" labelledBy="ganhos">
@@ -84,7 +89,7 @@ export async function SchoolsPage() {
             ))}
           </Grid>
         </Section>
-        <Cta title={"Vamos conversar sobre\na sua escola?"} />
+        <Cta title={c["escolas.finalTitle"]} lead={c["escolas.finalText"]} />
       </main>
     </>
   );

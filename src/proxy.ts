@@ -12,8 +12,8 @@ import {
 import { requestHostKind } from "@/shared/infrastructure/http/request-host";
 import { hasAuthCookie, refreshAuthCookies } from "@/shared/infrastructure/supabase/proxy-session";
 
-/** Private files that set their own `private` browser lifetime (D90, D91). */
-const PRIVATE_FILE_PREFIXES = ["/api/fotos/", "/api/logos/"];
+/** Files that set their own browser lifetime: private ones (D90, D91) and the public site images and icons, which are immutable (D130, D131). */
+const PRIVATE_FILE_PREFIXES = ["/api/fotos/", "/api/logos/", "/api/site-assets/", "/api/brand-icon/"];
 /** Set here and only here: a client-sent copy must never reach the app (M3). */
 const INTERNAL_REQUEST_HEADERS = ["x-nonce", "x-pathname", "x-surface", "content-security-policy"];
 

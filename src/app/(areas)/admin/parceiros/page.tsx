@@ -1,5 +1,6 @@
 import { CirclePause, Store } from "lucide-react";
 import type { Metadata, Route } from "next";
+import Link from "next/link";
 import { requireActor } from "@/modules/identity";
 import { listPartners, listPartnersQuery, PARTNER_ADMIN_TARGETS, PARTNER_STATUS_LABEL, PARTNERS_PAGE_SIZE, type PartnerRow, type PartnerStatus } from "@/modules/partners";
 import { Badge, type BadgeTone } from "@/shared/ui/badge";
@@ -17,7 +18,12 @@ export const metadata: Metadata = { title: "Parceiros" };
 const TONE: Record<PartnerStatus, BadgeTone> = { pending: "info", active: "success", paused: "warning", blocked: "danger" };
 
 const columns: readonly Column<PartnerRow>[] = [
-  { key: "name", header: "Loja", hideOnCard: true, cell: (p) => <span className="font-semibold">{p.tradeName}</span> },
+  { key: "name", header: "Loja", hideOnCard: true, cell: (p) => (
+      <Link href={`/admin/parceiros/${p.id}` as Route} className="font-semibold text-foreground no-underline hover:underline">
+        {p.tradeName}
+      </Link>
+    ),
+  },
   { key: "category", header: "Categoria", cell: (p) => p.category },
   { key: "schools", header: "Escolas", align: "right", cell: (p) => formatInteger(p.schools) },
   { key: "redemptions", header: "Validações (30 dias)", align: "right", cell: (p) => formatInteger(p.redemptions30d) },
@@ -48,7 +54,11 @@ export default async function PartnersPage({ searchParams }: PageProps<"/admin/p
         columns={columns}
         rows={page.rows}
         rowKey={(p) => p.id}
-        cardTitle={(p) => p.tradeName}
+        cardTitle={(p) => (
+          <Link href={`/admin/parceiros/${p.id}` as Route} className="text-foreground no-underline">
+            {p.tradeName}
+          </Link>
+        )}
         actions={(p) => (
           <StatusReasonDialog
             triggerLabel="Alterar situação"

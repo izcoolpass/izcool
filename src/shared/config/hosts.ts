@@ -16,7 +16,7 @@ export interface HostConfig {
   appEnv: AppEnv;
 }
 
-/** Pages the admin address serves besides /admin/**: sign-in and session support, health and third-party pass-throughs. */
+/** Pages the admin address serves besides /admin/**: sign-in and session support, health, the public icon and site-image routes (D130, D131) and third-party pass-throughs. */
 const ADMIN_HOST_PATHS = [
   "/admin",
   "/login",
@@ -30,6 +30,8 @@ const ADMIN_HOST_PATHS = [
   "/acesso-negado",
   "/manutencao",
   "/api/health",
+  "/api/brand-icon",
+  "/api/site-assets",
   "/monitoring",
   "/ingest",
   "/sentry-tunnel",
@@ -84,7 +86,7 @@ export function isAdminPath(pathname: string): boolean {
 export const MARKETING_PATHS = ["/", "/alunos", "/escolas", "/lojas", "/seguranca", "/contato"] as const;
 
 /** D124: what the marketing address serves as it is (files, health, observability pass-throughs). Everything else is an app page or a 404. */
-const MARKETING_PASSTHROUGH = ["/brand", "/icons", "/api/health", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/manutencao", "/monitoring", "/ingest", "/sentry-tunnel"] as const;
+const MARKETING_PASSTHROUGH = ["/brand", "/icons", "/api/health", "/api/brand-icon", "/api/site-assets", "/favicon.ico", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/manutencao", "/monitoring", "/ingest", "/sentry-tunnel"] as const;
 
 /** D124: app pages a visitor may reach by typing them on the marketing address; they go to the app address, path and query kept. */
 export const APP_PATHS_ON_MARKETING = [

@@ -30,6 +30,9 @@ export const ROUTE_ACCESS: readonly RouteRule[] = [
   { prefix: "/site", access: PUBLIC }, // D124: the marketing site; the marketing address rewrites its clean URLs here
   { prefix: "/api/cron", access: PUBLIC }, // Bearer CRON_SECRET, checked in the handler
   { prefix: "/api/health", access: PUBLIC }, // uptime monitors; answers only status, commit and environment
+  { prefix: "/api/site-assets", access: PUBLIC }, // D130: images of the marketing site; only file names the server writes are served
+  { prefix: "/api/brand-icon", access: PUBLIC }, // D131: the icon of an address slot, uploaded or the shipped default
+  { prefix: "/favicon.ico", access: PUBLIC }, // D131: answers with the 32 px icon of the address (the proxy matcher skips it)
   // Rewrites declared in next.config.ts (no file under src/app): the browser reaches Sentry and PostHog
   // through our own origin. Both are also excluded from the proxy matcher, so these entries are the fail-closed backstop.
   { prefix: "/monitoring", access: PUBLIC }, // Sentry tunnel

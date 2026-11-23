@@ -1,4 +1,6 @@
 import { Cake, Check as CheckIcon, DoorOpen, Infinity as InfinityIcon, Mail, Store, Ticket, Zap, type LucideIcon } from "lucide-react";
+import { heroImageOf } from "../../domain/content";
+import { getSiteContent } from "../../infrastructure/site-reader";
 import { Cta } from "../cta";
 import { SubHero } from "../hero";
 import { Chip } from "../mocks-card";
@@ -26,20 +28,23 @@ const SHIFT: readonly [string, string][] = [
 ];
 
 export async function StoresPage() {
+  const site = await getSiteContent();
+  const c = site.copy;
   return (
     <>
       <SubHero
         active="/lojas"
-        kicker="para lojas"
-        title={"Alunos do bairro,\nconferidos no {balcão}"}
-        lead="A loja entra por convite da escola, cria os benefícios e confere o aluno com o CPF ou o código, sem leitor de QR code."
+        kicker={c["lojas.eyebrow"]}
+        title={c["lojas.title"]}
+        lead={c["lojas.subtitle"]}
         actions={
           <>
-            <Pill to="site:/contato" kind="mint">Falar com a gente</Pill>
+            <Pill to="site:/contato" kind="mint">{c["lojas.ctaLabel"]}</Pill>
             <Pill to="demo" kind="ghost">Ver demonstração</Pill>
           </>
         }
         archWidth="w-100"
+        image={heroImageOf(site, "lojas")}
         arch={
           <>
             <CounterMock className="w-85" />
@@ -109,7 +114,7 @@ export async function StoresPage() {
             <HistoryTable />
           </Split>
         </Section>
-        <Cta title={"A escola do seu bairro\njá usa o Izcool pass?"} lead="A loja entra por convite da escola. Se a escola ainda não usa, fale com a gente." primary={["Falar com a gente", "site:/contato"]} />
+        <Cta title={c["lojas.finalTitle"]} lead={c["lojas.finalText"]} primary={["Falar com a gente", "site:/contato"]} />
       </main>
     </>
   );

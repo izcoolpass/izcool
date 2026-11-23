@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { cn } from "@/shared/ui/cn";
 import type { SitePage } from "../domain/links";
@@ -56,8 +57,26 @@ export function HeroArch({ children, width = "w-90", className }: { children: Re
   );
 }
 
+export interface HeroImage {
+  src: string;
+  alt: string;
+}
+
+/** D130: the hero picture the admin uploaded, in the arch's place. Not decorative: it carries the alt text the admin typed. */
+export function HeroPhoto({ image, width = "w-90", className }: { image: HeroImage; width?: string; className?: string }) {
+  return (
+    <div className={cn(CONTAINER, "pointer-events-none absolute inset-y-0 left-0 right-0 -z-10 mx-auto hidden md:block")}>
+      <div className="relative h-full">
+        <div className={cn("absolute top-36 right-0 bottom-0 overflow-hidden rounded-t-full bg-background", width, className)}>
+          <Image src={image.src} alt={image.alt} fill unoptimized sizes="400px" priority className="object-cover" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Hero of a sub page: kicker, h1, lead, actions, and (desktop) an arch holding a mock. */
-export async function SubHero({ active, kicker, title, lead, actions, arch, archWidth, className }: { active: SitePage; kicker: string; title: string; lead?: string; actions?: ReactNode; arch?: ReactNode; archWidth?: string; className?: string }) {
+export async function SubHero({ active, kicker, title, lead, actions, arch, archWidth, image, className }: { active: SitePage; kicker: string; title: string; lead?: string; actions?: ReactNode; arch?: ReactNode; archWidth?: string; image?: HeroImage | undefined; className?: string }) {
   return (
     <Hero
       active={active}
@@ -65,7 +84,7 @@ export async function SubHero({ active, kicker, title, lead, actions, arch, arch
       visual={
         <>
           <HeroShapes />
-          {arch ? <HeroArch {...(archWidth ? { width: archWidth } : {})}>{arch}</HeroArch> : null}
+          {image ? <HeroPhoto image={image} {...(archWidth ? { width: archWidth } : {})} /> : arch ? <HeroArch {...(archWidth ? { width: archWidth } : {})}>{arch}</HeroArch> : null}
         </>
       }
     >

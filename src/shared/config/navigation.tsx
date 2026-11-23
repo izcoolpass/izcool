@@ -1,4 +1,4 @@
-import { Briefcase, Building2, Camera, CreditCard, FileText, GraduationCap, History, Inbox, KeyRound, LayoutDashboard, MapPin, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserSearch, UsersRound, Wallet } from "lucide-react";
+import { BadgeDollarSign, Briefcase, Building2, Camera, CreditCard, FileText, Globe, GraduationCap, History, Image as ImageIcon, Inbox, KeyRound, LayoutDashboard, MapPin, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserSearch, UsersRound, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Area } from "@/shared/domain/access";
 import type { NavGroup, NavItem } from "@/shared/ui/shell/nav-link";
@@ -64,7 +64,20 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
         { href: "/admin/contas", label: "Contas", icon: <UserSearch /> },
       ],
     },
-    { title: "Financeiro", items: [{ href: "/admin/financeiro", label: "Financeiro", icon: <Wallet /> }] },
+    {
+      title: "Financeiro",
+      items: [
+        { href: "/admin/financeiro", label: "Financeiro", icon: <Wallet /> },
+        { href: "/admin/planos", label: "Planos e valores", icon: <BadgeDollarSign /> },
+      ],
+    },
+    {
+      title: "Site e marca",
+      items: [
+        { href: "/admin/site", label: "Página do site", icon: <Globe /> },
+        { href: "/admin/marca", label: "Ícones do site e do app", icon: <ImageIcon /> },
+      ],
+    },
     {
       title: "Segurança e conformidade",
       items: [
