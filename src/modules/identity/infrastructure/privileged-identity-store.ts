@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
 import type { AccountStatus, ActivationMatch, IdentityStore } from "../application/ports";
 import { executorOf } from "@/shared/infrastructure/db/executor";
-import { bindPendingClaim, recordConsents, savePendingClaim } from "./identity-sql";
+import { activateGuardianships, bindPendingClaim, recordConsents, savePendingClaim } from "./identity-sql";
 
 /**
  * Identity writes that have no user-scoped equivalent (the caller is not yet active, or the data is
@@ -37,6 +37,7 @@ export const privilegedIdentityStore: Omit<IdentityStore, "sessionContext"> = {
       if (!activated) return "not_invited" as const;
       await recordConsents(executorOf(tx), input);
       const claim = await bindPendingClaim(executorOf(tx), input.accountId);
+      await activateGuardianships(executorOf(tx), input.accountId);
       await tx.execute(sql`select app.write_audit('account.activate', 'account', ${input.accountId}::uuid, null, null,
         '{"status":"invited"}'::jsonb, '{"status":"active"}'::jsonb, null)`);
       return claim === "bound" ? ("ok_bound" as const) : ("ok" as const);

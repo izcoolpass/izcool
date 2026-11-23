@@ -156,3 +156,25 @@ export const dependentLinks = app.table("dependent_links", {
   requestedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   updatedAt: updatedAt(),
 });
+
+export const GUARDIAN_RELATIONSHIPS = ["mother", "father", "legal_guardian", "other"] as const;
+export const GUARDIANSHIP_STATUSES = ["invited", "active", "revoked"] as const;
+
+/** D134 — a guardian account linked to a student card. Written only by the app on the privileged connection. */
+export const guardianships = app.table("guardianships", {
+  id: uuid().primaryKey().defaultRandom(),
+  schoolId: uuid().notNull(),
+  memberId: uuid().notNull(),
+  memberKind: memberKind().notNull().default("student"),
+  guardianAccountId: uuid().notNull(),
+  guardianName: text().notNull(),
+  relationship: text().$type<(typeof GUARDIAN_RELATIONSHIPS)[number]>().notNull(),
+  status: text().$type<(typeof GUARDIANSHIP_STATUSES)[number]>().notNull().default("invited"),
+  createdBy: uuid(),
+  activatedAt: timestamp({ withTimezone: true }),
+  revokedAt: timestamp({ withTimezone: true }),
+  revokedBy: uuid(),
+  revokeReason: text(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});

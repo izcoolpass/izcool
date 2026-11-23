@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Outcome of one delivery attempt, as the outbox worker settles it. `code` tags a failure the operator should see as an event. */
 export type NoticeOutcome = { kind: "sent" } | { kind: "retry"; error: string } | { kind: "failed"; error: string; code?: "not_configured" };
 
-export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed", "site_contact"] as const;
+export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed", "site_contact", "guardian_linked"] as const;
 
 /** `email.notice` rows in `app.outbox`: who gets it (one address or a short list), what it is, and the values the template needs. */
 export const noticePayload = z.object({
@@ -103,6 +103,21 @@ function mfaChangedMail(data: Record<string, string>, siteUrl: string): NoticeMa
   return { subject: title, html, text };
 }
 
+/** D134: a live account was linked as responsável of a student; the child is named by first name only. */
+function guardianLinkedMail(data: Record<string, string>, siteUrl: string): NoticeMail | null {
+  const child = oneLine(data.childFirstName, 60);
+  if (!child) return null;
+  const school = oneLine(data.schoolName, 120);
+  const title = `Você agora pode abrir a carteirinha de ${child} no Izcool pass`;
+  const lines = [
+    `${school ? `A escola ${school} vinculou` : "A escola vinculou"} a sua conta como responsável por ${child}.`,
+    "Entre com o seu e-mail e a sua senha e escolha a carteirinha no menu Trocar perfil.",
+    `Se você não reconhece este vínculo, fale com a escola ou com ${SUPPORT_CONTACT}.`,
+  ];
+  const { html, text } = page(siteUrl, title, lines, { url: `${siteUrl.replace(/\/+$/, "")}/login`, label: "Entrar no Izcool pass" });
+  return { subject: title, html, text };
+}
+
 /** D124: a message from the site's contact form, to the team. Every value is the visitor's, so each goes through `oneLine`/escape. */
 function siteContactMail(data: Record<string, string>, siteUrl: string): NoticeMail | null {
   const school = oneLine(data.school, 120);
@@ -133,6 +148,8 @@ export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail
       return mfaChangedMail(payload.data, siteUrl);
     case "site_contact":
       return siteContactMail(payload.data, siteUrl);
+    case "guardian_linked":
+      return guardianLinkedMail(payload.data, siteUrl);
     default:
       return accountNotice(payload.kind, siteUrl);
   }

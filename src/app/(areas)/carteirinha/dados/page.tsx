@@ -16,7 +16,7 @@ export default async function MyDataPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Corrigir meus dados" description="Nome ou CPF errado na carteirinha? Peça a correção: a escola confere e responde por aqui." />
+      <PageHeader title="Corrigir meus dados" description="Nome, CPF ou data de nascimento errados na carteirinha? Peça a correção: a escola confere e responde por aqui." />
       <Card>
         <ChangeRequestForm action={requestChangeAction} />
       </Card>

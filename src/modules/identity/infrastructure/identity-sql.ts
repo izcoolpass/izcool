@@ -69,3 +69,25 @@ export async function recordConsents(tx: SqlExecutor, input: ConsentInput): Prom
       on conflict (account_id, doc_type, version) where account_id is not null do nothing`);
   }
 }
+
+/**
+ * D134: accepting the invite activates the guardianships the school created for this account (one
+ * `guardianship.activated` audit row each, ids and relationship only, never the name or e-mail).
+ * Returns how many were activated. A ward no longer open is left as invited.
+ */
+export async function activateGuardianships(tx: SqlExecutor, accountId: string): Promise<number> {
+  const rows = await tx.execute<{ id: string; school_id: string; member_id: string; relationship: string }>(sql`
+    update app.guardianships g set status = 'active', activated_at = now()
+      from app.members m
+      join app.schools s on s.id = m.school_id
+     where g.guardian_account_id = ${accountId} and g.status = 'invited'
+       and m.id = g.member_id and m.school_id = g.school_id
+       -- A ward that is already closed or past 18 is not opened by a late invite (and its audit row would be out of scope).
+       and app_private.ward_is_open('active', m.status, m.birth_date, s.time_zone)
+    returning g.id, g.school_id, g.member_id, g.relationship`);
+  for (const g of rows) {
+    await tx.execute(sql`select app.write_audit('guardianship.activated', 'guardianship', ${g.id}::uuid, ${g.school_id}::uuid, null, null,
+      ${JSON.stringify({ member_id: g.member_id, relationship: g.relationship })}::text::jsonb, null)`);
+  }
+  return rows.length;
+}

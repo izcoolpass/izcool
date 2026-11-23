@@ -86,8 +86,12 @@ teste), planos e valores (chave "mostrar preços no site" desligada), Financeiro
 edição de escolas e parceiros pelo admin com motivo e quadro de alterações. Produção precisa das migrações
 `20261123000400`, `20261123000500` e `20261123000600` antes do código.
 
-Próximo, PR C: responsável (até 2 por aluno, confirmado pela escola, pode enviar foto e pedir correção, acesso até
-os 18 anos do aluno), com seletor "Qual carteirinha abrir?"; o aluno menor também pode ter login próprio.
+Rodada de 2026-11-24, PR C (D134): responsável (até 2 por aluno, ligado pela escola, convite ou ativação na hora,
+abre a carteirinha do filho, envia foto e pede correção, acesso até os 18 anos). Produção precisa da migração
+`20261124000100` antes do código.
+
+Próximo, PR D: colunas de responsável no CSV e pedido "sou responsável por…" feito pelo pai; no app e na demo,
+tabelas que se ajustam à largura e menus em seções como no admin.
 
 ## Semana seguinte ao piloto (DevOps)
 

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireActor, type FormState } from "@/modules/identity";
 import { applyImport, changeMemberStatus, createMember, editMember, memberEditDeps, issueActivationCodes, membershipActor, membershipDeps, previewImport, revealMemberCpf, revealRequestedCpf, reviewChangeRequest, reviewPhoto, stashCpfSearch, type CodeBatchState, type ImportState } from "@/modules/membership";
+import { addGuardian, guardianActor, guardianshipDeps, resendGuardianInvite, revokeGuardian } from "@/modules/guardianship";
 import { offerModerator, offersDeps, reviewBenefit } from "@/modules/offers";
 import { changePartnershipAsSchool, inviteStore, partnersDeps, schoolPartnersActor } from "@/modules/partners";
 import { removeSchoolLogo, settingsActor, settingsDeps, updateSchoolSettings, uploadSchoolLogo } from "@/modules/tenancy";
@@ -163,5 +164,29 @@ export async function schoolPartnershipAction(_: FormState, data: FormData): Pro
 export async function reviewBenefitAction(_: FormState, data: FormData): Promise<FormState> {
   const result = await reviewBenefit(offersDeps(), offerModerator(await requireActor("escola")), { benefitId: formText(data, "benefitId"), decision: formText(data, "decision"), note: formText(data, "note") });
   if (result.success) revalidatePath("/escola", "layout"); // the list and the mark in the menu
+  return result;
+}
+
+/** D134 — the school links a responsável to one of its students (active at once, or an invite by e-mail). */
+export async function addGuardianAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = guardianActor(await requireActor("escola"));
+  const result = await addGuardian(guardianshipDeps(), actor, { memberId: formText(data, "memberId"), fullName: formText(data, "fullName"), email: formText(data, "email"), relationship: formText(data, "relationship") });
+  if (result.success) revalidatePath("/escola/alunos", "layout");
+  return result;
+}
+
+/** D134 — the school ends a link; the reason is mandatory. */
+export async function revokeGuardianAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = guardianActor(await requireActor("escola"));
+  const result = await revokeGuardian(guardianshipDeps(), actor, { guardianshipId: formText(data, "guardianshipId"), reason: formText(data, "reason") });
+  if (result.success) revalidatePath("/escola/alunos", "layout");
+  return result;
+}
+
+/** D134 — resends the invite of a link still waiting. */
+export async function resendGuardianAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = guardianActor(await requireActor("escola"));
+  const result = await resendGuardianInvite(guardianshipDeps(), actor, { guardianshipId: formText(data, "guardianshipId") });
+  if (result.success) revalidatePath("/escola/alunos", "layout");
   return result;
 }

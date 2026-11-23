@@ -19,9 +19,12 @@ export default async function ChooseProfilePage({ searchParams }: PageProps<"/es
   const { profiles } = state.context;
   if (profiles.length === 1) redirect(homeFor(areaOf(profiles[0]!), next) as Route);
 
+  // D134: a login that only opens cards (own, dependent or a ward's) is asked which card, not which role.
+  const onlyCards = profiles.length > 0 && profiles.every((p) => p.kind !== "role");
+  const heading = profiles.length === 0 ? "Nenhum acesso ativo" : onlyCards ? "Qual carteirinha você quer abrir?" : "Como você quer entrar?";
   return (
     <>
-      <AuthHeading title={profiles.length ? "Como você quer entrar?" : "Nenhum acesso ativo"} description={`Olá, ${state.context.account.fullName.split(" ")[0]}.`} />
+      <AuthHeading title={heading} description={`Olá, ${state.context.account.fullName.split(" ")[0]}.`} />
       {profiles.length ? (
         <ProfilePicker profiles={profiles} action={selectProfileAction} next={next} />
       ) : (
