@@ -2,7 +2,7 @@
 
 import { Upload } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
-import { DropZone as AriaDropZone, FileTrigger, type FileDropItem } from "react-aria-components";
+import { Button as AriaButton, DropZone as AriaDropZone, FileTrigger, type FileDropItem } from "react-aria-components";
 import { cn } from "./cn";
 
 export interface DropZoneProps {
@@ -59,9 +59,9 @@ export function DropZone({ name, accept, maxBytes, title, hint, onFile, errors, 
       >
         <Upload aria-hidden className="size-7 text-brand-text" />
         <FileTrigger acceptedFileTypes={[...accept]} onSelect={(files) => take(files?.[0] ?? null)}>
-          <button type="button" className="font-semibold text-brand-text underline underline-offset-2">
+          <AriaButton className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-brand-text underline underline-offset-2 outline-none data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-focus">
             {title}
-          </button>
+          </AriaButton>
         </FileTrigger>
         <p>{fileName ? `Selecionado: ${fileName}` : hint}</p>
       </AriaDropZone>

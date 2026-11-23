@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
-import type { ExistingMember, ImportMode, ImportPlan, Snapshot, ValidRow } from "../domain/import-plan";
+import { failedLines, type ExistingMember, type ImportMode, type ImportPlan, type Snapshot, type ValidRow } from "../domain/import-plan";
 import type { RegistrableKind } from "../domain/member";
 
 /**
@@ -14,7 +14,7 @@ const json = (value: unknown) => sql`${JSON.stringify(value)}::text::jsonb`;
 type ExistingRecord = {
   id: string; cpf_digest: string; kind: ExistingMember["kind"]; status: ExistingMember["status"]; full_name: string; birth_date: string;
   email: string | null; phone: string | null; valid_until: string | null; enrollment_code: string | null; course: string | null;
-  class_group: string | null; job_title: string | null; department: string | null;
+  class_group: string | null; job_title: string | null; department: string | null; activated: boolean;
 };
 
 export async function loadSnapshotSql(tx: SqlExecutor, schoolId: string, kind: RegistrableKind, mode: ImportMode, rows: readonly ValidRow[]): Promise<Snapshot> {
@@ -22,7 +22,8 @@ export async function loadSnapshotSql(tx: SqlExecutor, schoolId: string, kind: R
   const emails = json(rows.flatMap((r) => (r.input.email ? [r.input.email] : [])));
   const matched = await tx.execute<ExistingRecord>(sql`
     select m.id, m.cpf_digest, m.kind, m.status, m.full_name, m.birth_date::text as birth_date, lower(m.email::text) as email, m.phone,
-           m.valid_until::text as valid_until, sd.enrollment_code, sd.course, sd.class_group, ed.job_title, ed.department
+           m.valid_until::text as valid_until, sd.enrollment_code, sd.course, sd.class_group, ed.job_title, ed.department,
+           m.account_id is not null as activated
       from app.members m
       left join app.student_details sd on sd.member_id = m.id
       left join app.employee_details ed on ed.member_id = m.id
@@ -43,7 +44,7 @@ export async function loadSnapshotSql(tx: SqlExecutor, schoolId: string, kind: R
   return {
     byDigest: new Map(matched.map((m) => [m.cpf_digest, {
       id: m.id, kind: m.kind, status: m.status, fullName: m.full_name, birthDate: m.birth_date, email: m.email, phone: m.phone,
-      validUntil: m.valid_until, enrollmentCode: m.enrollment_code, course: m.course, classGroup: m.class_group, jobTitle: m.job_title, department: m.department,
+      validUntil: m.valid_until, enrollmentCode: m.enrollment_code, course: m.course, classGroup: m.class_group, jobTitle: m.job_title, department: m.department, activated: m.activated,
     }])),
     emailOwners: new Map(owners.map((o) => [o.email, o.id])),
     missingActive: missing.map((m) => ({ id: m.id, fullName: m.full_name })),
@@ -120,7 +121,7 @@ export async function applyPlanSql(
   const [job] = await tx.execute<{ id: string }>(sql`
     insert into app.import_jobs (school_id, kind, mode, status, filename, total, created, updated, reactivated, unchanged, closed, suspended, failed, created_by)
     values (${schoolId}, ${kind}::app.import_kind, ${meta.mode}::app.import_mode, 'applied', ${meta.filename}, ${plan.total}, ${plan.creates.length},
-            ${plan.updates.length + plan.suspendedUpdates.length}, 0, ${plan.unchanged}, ${plan.closed}, ${plan.suspensions.length}, ${plan.errors.length}, ${accountId})
+            ${plan.updates.length + plan.suspendedUpdates.length}, 0, ${plan.unchanged}, ${plan.closed}, ${plan.suspensions.length}, ${failedLines(plan.errors)}, ${accountId})
     returning id`);
   if (!job) throw new Error("import job insert returned no row");
   if (plan.errors.length > 0) {
@@ -130,6 +131,6 @@ export async function applyPlanSql(
              as r(line int, field text, message text)`);
   }
   await tx.execute(sql`select app.write_audit('member.import', 'import_job', ${job.id}::uuid, ${schoolId}::uuid, null, null,
-    ${JSON.stringify({ kind, mode: meta.mode, total: plan.total, created: plan.creates.length, updated: plan.updates.length, suspended_updated: plan.suspendedUpdates.length, suspended_kept: plan.suspendedInFile.length, suspended: plan.suspensions.length, failed: plan.errors.length })}::text::jsonb, null)`);
+    ${JSON.stringify({ kind, mode: meta.mode, total: plan.total, created: plan.creates.length, updated: plan.updates.length, suspended_updated: plan.suspendedUpdates.length, suspended_kept: plan.suspendedInFile.length, suspended: plan.suspensions.length, failed: failedLines(plan.errors), warnings: plan.warnings.length })}::text::jsonb, null)`);
   return job.id;
 }

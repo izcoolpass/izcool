@@ -103,7 +103,10 @@ describe("correction requests (US3.4)", () => {
     expect(changeRequestInput.parse({ field: "full_name", value: "  Ana   Souza " })).toEqual({ field: "full_name", value: "Ana Souza" });
     expect(changeRequestInput.safeParse({ field: "cpf", value: "111.111.111-11" }).success).toBe(false);
     expect(changeRequestInput.safeParse({ field: "full_name", value: "Al" }).success).toBe(false);
-    expect(changeRequestInput.safeParse({ field: "birth_date", value: "01/01/2000" }).success).toBe(false);
+    expect(changeRequestInput.parse({ field: "birth_date", value: "05/03/2008" })).toEqual({ field: "birth_date", value: "2008-03-05" });
+    expect(changeRequestInput.safeParse({ field: "birth_date", value: "31/02/2000" }).success).toBe(false);
+    expect(changeRequestInput.safeParse({ field: "birth_date", value: "01/01/1850" }).success).toBe(false);
+    expect(changeRequestInput.safeParse({ field: "phone", value: "01/01/2000" }).success).toBe(false);
   });
 
   it("a member files a sealed request for the active card only", async () => {
@@ -127,6 +130,25 @@ describe("correction requests (US3.4)", () => {
       success: false,
       error: { code: "PRECONDITION_FAILED", message: "Sua carteirinha não está ativa. Fale com a escola para corrigir seus dados." },
     });
+  });
+
+  it("a birth date request is sealed as an ISO day and refuses the future", async () => {
+    const d = deps({ now: () => Date.UTC(2026, 10, 23) });
+    expect(await requestChange(d, SELF, { field: "birth_date", value: "05/03/2008" })).toEqual({ success: true, data: { field: "birth_date" } });
+    expect(d.requests.create).toHaveBeenCalledWith(SELF, "birth_date", "rv-2008-03-05");
+    const future = await requestChange(d, SELF, { field: "birth_date", value: "05/03/2030" });
+    expect(future).toMatchObject({ success: false, error: { code: "VALIDATION_FAILED", fields: { value: [expect.any(String)] } } });
+  });
+
+  it("approving a birth date correction hands the stored ISO day to the card", async () => {
+    let correction: MemberCorrection | null = null;
+    const approve = vi.fn(async (_s: string, _r: string, _a: unknown, build: (f: "birth_date", v: string) => MemberCorrection) => {
+      correction = build("birth_date", "rv-2008-03-05");
+      return "ok" as const;
+    });
+    const d = deps({ requests: { create: vi.fn(), approve, reject: vi.fn(), revealRequestedCpf: vi.fn() } });
+    await reviewChangeRequest(d, STAFF, { requestId: REQUEST, decision: "approve", reason: "" });
+    expect(correction).toEqual({ field: "birth_date", birthDate: "2008-03-05" });
   });
 
   it("approving a CPF correction re-seals the opened value and digests it for the registry", async () => {

@@ -34,6 +34,13 @@ async function auditDecision(tx: SqlExecutor, schoolId: string, requestId: strin
     ${JSON.stringify({ request_id: requestId, field: request.field, status })}::text::jsonb, ${reason})`);
 }
 
+function applyCorrection(change: MemberCorrection, memberId: string, schoolId: string) {
+  const where = sql`where id = ${memberId} and school_id = ${schoolId} returning id`;
+  if (change.field === "cpf") return sql`update app.members set cpf_digest = ${change.cpfDigest}, cpf_ciphertext = ${change.cpfSealed} ${where}`;
+  if (change.field === "birth_date") return sql`update app.members set birth_date = ${change.birthDate}::date ${where}`;
+  return sql`update app.members set full_name = ${change.fullName} ${where}`;
+}
+
 /** Lock → apply the correction to the card → decide → audit. A CPF already used in the school raises 23505. */
 export async function approveChangeRequestSql(
   tx: SqlExecutor,
@@ -44,11 +51,7 @@ export async function approveChangeRequestSql(
   const request = await lockRequest(tx, schoolId, requestId);
   if (typeof request === "string") return request;
   const change = correction(request.field, request.requested_value_ciphertext);
-  const updated = change.field === "cpf"
-    ? await tx.execute(sql`update app.members set cpf_digest = ${change.cpfDigest}, cpf_ciphertext = ${change.cpfSealed}
-        where id = ${request.member_id} and school_id = ${schoolId} returning id`)
-    : await tx.execute(sql`update app.members set full_name = ${change.fullName}
-        where id = ${request.member_id} and school_id = ${schoolId} returning id`);
+  const updated = await tx.execute(applyCorrection(change, request.member_id, schoolId));
   if (updated.length === 0) return "not_found";
   await tx.execute(sql`update app.change_requests set status = 'approved' where id = ${requestId} and school_id = ${schoolId}`);
   await auditDecision(tx, schoolId, requestId, request, "approved", null);

@@ -1,8 +1,10 @@
+import { Pencil } from "lucide-react";
+import type { Route } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { z } from "zod";
 import { requireActor } from "@/modules/identity";
-import { CpfReveal, memberDetail, MemberStatusBadge, MemberStatusDialog, membershipActor, type MemberDetail, type RegistrableKind } from "@/modules/membership";
+import { CpfReveal, editHistory, MemberEditHistoryCard, memberDetail, MemberStatusBadge, MemberStatusDialog, membershipActor, type MemberDetail, type RegistrableKind } from "@/modules/membership";
 import { formatBrPhone } from "@/shared/domain/phone";
 import { Alert } from "@/shared/ui/alert";
 import { ButtonLink } from "@/shared/ui/button-link";
@@ -47,6 +49,7 @@ export async function MemberDetailPage({ kind, params, searchParams }: {
   if (!schoolId || !id.success) notFound();
   const member = await memberDetail({ accountId: actor.accountId }, schoolId, kind, id.data);
   if (!member) notFound();
+  const history = await editHistory.forMember({ accountId: actor.accountId }, member.id);
   const copy = MEMBER_AREA[kind];
   const justCreated = (await searchParams).criado === "1";
 
@@ -56,7 +59,12 @@ export async function MemberDetailPage({ kind, params, searchParams }: {
       <PageHeader
         title={member.fullName}
         description={<span className="flex flex-wrap gap-2"><MemberStatusBadge status={member.status} /><PhotoBadge state={member.photo} /><AccessBadge activated={member.activated} /></span>}
-        actions={<MemberStatusDialog memberId={member.id} memberName={member.fullName} kind={kind} status={member.status} action={changeMemberStatusAction} />}
+        actions={
+          <>
+            <ButtonLink href={`${copy.base}/${member.id}/editar` as Route} variant="secondary"><Pencil aria-hidden />Editar</ButtonLink>
+            <MemberStatusDialog memberId={member.id} memberName={member.fullName} kind={kind} status={member.status} action={changeMemberStatusAction} />
+          </>
+        }
       />
       {justCreated ? (
         <Alert tone="success" title={`Cadastro criado: ${member.memberCode}`} action={<ButtonLink href="/escola/codigos" variant="secondary" size="sm">Gerar códigos de ativação</ButtonLink>}>
@@ -89,6 +97,7 @@ export async function MemberDetailPage({ kind, params, searchParams }: {
           <Facts rows={linkRows(member)} />
         </div>
       </Card>
+      <MemberEditHistoryCard entries={history} />
     </div>
   );
 }

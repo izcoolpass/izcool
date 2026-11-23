@@ -32,11 +32,13 @@ export interface OwnChangeRequest {
   reviewedAt: string | null;
 }
 
-/** The requested value as it may be shown: a name as typed, a CPF masked. Unreadable ⇒ a neutral dash. */
+const day = (iso: string) => iso.split("-").reverse().join("/");
+
+/** The requested value as it may be shown: a name as typed, a CPF masked, a birth date as dd/mm/aaaa. Unreadable ⇒ a neutral dash. */
 function shownValue(field: ChangeField, sealed: string): string {
   try {
     const value = requestedValueSealer.open(sealed);
-    return field === "cpf" ? maskCpf(value) : value;
+    return field === "cpf" ? maskCpf(value) : field === "birth_date" ? day(value) : value;
   } catch (error) {
     log.warn("change request value did not decrypt", { reason: error instanceof Error ? error.message : "unknown" });
     return "—";
@@ -47,9 +49,9 @@ export async function pendingChangeRequests(viewer: SessionIdentity, schoolId: s
   const rows = await withUserTransaction(viewer, (tx) =>
     tx.execute<{
       id: string; member_id: string; kind: PendingChangeRequest["memberKind"]; full_name: string; member_code: string;
-      cpf_ciphertext: string; field: ChangeField; requested_value_ciphertext: string; created_at: string;
+      cpf_ciphertext: string; birth_date: string; field: ChangeField; requested_value_ciphertext: string; created_at: string;
     }>(sql`
-      select r.id, r.member_id, m.kind, m.full_name, m.member_code, m.cpf_ciphertext, r.field, r.requested_value_ciphertext,
+      select r.id, r.member_id, m.kind, m.full_name, m.member_code, m.cpf_ciphertext, m.birth_date::text as birth_date, r.field, r.requested_value_ciphertext,
              r.created_at::text as created_at
         from app.change_requests r
         join app.members m on m.id = r.member_id and m.school_id = r.school_id
@@ -59,7 +61,7 @@ export async function pendingChangeRequests(viewer: SessionIdentity, schoolId: s
   );
   return rows.map((r) => ({
     id: r.id, memberId: r.member_id, memberKind: r.kind, fullName: r.full_name, memberCode: r.member_code, field: r.field,
-    current: r.field === "cpf" ? maskedCpfOf(r.cpf_ciphertext) : r.full_name,
+    current: r.field === "cpf" ? maskedCpfOf(r.cpf_ciphertext) : r.field === "birth_date" ? day(r.birth_date) : r.full_name,
     requested: shownValue(r.field, r.requested_value_ciphertext),
     createdAt: r.created_at,
   }));

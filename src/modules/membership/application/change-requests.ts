@@ -1,4 +1,5 @@
 import { RATE_LIMITS } from "@/modules/security";
+import { parseBirthDate } from "@/shared/domain/date";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { CHANGE_FIELD_NOUN, changeRequestInput, reviewInput, type ChangeField } from "../domain/change-request";
 import type { MemberSelf, MembershipActor, MembershipDeps } from "./ports";
@@ -8,7 +9,7 @@ const REQUEST_RULES = { account: RATE_LIMITS.changeRequestAccount, school: RATE_
 const REVIEW_RULES = { account: RATE_LIMITS.memberWriteAccount, school: RATE_LIMITS.memberWriteSchool };
 
 /**
- * US3.4 — a member asks the school to correct the name or CPF of their OWN card. The card is the
+ * US3.4 — a member asks the school to correct the name, CPF or birth date of their OWN card. The card is the
  * active profile's; RLS re-checks it. The requested value is sealed before it reaches the DB.
  */
 export async function requestChange(deps: MembershipDeps, self: MemberSelf, raw: { field: string; value: string }): Promise<Result<{ field: ChangeField }>> {
@@ -19,6 +20,11 @@ export async function requestChange(deps: MembershipDeps, self: MemberSelf, raw:
   const parsed = changeRequestInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
   const { field, value } = parsed.data;
+  // A birth date cannot be in the future. The member has no school session to ask the school its day, so UTC is used (at most a day off).
+  if (field === "birth_date" && !parseBirthDate(value, new Date(deps.now()).toISOString().slice(0, 10))) {
+    const message = "Informe uma data de nascimento válida (dd/mm/aaaa).";
+    return fail("VALIDATION_FAILED", { message, fields: { value: [message] } });
+  }
   const outcome = await deps.requests.create({ ...self, memberId, schoolId }, field, deps.requestedValue.seal(value));
   if (outcome === "forbidden") return fail("FORBIDDEN");
   if (outcome === "field_pending") {
@@ -47,9 +53,8 @@ export async function reviewChangeRequest(deps: MembershipDeps, actor: Membershi
     ? await deps.requests.reject(schoolId, input.requestId, input.reason, actor)
     : await deps.requests.approve(schoolId, input.requestId, actor, (field, sealed) => {
         const value = deps.requestedValue.open(sealed);
-        return field === "cpf"
-          ? { field, cpfDigest: deps.cpf.digest(value), cpfSealed: deps.cpf.seal(value) }
-          : { field, fullName: value };
+        if (field === "cpf") return { field, cpfDigest: deps.cpf.digest(value), cpfSealed: deps.cpf.seal(value) };
+        return field === "birth_date" ? { field, birthDate: value } : { field, fullName: value };
       });
   if (outcome === "not_found") return fail("NOT_FOUND");
   if (outcome === "already_decided") return fail("CONFLICT", { message: "Este pedido já foi decidido por outra pessoa da escola." });

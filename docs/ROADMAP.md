@@ -74,6 +74,17 @@ Rodada de 2026-11-23 (D125, D126): e-mail de suporte `contato@izcool.com.br`; te
 (versões agendadas, novo aceite, contratos da escola e do parceiro), indicador da cadeia de auditoria e filtros
 recolhíveis em Segurança e Auditoria. Produção precisa da migração `20261123000100` antes do código.
 
+Rodada de 2026-11-23, PR A (D127–D129): menu do admin em seções, pasta `docs/stitch/` removida, edição de
+alunos e funcionários pela escola e pelo super admin com quadro de alterações, data de nascimento nos pedidos de
+correção, importação que conserta e-mails e CPFs estragados pelo Excel e prévia legível. Produção precisa da
+migração `20261123000300` antes do código. A cadeia de auditoria do banco de TESTE está quebrada no registro 121
+(cortesia de 21/11) e o teste `legal-documents` falha por uma versão publicada no admin de teste: dados do banco
+de teste, a investigar.
+
+Próximo, PR B: configurações do site (textos, imagens), favicons por endereço, planos e valores no admin (com
+"mostrar no site"), edição de escolas e parceiros pelo admin com autoria. Depois (PR C, a decidir com o dono):
+login compartilhado entre irmãos e dependentes.
+
 ## Semana seguinte ao piloto (DevOps)
 
 1. **Backup diário no R2** e verificação depois de cada publicação: `.github/workflows/backup.yml` e

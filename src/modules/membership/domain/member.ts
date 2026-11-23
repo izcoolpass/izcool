@@ -42,14 +42,14 @@ export const STATUSES_BY_KIND: Record<RegistrableKind, readonly MemberStatus[]> 
   employee: ["active", "suspended", "dismissed"],
 };
 
-const optionalText = (max: number) =>
+export const optionalText = (max: number) =>
   z
     .string()
     .transform(singleLineText)
     .pipe(z.string().max(max, `Use no máximo ${max} caracteres.`))
     .transform((v) => (v === "" ? null : v));
 
-const common = (today: string) => ({
+export const memberFields = (today: string) => ({
   fullName: z
     .string()
     .transform(singleLineText)
@@ -92,7 +92,7 @@ const common = (today: string) => ({
 export function memberInput(today: string) {
   const student = z.object({
     kind: z.literal("student"),
-    ...common(today),
+    ...memberFields(today),
     enrollmentCode: optionalText(60),
     course: optionalText(120),
     classGroup: optionalText(60),
@@ -107,7 +107,7 @@ export function memberInput(today: string) {
   });
   const employee = z.object({
     kind: z.literal("employee"),
-    ...common(today),
+    ...memberFields(today),
     jobTitle: optionalText(80),
     department: optionalText(80),
   });

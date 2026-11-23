@@ -8,3 +8,8 @@ export function formText(data: FormData, name: string): string {
 export function formChecked(data: FormData, name: string): boolean {
   return data.get(name) !== null;
 }
+
+/** Only the named fields the form actually carried: an absent key means "not on the form", unlike a blank one. */
+export function formTexts(data: FormData, names: readonly string[]): Record<string, string> {
+  return Object.fromEntries(names.filter((name) => data.has(name)).map((name) => [name, formText(data, name)]));
+}

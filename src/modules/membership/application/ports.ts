@@ -105,7 +105,10 @@ export interface RequestedValueSealer {
 }
 
 /** What approving a request writes to the card, computed inside the review transaction. */
-export type MemberCorrection = { field: "full_name"; fullName: string } | { field: "cpf"; cpfDigest: string; cpfSealed: string };
+export type MemberCorrection =
+  | { field: "full_name"; fullName: string }
+  | { field: "cpf"; cpfDigest: string; cpfSealed: string }
+  | { field: "birth_date"; birthDate: string };
 
 export type ReviewOutcome = "ok" | "not_found" | "already_decided" | "cpf_taken" | "own_card";
 

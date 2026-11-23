@@ -4,11 +4,11 @@ import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireActor, type FormState } from "@/modules/identity";
-import { applyImport, changeMemberStatus, createMember, issueActivationCodes, membershipActor, membershipDeps, previewImport, revealMemberCpf, revealRequestedCpf, reviewChangeRequest, reviewPhoto, stashCpfSearch, type CodeBatchState, type ImportState } from "@/modules/membership";
+import { applyImport, changeMemberStatus, createMember, editMember, memberEditDeps, issueActivationCodes, membershipActor, membershipDeps, previewImport, revealMemberCpf, revealRequestedCpf, reviewChangeRequest, reviewPhoto, stashCpfSearch, type CodeBatchState, type ImportState } from "@/modules/membership";
 import { offerModerator, offersDeps, reviewBenefit } from "@/modules/offers";
 import { changePartnershipAsSchool, inviteStore, partnersDeps, schoolPartnersActor } from "@/modules/partners";
 import { removeSchoolLogo, settingsActor, settingsDeps, updateSchoolSettings, uploadSchoolLogo } from "@/modules/tenancy";
-import { formText } from "@/shared/kernel/form-data";
+import { formText, formTexts } from "@/shared/kernel/form-data";
 import { fail, ok, type Result } from "@/shared/kernel/result";
 import { MEMBER_AREA } from "./_membros/copy";
 
@@ -24,6 +24,16 @@ export async function createMemberAction(_: FormState, data: FormData): Promise<
   const base = MEMBER_AREA[raw.kind === "employee" ? "employee" : "student"].base;
   revalidatePath(base);
   redirect(`${base}/${result.data.memberId}?criado=1` as Route);
+}
+
+const EDIT_FIELDS = ["memberId", "kind", "fullName", "cpf", "birthDate", "email", "phone", "enrollmentCode", "course", "classGroup", "validUntil", "jobTitle", "department"] as const;
+
+/** D128 — school staff edit a member of their own school; the success redirect and toast are the form's. */
+export async function editMemberAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = membershipActor(await requireActor("escola"));
+  const result = await editMember(memberEditDeps(), actor, formTexts(data, EDIT_FIELDS));
+  if (result.success) revalidatePath("/escola", "layout");
+  return result;
 }
 
 /** Audited full-CPF reveal; the result goes only to the component that asked for it. */

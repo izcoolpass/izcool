@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Solicitações" };
 
 const KIND_LABEL = { student: "Aluno", employee: "Funcionário", dependent: "Dependente" } as const;
 
-/** Stitch 17 — corrections of name or CPF asked by members (US3.4), oldest first. */
+/** Stitch 17 — corrections of name, CPF or birth date asked by members (US3.4), oldest first. */
 export default async function RequestsPage() {
   const actor = await requireActor("escola");
   const { schoolId } = membershipActor(actor);
@@ -24,10 +24,10 @@ export default async function RequestsPage() {
       <PageHeader
         title="Solicitações"
         actions={requests.length > 0 ? <Badge tone="warning">{requests.length === 1 ? "1 pedido aguardando" : `${requests.length} pedidos aguardando`}</Badge> : undefined}
-        description="Correções de nome ou CPF pedidas pelos membros. Confira com um documento (use Mostrar completo no CPF): ao aprovar, a carteirinha muda na hora."
+        description="Correções de nome, CPF ou data de nascimento pedidas pelos membros. Confira com um documento (use Mostrar completo no CPF): ao aprovar, a carteirinha muda na hora."
       />
       {requests.length === 0 ? (
-        <EmptyState icon={<Inbox />} title="Nenhum pedido aguardando" reason="Quando um membro pedir para corrigir o nome ou o CPF, o pedido aparece aqui." />
+        <EmptyState icon={<Inbox />} title="Nenhum pedido aguardando" reason="Quando um membro pedir para corrigir o nome, o CPF ou a data de nascimento, o pedido aparece aqui." />
       ) : (
         <ul aria-label="Pedidos de correção aguardando decisão" className="flex flex-col gap-4">
           {requests.map((r) => (

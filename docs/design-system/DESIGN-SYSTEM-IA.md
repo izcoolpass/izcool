@@ -20,7 +20,7 @@ mostra; este arquivo manda.
 2. A conta de contraste, travada em `tests/unit/ui/contrast-tokens.test.ts`: par de cores que
    reprova AA não entra.
 3. Este arquivo e o manual visual ([izcool-pass-design-system.html](izcool-pass-design-system.html)).
-4. As telas do Stitch em [docs/stitch/](../stitch/), só como referência de **layout** (D69).
+4. As telas já prontas do app, como referência de **layout**. As telas do Stitch saíram do repositório (D127).
 
 O antigo `DESIGN.md` e o `docs/UI.md` foram removidos: o que diziam está no `globals.css` e aqui.
 
