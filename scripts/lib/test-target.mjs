@@ -79,6 +79,13 @@ export function fixtures({ sql, admin }) {
     const id = await authUser(email, password, fullName);
     await sql`insert into app.accounts (id, full_name, email, status, email_verified_at) values (${id}, ${fullName}, ${email}, 'active', now())
               on conflict (id) do update set status = 'active', full_name = excluded.full_name`;
+    // D126 sends anyone who has not accepted the documents in force to /aceite. Test accounts accept
+    // every version in force now, like a person who activated today (the gate itself has its own tests).
+    await sql`insert into app.consents (account_id, subject_digest, doc_type, version)
+      select ${id}, ${digest(email.trim().toLowerCase(), "subject")}, d.doc_type, d.version
+        from (select distinct on (doc_type) doc_type, version from app.legal_documents
+               where effective_at <= now() order by doc_type, effective_at desc) d
+      on conflict (account_id, doc_type, version) where account_id is not null do nothing`;
     return { id, email, password };
   }
 
